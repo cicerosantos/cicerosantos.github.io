@@ -2,7 +2,7 @@
 // text drawn at runtime (the build renders the pages' own), code by highlight.js, previews of linked
 // notes on hover, search (busca.js), and the interactive figures, each a module in widgets/ loaded when
 // its figure comes near the screen.
-import { buscar, indexar, termosDaConsulta, trecho, MAX_QUERY_CHARS } from "./busca.js";
+import { buscarPorNota, indexar, termosDaConsulta, trecho, MAX_QUERY_CHARS } from "./busca.js";
 const LANG = document.documentElement.lang.startsWith("pt") ? "pt" : "en";
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // titles and summaries keep the notes' *italics* (the English terms of the Portuguese notes), as the build does
@@ -90,11 +90,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && tipFor) hi
 
 // ---- search ----
 // The index (search.json) is read once; a failed read is forgotten, so the next query tries again.
-// The analysis and BM25 are in busca.js. Results are built with text nodes, never with the query as HTML.
+// The analysis and BM25 are in busca.js. A result is a note: its best section, with an excerpt, and the other
+// sections that match. Results are built with text nodes, never with the query as HTML.
 const SEARCH_LABELS = LANG === "pt"
-  ? { first: "Antes, veja:", trail: "Trilha:", none: "Nenhum resultado.", count: n => `${n} ${n === 1 ? "resultado" : "resultados"}`,
+  ? { first: "Antes, veja:", trail: "Trilha:", also: "Também em:", intro: "Introdução", none: "Nenhum resultado.", count: n => `${n} ${n === 1 ? "resultado" : "resultados"}`,
       error: "Não foi possível carregar a busca. Tente de novo." }
-  : { first: "First, see:", trail: "Trail:", none: "No results.", count: n => `${n} ${n === 1 ? "result" : "results"}`,
+  : { first: "First, see:", trail: "Trail:", also: "Also in:", intro: "Introduction", none: "No results.", count: n => `${n} ${n === 1 ? "result" : "results"}`,
       error: "Search could not be loaded. Try again." };
 let searchIndex = null;
 function loadSearch() {
@@ -111,16 +112,23 @@ function element(tag, className, text) {
   return node;
 }
 function safeHref(url) { return typeof url === "string" && url.startsWith("/") ? url : null; }
-function renderHit({ passagem: p }, termos) {
+function renderHit({ nota, secoes }, termos) {
   const item = element("li", "result");
-  if (p.heading && p.heading !== p.title) item.append(element("span", "result-heading", p.heading));
-  const note = element("a", "result-note", p.title);
-  if (safeHref(p.url)) note.href = p.url;
+  const [{ passagem: p }, ...others] = secoes;
+  const opening = q => q.anchor === q.slug;  // the note's first passage, before any section
+  const note = element("a", "result-note", nota.title);
+  if (safeHref(nota.url)) note.href = nota.url.split("#")[0];
   item.append(note);
+  if (!opening(p)) {
+    const heading = element("a", "result-heading", p.heading);
+    if (safeHref(p.url)) heading.href = p.url;
+    item.append(heading);
+  }
   const excerpt = trecho(p.text, termos, LANG);  // LaTeX as written; KaTeX renders it after the list is built
   if (excerpt) item.append(element("p", "result-text", excerpt));
   const meta = [];
-  for (const [label, links] of [[SEARCH_LABELS.first, p.prereqs ?? []], [SEARCH_LABELS.trail, p.trails ?? []]]) {
+  const sections = others.map(({ passagem: q }) => [opening(q) ? SEARCH_LABELS.intro : q.heading, q.url]);
+  for (const [label, links] of [[SEARCH_LABELS.also, sections], [SEARCH_LABELS.first, nota.prereqs ?? []], [SEARCH_LABELS.trail, nota.trails ?? []]]) {
     if (!links.length) continue;
     const span = element("span", "result-meta", `${label} `);
     links.forEach(([name, url], i) => {
@@ -152,7 +160,7 @@ function search(box) {
       return;
     }
     if (mine !== turn) return;  // a newer query has been typed meanwhile
-    const hits = buscar(index, query, 10);
+    const hits = buscarPorNota(index, query, 10);
     const termos = termosDaConsulta(query, LANG);
     list.replaceChildren(...hits.map(hit => renderHit(hit, termos)));
     status.textContent = hits.length ? SEARCH_LABELS.count(hits.length) : SEARCH_LABELS.none;

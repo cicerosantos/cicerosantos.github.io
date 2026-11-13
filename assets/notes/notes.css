@@ -123,7 +123,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
 .note-search .results { list-style: none; padding: 0; margin: 8px 0 0; }
 .note-search .results li { padding: 3px 0; }
 .note-search .results li.result { display: flex; flex-direction: column; padding: 7px 0; border-bottom: 1px solid var(--line); }
-.note-search .result-heading { font-size: 14px; color: var(--muted); }
+.note-search .result-heading { font-size: 14px; color: var(--muted); align-self: flex-start; }
 .note-search .result-note { font-weight: 600; overflow-wrap: anywhere; }
 .note-search .result-meta { font-size: 13px; color: var(--muted); }
 .note-search .result-meta a { color: inherit; }

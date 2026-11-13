@@ -7,6 +7,11 @@ export const MAX_QUERY_TOKENS = 8;
 const K1 = 1.2, B = 0.75;
 // a field counts as many times as its weight: the title and the heading weigh twice the text
 const WEIGHTS = { title: 2, heading: 2, summary: 1, trails: 1, text: 1 };
+// a passage whose heading holds the query's terms scores up to 1 + HEADING_BONUS times more: the sections of a
+// note share its title and summary, and without this the note's opening tends to win over the section asked for
+const HEADING_BONUS = 0.5;
+// a note's result shows its best section and up to two more, those scoring at least half of the best
+const MAX_SECTIONS = 3, SECTION_FLOOR = 0.5;
 
 const STOPWORDS = {
   pt: new Set(`a o as os um uma uns umas de do da dos das em no na nos nas por para pelo pela pelos pelas
@@ -146,7 +151,8 @@ export function indexar(passagens, lang) {
     add(p.text, WEIGHTS.text);
     let len = 0;
     for (const f of tf.values()) len += f;
-    docs.push({ p, len });
+    // the heading's tokens (for a note's opening passage, the heading is the title), for HEADING_BONUS
+    docs.push({ p, len, head: new Set(analisar(p.heading ?? p.title ?? "", lang)) });
     total += len;
     for (const [t, f] of tf) {
       if (!postings.has(t)) postings.set(t, []);
@@ -156,22 +162,41 @@ export function indexar(passagens, lang) {
   return { lang, docs, postings, n: docs.length, avg: total / (docs.length || 1) };
 }
 
-// BM25 (k1 = 1.2, b = 0.75): the best passages for a query, at most `limite`, ties in the index's order
+// BM25 (k1 = 1.2, b = 0.75) times the heading bonus: the best passages for a query, at most `limite`, ties in
+// the index's order. The bonus is 1 + HEADING_BONUS × the share of the query in the heading, each term of the
+// query that the index knows counted by its idf.
 export function buscar(indice, consulta, limite = 10) {
-  const scores = new Map();
+  const scores = new Map(), inHeading = new Map();
+  let known = 0;
   for (const t of termosDaConsulta(consulta, indice.lang)) {
     const list = indice.postings.get(t);
     if (!list) continue;
     const df = list.length;
     const idf = Math.log(1 + (indice.n - df + 0.5) / (df + 0.5));
+    known += idf;
     for (const [i, f] of list) {
-      const dl = indice.docs[i].len;
-      const score = idf * f * (K1 + 1) / (f + K1 * (1 - B + B * dl / indice.avg));
+      const doc = indice.docs[i];
+      const score = idf * f * (K1 + 1) / (f + K1 * (1 - B + B * doc.len / indice.avg));
       scores.set(i, (scores.get(i) ?? 0) + score);
+      if (doc.head.has(t)) inHeading.set(i, (inHeading.get(i) ?? 0) + idf);
     }
   }
+  for (const [i, score] of scores) scores.set(i, score * (1 + HEADING_BONUS * (inHeading.get(i) ?? 0) / known));
   return [...scores]
     .sort((a, b) => b[1] - a[1] || a[0] - b[0])
     .slice(0, limite)
     .map(([i, score]) => ({ passagem: indice.docs[i].p, score }));
+}
+
+// the same ranking, one result per note: the notes in the order of their best passage, at most `limite`, each
+// with its best passages (MAX_SECTIONS, SECTION_FLOOR), the best one first
+export function buscarPorNota(indice, consulta, limite = 10) {
+  const notas = new Map();
+  for (const hit of buscar(indice, consulta, Infinity)) {
+    const slug = hit.passagem.slug;
+    if (!notas.has(slug)) notas.set(slug, []);
+    const secoes = notas.get(slug);
+    if (secoes.length < MAX_SECTIONS && (!secoes.length || hit.score >= SECTION_FLOOR * secoes[0].score)) secoes.push(hit);
+  }
+  return [...notas.values()].slice(0, limite).map(secoes => ({ nota: secoes[0].passagem, secoes }));
 }
