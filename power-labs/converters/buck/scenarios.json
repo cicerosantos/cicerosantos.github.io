@@ -41,8 +41,8 @@
         "en": "24 V → 9 V, load 9 → 4.5 Ω.",
         "pt": "Degrau de carga: 24 V → 9 V, carga de 9 → 4.5 Ω." } },
     { "id": "vref-step", "label": { "en": "Reference 9 → 5 V, no slew", "pt": "Referência 9 → 5 V, sem rampa" }, "about": {
-        "en": "The reference steps at once: the PID's derivative kick drops the duty to zero for one period, and it then climbs back over about ten periods, well below its old value. The inductor current goes negative, down to about −5 A, and the high-side switch returns energy to the input.",
-        "pt": "A referência muda de uma vez: o chute derivativo do PID leva a razão cíclica a zero por um período, e ela então volta a subir ao longo de uns dez períodos, bem abaixo do valor anterior. A corrente no indutor fica negativa, até cerca de −5 A, e a chave superior devolve energia à entrada." } }
+        "en": "The reference steps at once: the PID's derivative kick drops the duty to zero for one period, and it then climbs back over about ten periods, well below its old value. The inductor current goes negative and reaches about −5 A 35 µs after the step, with the duty already near 0.26: the rest of the fall comes from the proportional and integral response, and the high-side switch returns energy to the input.",
+        "pt": "A referência muda de uma vez: o chute derivativo do PID leva a razão cíclica a zero por um período, e ela então volta a subir ao longo de uns dez períodos, bem abaixo do valor anterior. A corrente no indutor fica negativa e chega a cerca de −5 A 35 µs depois do degrau, com a razão cíclica já perto de 0.26: o resto da descida vem da resposta proporcional e integral, e a chave superior devolve energia à entrada." } }
   ],
   "scenarios": [
     { "id": "pid-vref", "controller": "pid", "event": "vref", "step": ["vref", 5], "file": "data/pid-vref.bin" },

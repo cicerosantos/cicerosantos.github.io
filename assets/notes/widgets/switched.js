@@ -82,7 +82,7 @@ function topology(name, c) {
 
 // The circuit over one interval of length tau in a mode; records `points` evenly spaced samples
 // (the last at the interval's end) through rec(t, x, vout).
-function makeStepper(name, c) {
+export function makeStepper(name, c) {
   const topo = topology(name, c), M = new Float64Array(6), x2 = new Float64Array(2);
   const vout = (x, g, s) => (x[1] + c.ESR * s * x[0]) / (1 + g * c.ESR);
   function interval(mode, tau, x, g, vin, t0, points, rec) {

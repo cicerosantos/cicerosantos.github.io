@@ -63,7 +63,9 @@ li.step-optional::marker { color: var(--muted); }
 /* a numbered equation: the math scrolls on its own, ≡ (its note) stays beside it; KaTeX's number is put
    in the row after the equation instead of over its right end, so a wide equation scrolls with its number */
 .note .eq { display: flex; align-items: center; gap: 4px; margin: 14px 0; }
-.note .eq > .math { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+/* position: KaTeX's hidden MathML is absolutely placed at the end of a wide equation; without a positioned
+   ancestor here it escapes the scroll box and widens the page */
+.note .eq > .math { position: relative; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .note .eq .katex-display { min-width: max-content; }
 .note .eq .katex-display > .katex > .katex-html { display: flex; align-items: baseline; }
 .note .eq .katex-display > .katex > .katex-html > .base:first-child { margin-left: auto; }

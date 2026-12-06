@@ -1,5 +1,5 @@
 // {{widget discretize}}: the continuous compensator C(s) = K_I(1 + s/ωz1)(1 + s/ωz2) / [s(1 + s/ωp)]
-// against four discretizations: backward Euler, Tustin, Tustin prewarped at fc, and matched pole-zero
+// against five discretizations: backward Euler, forward Euler, Tustin, Tustin prewarped at fc, and matched pole-zero
 // (the site's 2p2z). It plots each one's magnitude and phase error up to fs/2 and lists the
 // coefficients of (b0 + b1 z⁻¹ + b2 z⁻²) / (1 + a1 z⁻¹ + a2 z⁻²).
 // Options: fc, fz1, fz2, fp (Hz; default the buck's 2p2z design), fs (Hz; default 200e3).
@@ -11,17 +11,22 @@ import { loadConverter, num, sig, hz, decade, el, canvasPlot, panel, line, hline
 
 const TEXT = {
   en: { fs: "Sampling rate", mag: "magnitude error", phase: "phase error", method: "method", atFc: "error at fc",
-        names: { euler: "Backward Euler", tustin: "Tustin", prewarp: "Tustin, prewarped at fc", matched: "Matched pole-zero (2p2z)" },
-        aria: (fs, list) => `Errors of four discretizations of C(s) up to fs/2, with fs = ${fs}. At the crossover: ${list}.`,
-        K: k => `K_I = ${k} 1/(V·s), the buck's design integral gain.` },
+        names: { euler: "Backward Euler", eulerF: "Forward Euler", tustin: "Tustin", prewarp: "Tustin, prewarped at fc", matched: "Matched pole-zero (2p2z)" },
+        aria: (fs, list) => `Errors of five discretizations of C(s) up to fs/2, with fs = ${fs}. At the crossover: ${list}.`,
+        K: k => `K_I = ${k} 1/(V·s), the buck's design integral gain.`,
+        unstable: (z, fmax) => `Forward Euler is unstable here: the pole at fp goes to z = ${z}, outside the unit circle (fp > fs/π = ${fmax}).`,
+        near: (z, fmax, peak) => `Forward Euler takes the pole at fp to z = ${z}, close to the limit fs/π = ${fmax}: it resonates at fs/2, and its magnitude error reaches ${peak} dB, past the top of the panel.` },
   pt: { fs: "Taxa de amostragem", mag: "erro de módulo", phase: "erro de fase", method: "método", atFc: "erro em fc",
-        names: { euler: "Euler para trás", tustin: "Tustin", prewarp: "Tustin com pré-distorção em fc", matched: "Casamento de polos e zeros (2p2z)" },
-        aria: (fs, list) => `Erros de quatro discretizações de C(s) até fs/2, com fs = ${fs}. No cruzamento: ${list}.`,
-        K: k => `K_I = ${k} 1/(V·s), o ganho integral do projeto do *buck*.` },
+        names: { euler: "Euler para trás", eulerF: "Euler para frente", tustin: "Tustin", prewarp: "Tustin com pré-distorção em fc", matched: "Casamento de polos e zeros (2p2z)" },
+        aria: (fs, list) => `Erros de cinco discretizações de C(s) até fs/2, com fs = ${fs}. No cruzamento: ${list}.`,
+        K: k => `K_I = ${k} 1/(V·s), o ganho integral do projeto do *buck*.`,
+        unstable: (z, fmax) => `Euler para frente é instável aqui: o polo de fp vai para z = ${z}, fora do círculo unitário (fp > fs/π = ${fmax}).`,
+        near: (z, fmax, peak) => `Euler para frente leva o polo de fp para z = ${z}, perto do limite fs/π = ${fmax}: ele ressoa em fs/2, e o erro de módulo chega a ${peak} dB, acima do topo do painel.` },
 };
-const COLORS = { euler: "--alt2", tustin: "--alt1", prewarp: "--loop", matched: "--alt3" };
+const COLORS = { euler: "--alt2", eulerF: "--il", tustin: "--alt1", prewarp: "--loop", matched: "--alt3" };
 const RULES = {
   euler: "\\(s = \\frac{1 - z^{-1}}{T_s}\\)",
+  eulerF: "\\(s = \\frac{z - 1}{T_s}\\)",
   tustin: "\\(s = \\frac{2}{T_s}\\,\\frac{1 - z^{-1}}{1 + z^{-1}}\\)",
   prewarp: "\\(s = \\frac{\\omega_c}{\\tan(\\omega_c T_s/2)}\\,\\frac{1 - z^{-1}}{1 + z^{-1}}\\)",
   matched: "\\(z_i = e^{-\\omega_i T_s}\\)",
@@ -33,6 +38,8 @@ const pow = (p, n) => { let o = [1]; for (let i = 0; i < n; i++) o = mul(o, p); 
 const add = (a, b) => { const o = new Array(Math.max(a.length, b.length)).fill(0); a.forEach((x, i) => { o[i] += x; }); b.forEach((x, i) => { o[i] += x; }); return o; };
 // s-polynomial (lowest power first, degree ≤ 2) through the bilinear map s = c(1 − w)/(1 + w), times (1 + w)²
 const bilinear = (p, c) => p.reduce((acc, pi, i) => add(acc, mul(pow([1, -1], i), pow([1, 1], 2 - i)).map(v => v * pi * c ** i)), [0]);
+// forward Euler s = (z − 1)/T = (1 − w)/(wT), times w² to clear the negative powers
+const eulerF = (p, T) => p.reduce((acc, pi, i) => add(acc, mul(pow([1, -1], i), pow([0, 1], 2 - i)).map(v => v * pi / T ** i)), [0]);
 const euler = (p, T) => p.reduce((acc, pi, i) => add(acc, pow([1, -1], i).map(v => v * pi / T ** i)), [0]);
 
 export function discretizations({ K, fz1, fz2, fp, fc }, T) {
@@ -42,6 +49,7 @@ export function discretizations({ K, fz1, fz2, fp, fc }, T) {
   const b0 = K * T * (1 - p) / ((1 - z1) * (1 - z2));
   const raw = {
     euler: [euler(N, T), euler(D, T)],
+    eulerF: [eulerF(N, T), eulerF(D, T)],
     tustin: [bilinear(N, 2 / T), bilinear(D, 2 / T)],
     prewarp: [bilinear(N, wc / Math.tan(wc * T / 2)), bilinear(D, wc / Math.tan(wc * T / 2))],
     matched: [mul([b0], mul([1, -z1], [1, -z2])), mul([1, -1], [1, -p])],
@@ -107,7 +115,11 @@ export default async function mount(body, options, { lang, typeset }) {
         `<td>${c(m.a[1])}</td><td>${c(m.a[2])}</td><td>${num(errors[key].fc[0], 2, lang)} dB, ${num(errors[key].fc[1], 1, lang)}°</td></tr>`).join("") +
       "</tbody></table>";
     typeset(table);
-    note.replaceChildren(...rich(s.K(sig(K, 4, lang)) + ` fc = ${hz(ctl.fc, lang)}, fz1 = ${hz(ctl.fz1, lang)}, fz2 = ${hz(ctl.fz2, lang)}, fp = ${hz(ctl.fp, lang)}, Tₛ = ${num(T * 1e6, 2, lang)} µs.`));
+    const zF = 1 - 2 * Math.PI * ctl.fp * T;  // forward Euler's filter pole; outside [−1, 1] it leaves the unit circle
+    const peakF = Math.max(...errors.eulerF.db);  // forward Euler's worst magnitude error; the panel stops at 12 dB
+    const warn = Math.abs(zF) > 1 ? " " + s.unstable(num(zF, 2, lang), hz(fs / Math.PI, lang))
+      : peakF > 12 ? " " + s.near(num(zF, 3, lang), hz(fs / Math.PI, lang), num(peakF, 0, lang)) : "";
+    note.replaceChildren(...rich(s.K(sig(K, 4, lang)) + ` fc = ${hz(ctl.fc, lang)}, fz1 = ${hz(ctl.fz1, lang)}, fz2 = ${hz(ctl.fz2, lang)}, fp = ${hz(ctl.fp, lang)}, Tₛ = ${num(T * 1e6, 2, lang)} µs.` + warn));
     plot.label(s.aria(hz(fs, lang), Object.keys(methods).map(k => `${s.names[k]} ${num(errors[k].fc[0], 2, lang)} dB, ${num(errors[k].fc[1], 1, lang)}°`).join("; ")));
     plot.render();
   }

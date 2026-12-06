@@ -33,10 +33,11 @@ const scale = (p, k) => p.map(c => c * k);
 const inUnits = (p, W) => p.map((c, i) => c * W ** (p.length - 1 - i));
 
 // The averaged duty → V(out) of the converter, at op, as polynomials in s (rad/s). esrZero keeps the
-// output capacitor's ESR zero, 1 + s·C·ESR; without it the ESR stays in the poles' damping only, as
+// output capacitor's ESR zero, 1 + s·C·ESR; without it the ESR stays in the poles and the losses only, as
 // the note's sketch has it (the zero is near 680 kHz in the buck, 160 kHz in the boost).
 //   buck:  Vin·r·(1 + sC·ESR) / [(sL + R)(sC(r + ESR) + 1) + r(1 + sC·ESR)]
-//   boost: r(1 + sC·ESR)(D'V − I·Rl − sL·I) / [(sL + Rl)(sC(r + ESR) + 1) + r·D'²(1 + sC·ESR)]
+//   boost: r(1 + sC·ESR)(D'V − I·(Rl + D'²·rE) − sL·I) / [(sL + Rl'')(sC(r + ESR) + 1) + r·D'²(1 + sC·ESR)]
+//          with rE = r ∥ ESR and Rl'' = Rl + D·D'·rE, the ESR's share of the capacitor's switched current
 // (converter.js's buck plant() and the boost's averaged form, without their delay; the boost's ADC
 // sampling correction is left out too.)
 export function averagedPlant(name, P, op, esrZero) {
@@ -46,9 +47,10 @@ export function averagedPlant(name, P, op, esrZero) {
     return { num: scale(esrZero ? esr : [1], op.vin * r), den };
   }
   if (name === "boost") {
-    const dp = 1 - op.duty, I = op.current, Rl = P.RL;
-    const den = polyadd(mul([L, Rl], [C * (r + ESR), 1]), scale(esr, r * dp * dp));
-    return { num: scale(mul(esrZero ? esr : [1], [-I * L, dp * op.vref - I * Rl]), r), den };
+    const d = op.duty, dp = 1 - d, I = op.current, Rl = P.RL;
+    const rE = r * ESR / (r + ESR), Rl2 = Rl + d * dp * rE;  // r ∥ ESR, and Rl''
+    const den = polyadd(mul([L, Rl2], [C * (r + ESR), 1]), scale(esr, r * dp * dp));
+    return { num: scale(mul(esrZero ? esr : [1], [-I * L, dp * op.vref - I * (Rl + dp * dp * rE)]), r), den };
   }
   throw new Error(`averagedPlant: unknown converter ${name}`);
 }

@@ -4,7 +4,7 @@
 // The choice is kept in localStorage "pcl-lang", which the side menu (site.js) reads too.
 //  - The notes, under /en/ and /pt/, have one page per language: the link goes to the same page in
 //    the other one, keeping the query and the fragment.
-//  - The lab, under /power-labs/, has one page for both: this file, loaded in its <head> before
+//  - The lab, under /power-labs/ (and the filter lab and the control lab, under /filter-lab/ and /control-lab/), has one page for both: this file, loaded in its <head> before
 //    anything else, sets <html lang> from ?lang=en|pt (which it then removes from the address), the
 //    last choice or the browser's language, and /assets/pcl/i18n.js translates the page. The link
 //    reloads the same address (the oscilloscope keeps its converter and scenario in the query) in the
@@ -15,7 +15,7 @@
 (() => {
   const store = lang => { try { localStorage.setItem("pcl-lang", lang); } catch (error) { /* storage blocked */ } };
   const prefix = location.pathname.match(/^\/(en|pt)\//);
-  const lab = /^\/power-labs\//.test(location.pathname);
+  const lab = /^\/(power-labs|filter-lab|control-lab)\//.test(location.pathname);
   const home = location.pathname === "/" || location.pathname === "/index.html";
   if (!prefix && !lab && !home) return;
 

@@ -10,14 +10,17 @@ const COL = { t: 0, vout: 1, il: 2, vds1: 3, id1: 4, vds2: 5, id2: 6, g1: 7, g2:
 const CURRENT = { width: 1, alpha: 0.85 };
 
 // Averaged power stage in continuous conduction: inductor with its resistance plus a switch's Ron,
-// capacitor with ESR, resistive load. Small signal, from the duty d of the main switch:
-//   (sL + Rl)·i = vin − D'·v + V·d        D' = 1 − D, V the output, I the inductor current
-//   v = Zo·(D'·i − I·d)                   Zo = load ∥ (ESR + 1/sC)
-//   v/d = Zo·(D'·V − I·(sL + Rl)) / (sL + Rl + Zo·D'²)
-// The I·(sL + Rl) term is the right-half-plane zero. Rl is the inductor's 15 mΩ and one switch's
-// 10 mΩ. The ADC sample is not the average output: it comes just before G1 turns on, when the
-// capacitor carries the whole inductor current, so it reads ESR·(D·i + I) more. The duty computed
-// from a sample takes effect in the next period, at G1's falling edge.
+// capacitor with ESR, resistive load. Small signal, from the duty d of the main switch, with v the
+// output's mean over the period and r = load ∥ ESR:
+//   (sL + Rl'')·i = vin − D'·v + (V + (D − D')·r·I)·d     D' = 1 − D, V the output, I the inductor current
+//   v = Zo·(D'·i − I·d)                                   Zo = load ∥ (ESR + 1/sC)
+//   v/d = Zo·(D'·V − I·(sL + Rl + D'²·r)) / (sL + Rl'' + Zo·D'²)
+// Rl'' = Rl + D·D'·r: on G2 the capacitor takes the whole inductor current, and the output the
+// inductor sees is d·r·iL above the period's mean; it is the ESR's loss of the capacitor's square
+// current. The I·(sL + Rl + D'²·r) term is the right-half-plane zero. Rl is the inductor's 15 mΩ and
+// one switch's 10 mΩ. The ADC sample is not the average output: it comes just before G1 turns on,
+// when the capacitor carries the whole inductor current, so it reads r·(D·i + I·d) more. The duty
+// computed from a sample takes effect in the next period, at G1's falling edge.
 // plant() is not this averaged form times a delay: it is the sampled-data model of the switched
 // circuit in /assets/pcl/sampled.js, derived, with no fitted factor. To first order it is the
 // averaged form, with the ESR term, delayed by (1 + D/2)·T. Checked against QSPICE with

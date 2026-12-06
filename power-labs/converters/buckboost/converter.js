@@ -11,14 +11,16 @@ const COL = { t: 0, vout: 1, il: 2, vswa: 3, iq1: 4, vswb: 5, iq3: 6, g1: 7, g2:
 const CURRENT = { width: 1, alpha: 0.85 };
 
 // Averaged power stage in continuous conduction, in buck-boost mode: on G1 the inductor sees the
-// input, on G2 minus the output. Small signal, from the duty d of G1:
-//   (sL + Rl)·i = D·vin − D'·v + (Vin + V)·d        D' = 1 − D, I the inductor current
-//   v = Zo·(D'·i − I·d)                             Zo = load ∥ (ESR + 1/sC)
-//   v/d = Zo·(D'·(Vin + V) − I·(sL + Rl)) / (sL + Rl + Zo·D'²)
-// The I·(sL + Rl) term is the right-half-plane zero. Rl is the inductor's 15 mΩ and the 10 mΩ of
-// each of the two switches always in the path. The ADC sample is not the average output: it comes
-// just before G1 turns on, when the capacitor carries the whole inductor current, so it reads
-// ESR·(D·i + I) more. The duty computed from a sample takes effect in the next period, at G1's
+// input, on G2 minus the output. Small signal, from the duty d of G1, with v the output's mean over
+// the period and r = load ∥ ESR:
+//   (sL + Rl'')·i = D·vin − D'·v + (Vin + V + (D − D')·r·I)·d    D' = 1 − D, I the inductor current
+//   v = Zo·(D'·i − I·d)                                          Zo = load ∥ (ESR + 1/sC)
+//   v/d = Zo·(D'·(Vin + V) − I·(sL + Rl + D'²·r)) / (sL + Rl'' + Zo·D'²)
+// Rl'' = Rl + D·D'·r, as in the boost: on G2 the output the inductor sees is d·r·iL above the mean.
+// The I·(sL + Rl + D'²·r) term is the right-half-plane zero. Rl is the inductor's 15 mΩ and the
+// 10 mΩ of each of the two switches always in the path. The ADC sample is not the average output: it
+// comes just before G1 turns on, when the capacitor carries the whole inductor current, so it reads
+// r·(D·i + I·d) more. The duty computed from a sample takes effect in the next period, at G1's
 // falling edge. plant() is the sampled-data model of the switched circuit in /assets/pcl/sampled.js,
 // derived, with no fitted factor, as in the boost; to first order it is the averaged form, with the
 // ESR term, delayed by (1 + D/2)·T. Checked against QSPICE with tools/qspice_loop_check.py, adding

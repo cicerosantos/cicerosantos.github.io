@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>Filtros digitais</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Os filtros digitais dos exemplos do laboratório de filtros: a média móvel e o filtro de 1ª ordem, o FIR por janela, o biquad e a sua versão em ponto fixo, e o equalizador paramétrico. Cada nota liga a teoria ao código Lua do exemplo; entre pela trilha ou pelo link &quot;entenda este exemplo&quot; do laboratório.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/digital-filters/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/digital-filters/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/digital-filters/">
+<link rel="stylesheet" href="/assets/site.css?v=607ae5b90a">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=7ec50804b4">
+<script src="/assets/site.js?v=11eb0660a8"></script>
+<script src="/assets/lang.js?v=f37f3bb08f"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=5bb4424856",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=aa8de8a0fd",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=2608727f38",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=d72eb8aa56",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=603e05f4f2",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=8483a4fe6e",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=41e77722ed",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=79255eee30",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=41ad923f44",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=da984e256e",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=3977ed9c78",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=46ca5c99da",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=c6a957abcb",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=5640f43cd5",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=87ea658ee4",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=c88f0d0cef",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=3f5c41abdd",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=df6767bd52",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=69bcc64e70",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=7cb4d807d9",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=c1ce4d6772",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=d668d3b871",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=acf378aba0",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=c9665a05fe",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=3ab0f87b2e",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=e06d2c2232",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=474148a8e0",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=bdf71ba48a",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=441b20a521",
+  "/control-lab/store.js": "/control-lab/store.js?v=3f42937def",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=3846d03ec1",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=3151f53a37",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=c6d93c4102",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=48f8edb374",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=8cdb7f6b5b",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=a767c786cb",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=a932086601",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=d54a683060",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=e926043e1f",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=d3b4fb846b",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=9aa9956da8",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=437dae3fae",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=d72eb8aa56"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="digital-filters">
+<h1>Filtros digitais</h1>
+<p class="summary">Os filtros digitais dos exemplos do laboratório de filtros: a média móvel e o filtro de 1ª ordem, o FIR por janela, o biquad e a sua versão em ponto fixo, e o equalizador paramétrico. Cada nota liga a teoria ao código Lua do exemplo; entre pela trilha ou pelo link "entenda este exemplo" do laboratório.</p>
+<nav class="section-links" aria-label="Coleções"><a href="/pt/">Curso</a> · <a href="/pt/control-basics/">Controle clássico</a> · <a href="/pt/analog-electronics/">Eletrônica analógica</a> · <a href="/pt/converters/">Conversores de potência</a> · <a href="/pt/digital-control/">Controle digital de conversores</a> · <a href="/pt/equations/">Equações</a> · <a href="/power-labs/?lang=pt">Power labs</a> <span>(os conversores simulados, no osciloscópio)</span></nav>
+<div class="note-search" data-lang="pt"><input type="search" name="q" placeholder="Buscar nas notas" aria-label="Buscar nas notas" maxlength="120" autocomplete="off"><ul class="results"></ul></div>
+<h2>Trilhas</h2><ul class="trail-list"><li><a href="/pt/digital-filters/digital-filters-trail/"><b>Filtros digitais: da fórmula ao laboratório</b></a><span>Os exemplos do laboratório de filtros, da média móvel ao equalizador paramétrico, cada um da função de transferência ao código em Lua, e depois o PI e o 2p2z do curso medidos como filtros.</span></li></ul>
+<h2 id="in-order">Em ordem</h2>
+<h3><a href="/pt/digital-filters/digital-filters-trail/">Filtros digitais: da fórmula ao laboratório</a> <span class="steps-count">6 passos</span></h3><ol class="order-list"><li value="1"><a class="note-link" href="/pt/digital-filters/moving-average-first-order/?trail=digital-filters-trail" data-title="Média móvel e passa-baixas de primeira ordem" data-summary="Duas formas de suavizar um sinal amostrado: a média das últimas \(N\) amostras, um filtro FIR com nulos nos múltiplos de \(f_s/N\) e atraso de \((N-1)/2\) amostras, e o passa-baixas de um polo \(y \leftarrow y + \alpha(x - y)\), o RC amostrado. Suas funções de transferência, o código do laboratório e o que a média custa dentro do laço de um conversor.">Média móvel e passa-baixas de primeira ordem</a></li><li value="2"><a class="note-link" href="/pt/digital-filters/fir-window-design/?trail=digital-filters-trail" data-title="Projeto de FIR por janelamento" data-summary="O passa-baixas ideal é um sinc infinito; cortado em \(N\) coeficientes, ele ondula (Gibbs), e uma janela de Hamming troca uma transição mais larga por uma banda de rejeição 53 dB abaixo. Coeficientes simétricos dão fase linear e um atraso de grupo de \((N-1)/2\) amostras, e por isso um FIR raramente entra no laço de um conversor.">Projeto de FIR por janelamento</a></li><li value="3"><a class="note-link" href="/pt/digital-filters/biquad/?trail=digital-filters-trail" data-title="O *biquad*: passa-baixas Butterworth e *notch*" data-summary="A seção de segunda ordem na forma direta I, o passa-baixas Butterworth pela transformada bilinear com pré-distorção, e o *notch* com os zeros sobre o círculo unitário, ligados linha a linha ao código do laboratório de filtros.">O <em>biquad</em>: passa-baixas Butterworth e <em>notch</em></a></li><li value="4"><a class="note-link" href="/pt/digital-filters/biquad-q15/?trail=digital-filters-trail" data-title="O *biquad* em ponto fixo (Q15)" data-summary="O *biquad* Butterworth com sinais em Q15 e coeficientes em Q14, o acumulador largo, o deslocamento e a saturação, e os dois erros dos inteiros, os polos movidos pelos coeficientes arredondados e o ruído de truncamento na saída, medidos no laboratório de filtros.">O <em>biquad</em> em ponto fixo (Q15)</a></li><li value="5"><a class="note-link" href="/pt/digital-filters/parametric-eq/?trail=digital-filters-trail" data-title="Equalizador paramétrico: prateleiras e picos" data-summary="Os três *biquads* de um equalizador de áudio, uma prateleira baixa, um pico e uma prateleira alta, a partir dos protótipos analógicos pela transformada bilinear com pré-distorção, e por que os ganhos em dB se somam numa cascata.">Equalizador paramétrico: prateleiras e picos</a></li><li value="6"><a class="note-link" href="/pt/digital-control/controller-in-lua/?trail=digital-filters-trail" data-title="O controlador em Lua: da equação a diferenças ao laboratório" data-summary="O `control(ref, y)` do laboratório de controle e o `filter(x)` do laboratório de filtros, lidos linha a linha contra o 2p2z e o PID do curso, com as formas de velocidade e de posição, a saturação, a razão cíclica inicial e os botões.">O controlador em Lua: da equação a diferenças ao laboratório</a></li></ol>
+<h2>Conceitos</h2><ul class="note-list"><li><a class="note-link" href="/pt/digital-filters/parametric-eq/" data-title="Equalizador paramétrico: prateleiras e picos" data-summary="Os três *biquads* de um equalizador de áudio, uma prateleira baixa, um pico e uma prateleira alta, a partir dos protótipos analógicos pela transformada bilinear com pré-distorção, e por que os ganhos em dB se somam numa cascata.">Equalizador paramétrico: prateleiras e picos</a><span>Os três <em>biquads</em> de um equalizador de áudio, uma prateleira baixa, um pico e uma prateleira alta, a partir dos protótipos analógicos pela transformada bilinear com pré-distorção, e por que os ganhos em dB se somam numa cascata.</span></li><li><a class="note-link" href="/pt/digital-filters/moving-average-first-order/" data-title="Média móvel e passa-baixas de primeira ordem" data-summary="Duas formas de suavizar um sinal amostrado: a média das últimas \(N\) amostras, um filtro FIR com nulos nos múltiplos de \(f_s/N\) e atraso de \((N-1)/2\) amostras, e o passa-baixas de um polo \(y \leftarrow y + \alpha(x - y)\), o RC amostrado. Suas funções de transferência, o código do laboratório e o que a média custa dentro do laço de um conversor.">Média móvel e passa-baixas de primeira ordem</a><span>Duas formas de suavizar um sinal amostrado: a média das últimas <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> amostras, um filtro FIR com nulos nos múltiplos de <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>s</mi></msub><mi mathvariant="normal">/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">f_s/N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> e atraso de <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(N-1)/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span> amostras, e o passa-baixas de um polo <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>←</mo><mi>y</mi><mo>+</mo><mi>α</mi><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y \leftarrow y + \alpha(x - y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span></span></span></span>, o RC amostrado. Suas funções de transferência, o código do laboratório e o que a média custa dentro do laço de um conversor.</span></li><li><a class="note-link" href="/pt/digital-filters/biquad/" data-title="O *biquad*: passa-baixas Butterworth e *notch*" data-summary="A seção de segunda ordem na forma direta I, o passa-baixas Butterworth pela transformada bilinear com pré-distorção, e o *notch* com os zeros sobre o círculo unitário, ligados linha a linha ao código do laboratório de filtros.">O <em>biquad</em>: passa-baixas Butterworth e <em>notch</em></a><span>A seção de segunda ordem na forma direta I, o passa-baixas Butterworth pela transformada bilinear com pré-distorção, e o <em>notch</em> com os zeros sobre o círculo unitário, ligados linha a linha ao código do laboratório de filtros.</span></li><li><a class="note-link" href="/pt/digital-filters/fir-window-design/" data-title="Projeto de FIR por janelamento" data-summary="O passa-baixas ideal é um sinc infinito; cortado em \(N\) coeficientes, ele ondula (Gibbs), e uma janela de Hamming troca uma transição mais larga por uma banda de rejeição 53 dB abaixo. Coeficientes simétricos dão fase linear e um atraso de grupo de \((N-1)/2\) amostras, e por isso um FIR raramente entra no laço de um conversor.">Projeto de FIR por janelamento</a><span>O passa-baixas ideal é um sinc infinito; cortado em <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> coeficientes, ele ondula (Gibbs), e uma janela de Hamming troca uma transição mais larga por uma banda de rejeição 53 dB abaixo. Coeficientes simétricos dão fase linear e um atraso de grupo de <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(N-1)/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span> amostras, e por isso um FIR raramente entra no laço de um conversor.</span></li></ul>
+<h2>Código</h2><ul class="note-list"><li><a class="note-link" href="/pt/digital-filters/biquad-q15/" data-title="O *biquad* em ponto fixo (Q15)" data-summary="O *biquad* Butterworth com sinais em Q15 e coeficientes em Q14, o acumulador largo, o deslocamento e a saturação, e os dois erros dos inteiros, os polos movidos pelos coeficientes arredondados e o ruído de truncamento na saída, medidos no laboratório de filtros.">O <em>biquad</em> em ponto fixo (Q15)</a><span>O <em>biquad</em> Butterworth com sinais em Q15 e coeficientes em Q14, o acumulador largo, o deslocamento e a saturação, e os dois erros dos inteiros, os polos movidos pelos coeficientes arredondados e o ruído de truncamento na saída, medidos no laboratório de filtros.</span></li></ul>
+  </main>
+</div>
+</body>
+</html>

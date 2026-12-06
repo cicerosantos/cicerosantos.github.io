@@ -38,7 +38,7 @@
 // 12 V with 12, 24 and 48 Ω (4, 2 and 1 A), within 0.09 dB and 0.4°, 0.15 dB and 1.4°, 0.18 dB and
 // 1.1°; buck-boost 9 V/4 Ω, 12 V/6 Ω and 12 V/12 Ω (3, 2 and 1 A), within 0.08 dB and 0.4°, 0.12 dB
 // and 0.5°, 0.19 dB and 0.7°. Hence 0.2 dB and 1.4° (boost) and 0.2 dB and 0.7° (buck-boost).
-import { cx, cadd, cmul, cdiv, cscale } from "/power-labs/complex.js";
+import { cx, cadd, cmul, cdiv, cscale } from "../../power-labs/complex.js";
 
 // e^A of a small matrix: scaling and squaring of the Taylor series.
 const matmul = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, a, k) => s + a * B[k][j], 0)));

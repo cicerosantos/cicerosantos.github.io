@@ -1,0 +1,37 @@
+/* The code editor's own box (assets/lua/code-editor.js): the button's strip, and the full-screen layer with its thin bar. The editor's look
+   (colours, gutters, folds) is its theme's, in the module; the colours here are the site's variables, as everywhere. */
+.code-shell { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--panel); }
+.code-host { flex: 1 1 auto; min-height: 0; }
+.code-host .cm-editor { height: 100%; }
+.code-bar { display: none; }
+.code-tools { display: flex; justify-content: flex-end; flex: none; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.code-full .code-tools { display: none; }
+.code-expand { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line);
+               border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; opacity: .75; }
+.code-expand:hover, .code-expand:focus-visible { opacity: 1; color: var(--text); border-color: var(--accent); }
+.code-expand svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* full screen: a fixed layer over the page (not the Fullscreen API, which iPhone does not give an ordinary element) */
+html.code-full-open { overflow: hidden; }
+.code-shell.code-full { position: fixed; inset: 0; z-index: 1000; height: auto; }
+.code-full .code-expand { display: none; }
+.code-full .code-bar { display: flex; align-items: center; gap: 8px 12px; flex: none; min-height: 44px; padding: 4px 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.code-bar button { min-height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.code-run { border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 650; }
+.code-run:disabled { cursor: progress; background: var(--selected-bg); color: var(--selected-text); border-color: var(--selected-bg); }
+.code-exit { margin-left: auto; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.code-exit:hover { border-color: var(--accent); }
+.code-status { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; color: var(--muted); font-size: 13px; }
+.code-status .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.code-status[data-state="ready"] .dot { background: var(--plant); }
+.code-status[data-state="error"] .dot, .code-status[data-state="timeout"] .dot { background: var(--bad); }
+.code-status[data-state="error"], .code-status[data-state="timeout"] { color: var(--text); }
+.code-status[data-state="loading"] .dot, .code-status[data-state="running"] .dot { background: none; border: 2px solid var(--muted); border-top-color: var(--accent); animation: code-spin 1s linear infinite; }
+@keyframes code-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .code-status .dot { animation: none !important; } }
+.code-message { flex: 1 1 8em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bad); font-size: 13px; }
+.code-message:empty { display: none; }
+@media (max-width: 520px) {
+  .code-full .code-bar { flex-wrap: wrap; }
+  .code-message { flex-basis: 100%; order: 5; white-space: normal; max-height: 3.2em; }
+}

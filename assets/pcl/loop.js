@@ -13,7 +13,7 @@
 //   design     { form, fc, fz1, fz2, fp, k }: target crossover, zeros and pole in Hz; k is the gain
 //                (2p2z: b0; pid: the integral gain KI), null until retune() sets it
 //   curve      { db: [], phase: [] } over a frequency list, phase in degrees and unwrapped
-import { cx, cadd, csub, cmul, cdiv, cscale, cexpj } from "/power-labs/complex.js";
+import { cx, cadd, csub, cmul, cdiv, cscale, cexpj } from "../../power-labs/complex.js";
 
 // The Bode plot's range and the sliders' ranges when a converter gives none (the buck's, at 200 kHz).
 export const DEFAULT_BODE = { from: 100, to: 100e3, sliders: { fc: [1e3, 30e3], fz1: [100, 20e3], fz2: [100, 20e3], fp: [5e3, 100e3] } };

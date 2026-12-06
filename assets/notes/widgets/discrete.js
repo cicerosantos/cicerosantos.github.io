@@ -26,7 +26,7 @@
 // stability agrees with loop.js's margins for every controller of scenarios.json. This replaces a
 // zero-order hold over T times z⁻¹, which delayed the input by 1.5 T on average instead of
 // (1 + D)·T (up to 7° off at the crossover).
-import { cx, cadd, csub, cmul, cdiv, cscale } from "/power-labs/complex.js";
+import { cx, cadd, csub, cmul, cdiv, cscale } from "../../../power-labs/complex.js";
 import { pidTo2p2z } from "../../pcl/loop.js";
 import { expm, edgeModel } from "../../pcl/sampled.js";
 export { expm };

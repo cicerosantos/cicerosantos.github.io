@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>Digital filters</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="The digital filters of the filter lab&#x27;s examples: the moving average and the first-order filter, the windowed FIR, the biquad and its fixed-point version, and the parametric equalizer. Each note ties the theory to the example&#x27;s Lua code; come in through the trail or the lab&#x27;s &quot;understand this example&quot; link.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/digital-filters/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/digital-filters/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/digital-filters/">
+<link rel="stylesheet" href="/assets/site.css?v=607ae5b90a">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=7ec50804b4">
+<script src="/assets/site.js?v=11eb0660a8"></script>
+<script src="/assets/lang.js?v=f37f3bb08f"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=5bb4424856",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=aa8de8a0fd",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=2608727f38",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=d72eb8aa56",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=603e05f4f2",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=8483a4fe6e",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=41e77722ed",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=79255eee30",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=41ad923f44",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=da984e256e",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=3977ed9c78",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=46ca5c99da",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=c6a957abcb",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=5640f43cd5",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=87ea658ee4",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=c88f0d0cef",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=3f5c41abdd",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=df6767bd52",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=69bcc64e70",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=7cb4d807d9",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=c1ce4d6772",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=d668d3b871",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=acf378aba0",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=c9665a05fe",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=3ab0f87b2e",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=e06d2c2232",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=474148a8e0",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=bdf71ba48a",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=441b20a521",
+  "/control-lab/store.js": "/control-lab/store.js?v=3f42937def",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=3846d03ec1",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=3151f53a37",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=c6d93c4102",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=48f8edb374",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=8cdb7f6b5b",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=a767c786cb",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=a932086601",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=d54a683060",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=e926043e1f",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=d3b4fb846b",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=9aa9956da8",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=437dae3fae",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=d72eb8aa56"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="en" data-slug="digital-filters">
+<h1>Digital filters</h1>
+<p class="summary">The digital filters of the filter lab's examples: the moving average and the first-order filter, the windowed FIR, the biquad and its fixed-point version, and the parametric equalizer. Each note ties the theory to the example's Lua code; come in through the trail or the lab's "understand this example" link.</p>
+<nav class="section-links" aria-label="Collections"><a href="/en/">Course</a> · <a href="/en/control-basics/">Classical control</a> · <a href="/en/analog-electronics/">Analog electronics</a> · <a href="/en/converters/">Power converters</a> · <a href="/en/digital-control/">Digital control of converters</a> · <a href="/en/equations/">Equations</a> · <a href="/power-labs/?lang=en">Power labs</a> <span>(the simulated converters, in the oscilloscope)</span></nav>
+<div class="note-search" data-lang="en"><input type="search" name="q" placeholder="Search the notes" aria-label="Search the notes" maxlength="120" autocomplete="off"><ul class="results"></ul></div>
+<h2>Trails</h2><ul class="trail-list"><li><a href="/en/digital-filters/digital-filters-trail/"><b>Digital filters: from the formula to the lab</b></a><span>The filter lab&#x27;s examples, from the moving average to the parametric equalizer, each one from its transfer function to the Lua code, and then the course&#x27;s PI and 2p2z measured as filters.</span></li></ul>
+<h2 id="in-order">In order</h2>
+<h3><a href="/en/digital-filters/digital-filters-trail/">Digital filters: from the formula to the lab</a> <span class="steps-count">6 steps</span></h3><ol class="order-list"><li value="1"><a class="note-link" href="/en/digital-filters/moving-average-first-order/?trail=digital-filters-trail" data-title="Moving average and first-order low-pass" data-summary="Two ways to smooth a sampled signal: the mean of the last \(N\) samples, an FIR filter with nulls at multiples of \(f_s/N\) and a delay of \((N-1)/2\) samples, and the one-pole low-pass \(y \leftarrow y + \alpha(x - y)\), the sampled RC. Their transfer functions, the lab code, and what averaging costs inside a converter loop.">Moving average and first-order low-pass</a></li><li value="2"><a class="note-link" href="/en/digital-filters/fir-window-design/?trail=digital-filters-trail" data-title="FIR design by windowing" data-summary="The ideal low-pass is an infinite sinc; cut to \(N\) taps it ripples (Gibbs), and a Hamming window trades a wider transition for a stopband 53 dB down. Symmetric taps give linear phase and a group delay of \((N-1)/2\) samples, which is why an FIR rarely enters a converter&#x27;s loop.">FIR design by windowing</a></li><li value="3"><a class="note-link" href="/en/digital-filters/biquad/?trail=digital-filters-trail" data-title="The biquad: Butterworth low-pass and notch" data-summary="The second-order section in direct form I, the Butterworth low-pass by the bilinear transform with prewarping, and the notch with its zeros on the unit circle, tied line by line to the filter lab&#x27;s code.">The biquad: Butterworth low-pass and notch</a></li><li value="4"><a class="note-link" href="/en/digital-filters/biquad-q15/?trail=digital-filters-trail" data-title="The biquad in fixed point (Q15)" data-summary="The Butterworth biquad with Q15 signals and Q14 coefficients, its wide accumulator, the shift and the saturation, and the two errors of the integers, the poles moved by the rounded coefficients and the truncation noise at the output, measured in the filter lab.">The biquad in fixed point (Q15)</a></li><li value="5"><a class="note-link" href="/en/digital-filters/parametric-eq/?trail=digital-filters-trail" data-title="Parametric equalizer: shelves and peaks" data-summary="The three biquads of an audio equalizer, a low shelf, a peak and a high shelf, from their analog prototypes by the prewarped bilinear transform, and why their gains in dB add up in a cascade.">Parametric equalizer: shelves and peaks</a></li><li value="6"><a class="note-link" href="/en/digital-control/controller-in-lua/?trail=digital-filters-trail" data-title="The controller in Lua: from the difference equation to the lab" data-summary="The control lab&#x27;s `control(ref, y)` and the filter lab&#x27;s `filter(x)`, read line by line against the course&#x27;s 2p2z and PID, with the velocity and position forms, the saturation, the initial duty and the knobs.">The controller in Lua: from the difference equation to the lab</a></li></ol>
+<h2>Concepts</h2><ul class="note-list"><li><a class="note-link" href="/en/digital-filters/fir-window-design/" data-title="FIR design by windowing" data-summary="The ideal low-pass is an infinite sinc; cut to \(N\) taps it ripples (Gibbs), and a Hamming window trades a wider transition for a stopband 53 dB down. Symmetric taps give linear phase and a group delay of \((N-1)/2\) samples, which is why an FIR rarely enters a converter&#x27;s loop.">FIR design by windowing</a><span>The ideal low-pass is an infinite sinc; cut to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> taps it ripples (Gibbs), and a Hamming window trades a wider transition for a stopband 53 dB down. Symmetric taps give linear phase and a group delay of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(N-1)/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span> samples, which is why an FIR rarely enters a converter&#x27;s loop.</span></li><li><a class="note-link" href="/en/digital-filters/moving-average-first-order/" data-title="Moving average and first-order low-pass" data-summary="Two ways to smooth a sampled signal: the mean of the last \(N\) samples, an FIR filter with nulls at multiples of \(f_s/N\) and a delay of \((N-1)/2\) samples, and the one-pole low-pass \(y \leftarrow y + \alpha(x - y)\), the sampled RC. Their transfer functions, the lab code, and what averaging costs inside a converter loop.">Moving average and first-order low-pass</a><span>Two ways to smooth a sampled signal: the mean of the last <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> samples, an FIR filter with nulls at multiples of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>s</mi></msub><mi mathvariant="normal">/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">f_s/N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> and a delay of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(N-1)/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span> samples, and the one-pole low-pass <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>←</mo><mi>y</mi><mo>+</mo><mi>α</mi><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y \leftarrow y + \alpha(x - y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span></span></span></span>, the sampled RC. Their transfer functions, the lab code, and what averaging costs inside a converter loop.</span></li><li><a class="note-link" href="/en/digital-filters/parametric-eq/" data-title="Parametric equalizer: shelves and peaks" data-summary="The three biquads of an audio equalizer, a low shelf, a peak and a high shelf, from their analog prototypes by the prewarped bilinear transform, and why their gains in dB add up in a cascade.">Parametric equalizer: shelves and peaks</a><span>The three biquads of an audio equalizer, a low shelf, a peak and a high shelf, from their analog prototypes by the prewarped bilinear transform, and why their gains in dB add up in a cascade.</span></li><li><a class="note-link" href="/en/digital-filters/biquad/" data-title="The biquad: Butterworth low-pass and notch" data-summary="The second-order section in direct form I, the Butterworth low-pass by the bilinear transform with prewarping, and the notch with its zeros on the unit circle, tied line by line to the filter lab&#x27;s code.">The biquad: Butterworth low-pass and notch</a><span>The second-order section in direct form I, the Butterworth low-pass by the bilinear transform with prewarping, and the notch with its zeros on the unit circle, tied line by line to the filter lab&#x27;s code.</span></li></ul>
+<h2>Code</h2><ul class="note-list"><li><a class="note-link" href="/en/digital-filters/biquad-q15/" data-title="The biquad in fixed point (Q15)" data-summary="The Butterworth biquad with Q15 signals and Q14 coefficients, its wide accumulator, the shift and the saturation, and the two errors of the integers, the poles moved by the rounded coefficients and the truncation noise at the output, measured in the filter lab.">The biquad in fixed point (Q15)</a><span>The Butterworth biquad with Q15 signals and Q14 coefficients, its wide accumulator, the shift and the saturation, and the two errors of the integers, the poles moved by the rounded coefficients and the truncation noise at the output, measured in the filter lab.</span></li></ul>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,198 @@
+/* The control lab, index.html, on top of site.css, traces.css and the notes' figures' widgets.css (the
+   chart panels and their legends). Wide screens: the editor on the left, the charts on the right;
+   narrow ones: one column, in the order example and switches, editor, run, files, results. */
+.ctl-page { max-width: 1560px; padding: 28px 24px 44px; }
+header { margin-bottom: 18px; }
+h1 { font-size: 26px; margin: 0 0 6px; font-weight: 650; }
+header > p { margin: 0; color: var(--muted); max-width: 78ch; }
+h2 { font-size: 15px; font-weight: 650; margin: 0 0 10px; }
+code { font: 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+/* the contract and the helpers, folded */
+.cheat { margin-top: 10px; max-width: 78ch; }
+.cheat summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; color: var(--accent); font-weight: 600; font-size: 14px; }
+.cheat-body { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+.cheat-body p { margin: 0 0 8px; }
+.cheat-body p:last-child { margin: 8px 0 0; color: var(--muted); }
+.cheat dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.cheat dt { white-space: nowrap; }
+.cheat dd { margin: 0; color: var(--muted); }
+.cheat .or { color: var(--muted); margin: 0 2px; }
+@media (max-width: 640px) {
+  .cheat dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cheat dt { white-space: normal; margin-top: 8px; }
+}
+
+/* the grid: narrow, the DOM order; wide, the editor and the charts side by side */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.lab > * { min-width: 0; }
+@media (min-width: 1000px) {
+  .lab { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 20px; }
+  .top { grid-column: 1; grid-row: 1; }
+  .editor-card { grid-column: 1; grid-row: 2; }
+  .runbar { grid-column: 1; grid-row: 3; }
+  .filebar { grid-column: 1; grid-row: 4; }
+  .plots { grid-column: 2; grid-row: 1 / 6; }
+}
+
+/* the controls above the editor: the example, the sampling rate and the quiet restore button, on one line when they fit */
+.bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; }
+.f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.f label { color: var(--muted); font-size: 12.5px; }
+.f-example { flex: 1 1 0; min-width: 12rem; }
+.note-link { display: inline-block; margin-top: 4px; font-size: 12.5px; }
+.note-link[hidden] { display: none; }
+@media (max-width: 520px) { .f-example { flex-basis: 100%; } }
+.f-duration { flex: 0 0 auto; min-width: 8rem; }
+.f label { white-space: nowrap; }
+select, input[type="text"] { font: inherit; font-size: 14px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--field-border);
+                             border-radius: 8px; background: var(--panel); color: var(--text); min-width: 0; }
+select { width: 100%; text-overflow: ellipsis; font-size: 13px; padding: 4px 4px 4px 8px; }
+select:hover, input[type="text"]:hover { border-color: var(--accent); }
+input[aria-invalid="true"] { border-color: var(--bad); }
+.unit { display: flex; align-items: center; gap: 6px; }
+.unit b { font-weight: 400; color: var(--muted); font-size: 13px; }
+#restore { margin-left: auto; }
+button.quiet { flex: none; white-space: nowrap; min-height: 40px; padding: 4px 8px; font-size: 13px; background: none; border-color: var(--line); color: var(--muted); }
+button.quiet:hover { color: var(--text); border-color: var(--accent); }
+
+/* the editor: CodeMirror (assets/lua/code-editor.js) fills the box, its look is its own theme's, in the site's variables */
+.editor-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.editor { position: relative; height: calc(20 * 20px + 24px); background: var(--panel); border-bottom: 1px solid var(--line); }
+.editor-card:has(.cm-editor.cm-focused) { border-color: var(--accent); }
+
+/* under the editor: the keyboard hint, or the error in its place (the same room, so nothing moves) */
+.msgbox { padding: 8px 12px; min-height: 4.6em; font-size: 13px; }
+.hint { margin: 0; color: var(--muted); }
+.error p { margin: 0 0 4px; }
+.error { border-left: 3px solid var(--bad); padding-left: 10px; margin-left: -2px; }
+.error strong { color: var(--bad); }
+.error .orig { color: var(--muted); }
+
+/* run: the main button of the page, and what is happening */
+.runbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.run { min-height: 46px; min-width: 9.5em; padding: 8px 26px; font-size: 16px; font-weight: 650; border: 1px solid var(--accent); background: var(--accent);
+       color: var(--bg); border-radius: 10px; }
+.run:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
+.run:disabled { cursor: progress; background: var(--selected-bg); color: var(--selected-text); border-color: var(--selected-bg); }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; min-height: 40px; }
+.status .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.status[data-state="ready"] .dot { background: var(--plant); }
+.status[data-state="error"] .dot, .status[data-state="timeout"] .dot { background: var(--bad); }
+.status[data-state="error"], .status[data-state="timeout"] { color: var(--text); }
+.status[data-state="loading"] .dot, .status[data-state="running"] .dot { background: none; border: 2px solid var(--muted); border-top-color: var(--accent);
+                                                                         animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .status .dot { animation: none !important; } }
+
+@media (max-width: 760px) {
+  .ctl-page { padding: 18px 16px 36px; }
+  .run { flex: 1 1 100%; }
+  .status { flex: 1 1 0; }
+}
+@media (max-width: 600px) { .note-line { min-height: 32px; } }
+@media (pointer: coarse) { .w-segmented label, .cheat summary { min-height: 44px; } }
+
+/* the undo button of the restore notice, and the restore button when there is nothing to restore */
+.status .linklike { min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: underline; }
+.status .linklike[hidden] { display: none; }
+button.quiet:disabled { opacity: .5; cursor: default; border-color: var(--line); color: var(--muted); }
+#store-note { margin-top: 4px; }
+
+/* the knobs: a panel under the example bar, gone (no room left) when the code declares none. A knob is a narrow column: its
+   name, the dial, its value as a readout that can be typed in. */
+.top { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.knobs { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.knobs[hidden], .knob-hint[hidden] { display: none; }
+.knob-hint { margin: 4px 0 0; font-size: 12.5px; line-height: 16px; color: var(--muted); }
+.knobs.dense .dial { width: 44px; height: 44px; }
+.knobs.dense .k-name { font-size: 11px; letter-spacing: -.1px; }
+.knob-row { margin: 0 -4px; display: flex; flex-wrap: wrap; gap: 4px 2px; align-items: flex-start; }
+.knob { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1 1 54px; max-width: 76px; min-width: 0; }   /* 8 fit in a line at 1280 px; a few are 76 px */
+@media (max-width: 520px) { .knob { flex-basis: 76px; } }   /* a phone: four to a line */
+.k-name { max-width: 100%; font-size: 11.5px; line-height: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dial { position: relative; width: 56px; height: 56px; border-radius: 50%; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+.dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dial svg * { vector-effect: non-scaling-stroke; }
+.k-track { fill: none; stroke: var(--field-border); stroke-width: 5px; stroke-linecap: round; opacity: .55; }
+.k-fill { fill: none; stroke: var(--accent); stroke-width: 5px; stroke-linecap: round; transition: stroke-width .1s; }
+.knob.turning .k-fill { stroke-width: 7px; }
+.knob.turning, .knob.turning * { cursor: ns-resize; }
+.k-disc { fill: color-mix(in srgb, var(--panel) 93%, var(--text)); stroke: var(--field-border); stroke-width: 1.5px; filter: drop-shadow(0 1px 1.5px var(--shadow)); }
+.dial:hover .k-disc, .knob.turning .k-disc { stroke: var(--accent); }
+.k-pointer { stroke: var(--text); stroke-width: 3px; stroke-linecap: round; }
+.k-focus { fill: none; stroke: var(--accent); stroke-width: 2px; opacity: 0; }
+.dial:focus-visible .k-focus { opacity: 1; }
+.knobs .k-value { width: 100%; max-width: 9ch; min-height: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent;
+                  text-align: center; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.knobs .k-value:hover { background: var(--bg); border-bottom-color: var(--field-border); }
+.knobs .k-value:focus { border-color: var(--field-border); background: var(--panel); }
+.cheat-code { margin: 6px 0; padding: 8px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; }
+
+/* the plant's switches: a panel of levers under the example bar. A lever is a two-position toggle with both values written, a lamp for its state
+   and a tip (hover, keyboard focus, or the small i where there is no hover). Colours are the site's variables, so both themes follow. */
+.switches { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px 10px; min-width: 0; }
+.switches legend { padding: 0 4px; color: var(--muted); font-size: 12.5px; }
+.sw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 8px 14px; }
+.tg { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px 8px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.tg-head { display: flex; align-items: center; gap: 6px; min-height: 22px; }
+.tg-name { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 16px; color: var(--text); }
+.led { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--line); border: 1px solid var(--field-border); transition: background .12s, box-shadow .12s; }
+.tg[data-on="true"] .led { background: var(--margin); border-color: var(--margin); box-shadow: 0 0 6px var(--margin); }
+#tg-quantize[data-on="true"] .led, #tg-noise[data-on="true"] .led { background: var(--plant); border-color: var(--plant); box-shadow: 0 0 6px var(--plant); }
+.tg-i { display: none; flex: none; width: 24px; height: 24px; min-height: 24px; padding: 0; border-radius: 50%; font: italic 600 12px/1 Georgia, serif; color: var(--muted); }
+@media (hover: none) { .tg-i { display: inline-flex; align-items: center; justify-content: center; } }
+.lever { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 40px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--field-border); background: var(--panel); cursor: pointer; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lever:hover { border-color: var(--accent); }
+.lv { white-space: nowrap; color: var(--muted); transition: color .12s; }
+.lever[aria-checked="false"] .lv-off, .lever[aria-checked="true"] .lv-on { color: var(--text); font-weight: 700; }
+.rail { position: relative; flex: none; width: 44px; height: 22px; border-radius: 11px; background: var(--line); border: 1px solid var(--field-border); box-shadow: inset 0 1px 2px var(--shadow); transition: background .12s; }
+.thumb { position: absolute; top: 1px; left: 1px; width: 18px; height: 18px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 3px var(--shadow); transition: transform .12s ease; }
+.lever[aria-checked="true"] .thumb { transform: translateX(22px); background: var(--accent); }
+.lever[aria-checked="true"] .rail { background: var(--selected-bg); }
+@media (prefers-reduced-motion: reduce) { .thumb, .rail, .led, .lv { transition: none; } }
+.tip { display: none; position: absolute; z-index: 30; left: 0; top: calc(100% + 4px); width: min(290px, calc(100vw - 32px)); padding: 8px 10px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); box-shadow: 0 6px 18px var(--shadow); font-size: 12.5px; line-height: 1.4; font-weight: 400; }
+.tg:hover .tip, .tg:has(:focus-visible) .tip, .tg.tip-open .tip { display: block; }
+.sw { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.sw input[type="checkbox"] { width: 18px; height: 18px; flex: none; accent-color: var(--accent); margin: 0; }
+.sw.seed { cursor: default; align-self: end; }
+.sw.seed label { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.sw.seed input { width: 7.5rem; font-variant-numeric: tabular-nums; }
+.restart { min-height: 40px; padding: 4px 12px; }
+.speed { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.speed select { min-height: 40px; }
+
+/* the files: three quiet buttons and the verdict of an opened delivery */
+.filebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filebar button.quiet { color: var(--text); }
+.verdict { flex: 1 1 100%; margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; border-left: 3px solid var(--muted); }
+.verdict.ok { border-left-color: var(--plant); }
+.verdict.bad { border-left-color: var(--bad); }
+.verdict[hidden] { display: none; }
+
+/* the results: the metrics, the player, the circuit, the charts */
+.plots { display: flex; flex-direction: column; gap: 8px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px; margin: 0; }
+.metric { margin: 0; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.metric dt { color: var(--muted); font-size: 12px; line-height: 16px; }
+.metric dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 24px; overflow-wrap: anywhere; }
+.metric.warn { border-color: var(--margin); }
+.metric.stale { opacity: .5; }
+.note-line { margin: 0; padding: 0 4px; font-size: 12px; line-height: 16px; min-height: 16px; color: var(--muted); }
+.player { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.play { min-height: 40px; min-width: 5.5em; padding: 4px 14px; font-size: 14px; font-weight: 600; border-radius: 8px; }
+#scrub { flex: 1 1 140px; min-width: 100px; min-height: 40px; accent-color: var(--accent); }
+.clock { min-width: 6.5em; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.circuit-toggle { min-height: 40px; }
+.circuit { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+.circuit[hidden] { display: none; }
+.circuit svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+.circuit .lamp { stroke-width: 1.6; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 0 2px; font-size: 12px; color: var(--muted); }
+.readout { margin: 0; min-height: 1.5em; padding: 0 2px; font-size: 12px; line-height: 1.45; color: var(--muted); font-variant-numeric: tabular-nums;
+           display: flex; flex-wrap: wrap; gap: 0 14px; }
+.readout b { color: var(--text); font-weight: 600; }
+.charts { display: flex; flex-direction: column; gap: 8px; }
+.w-chart { transition: opacity .15s; }
+.w-chart canvas { touch-action: pan-y; cursor: crosshair; }
+.charts[data-stale] .w-chart { opacity: .45; }

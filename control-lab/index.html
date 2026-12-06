@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<title data-t="ctl.page">Control lab</title>
+<meta name="description" content="Write a digital controller in Lua for a switched buck converter and see its step response." data-t-content="ctl.description">
+<link rel="stylesheet" href="/assets/site.css?v=607ae5b90a">
+<link rel="stylesheet" href="/assets/pcl/traces.css?v=15daac26fe">
+<link rel="stylesheet" href="/assets/notes/widgets/widgets.css?v=136561b6c6" data-widgets-css>
+<link rel="stylesheet" href="/assets/lua/code-editor.css?v=1394ff9092">
+<link rel="stylesheet" href="control-lab.css?v=057d4aaf2f">
+<!-- the language, English or Portuguese, chosen before the page is drawn; i18n.js translates it -->
+<script src="/assets/lang.js?v=f37f3bb08f"></script>
+<script src="/assets/site.js?v=11eb0660a8"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=5bb4424856",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=aa8de8a0fd",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=2608727f38",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=d72eb8aa56",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=603e05f4f2",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=8483a4fe6e",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=41e77722ed",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=79255eee30",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=41ad923f44",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=da984e256e",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=3977ed9c78",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=46ca5c99da",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=c6a957abcb",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=5640f43cd5",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=87ea658ee4",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=c88f0d0cef",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=3f5c41abdd",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=df6767bd52",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=69bcc64e70",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=7cb4d807d9",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=c1ce4d6772",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=d668d3b871",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=acf378aba0",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=c9665a05fe",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=3ab0f87b2e",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=e06d2c2232",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=474148a8e0",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=bdf71ba48a",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=441b20a521",
+  "/control-lab/store.js": "/control-lab/store.js?v=3f42937def",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=3846d03ec1",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=3151f53a37",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=c6d93c4102",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=48f8edb374",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=8cdb7f6b5b",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=a767c786cb",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=a932086601",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=d54a683060",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=e926043e1f",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=d3b4fb846b",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=9aa9956da8",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=437dae3fae",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="control-lab.js?v=69bcc64e70"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page ctl-page">
+    <header>
+      <h1 data-t="ctl.page">Control lab</h1>
+      <p data-t="ctl.intro">Write the controller of a synchronous buck converter in Lua, a function called at every sample of the ADC, and see the converter answer: the circuit is simulated period by period, at 200 kHz, as in the power labs.</p>
+      <details class="cheat">
+        <summary data-t="ctl.cheat">The contract, the plant and the switches</summary>
+        <div class="cheat-body">
+          <p data-t="ctl.cheat.contract">Your code defines one function, called once per switching period, and keeps its state in local variables of the file. The state starts from zero in every simulation.</p>
+          <dl>
+            <dt><code>control(ref, y)</code></dt>
+            <dd data-t="ctl.cheat.control">ref is the reference and y what the 12-bit ADC read from V(out), both in volts. Return the duty, a number: it is saturated to 0 … 0.9 and applied in the next period, as the firmware's.</dd>
+            <dt><code>Ts</code>, <code>fs</code></dt>
+            <dd data-t="ctl.cheat.ts">The sample time, 5 µs, and the rate, 200 kHz.</dd>
+            <dt><code>knob(name, value, min, max [, unit [, scale]])</code></dt>
+            <dd data-t="ctl.cheat.knob">A knob, declared at the top of the file as in the filter lab. Turning one simulates again with the same changes of the plant.</dd>
+          </dl>
+          <p data-t="ctl.cheat.plant">The plant is the validated buck: 24 V to 9 V, 22 µH, 47 µF, 9 Ω, with the dead times and the diodes of the netlist. At t = 0 it is in the steady state at 9 V, which holds a duty of 0.3876, and the page is stopped there. Press Play and flip the switches while the record plays: the change takes place at the start of the next sampling period after the cursor and the record is simulated again from t = 0 with it.</p>
+          <p data-t="ctl.cheat.limits">Only the base, math, string and table libraries exist (no io, os, load or require), print does nothing, and a loop that never ends is stopped with an error. Lua 5.4: integers have 64 bits, / always gives a float and // divides and rounds down.</p>
+        </div>
+      </details>
+    </header>
+
+    <div class="lab">
+      <div class="top">
+        <section class="bar" aria-label="Example and duration" data-t-aria="ctl.bar">
+          <div class="f f-example">
+            <label for="example" data-t="ctl.example">Example</label>
+            <select id="example"></select>
+            <a id="example-note" class="note-link" hidden></a>
+          </div>
+          <div class="f f-duration">
+            <label for="duration" data-t="ctl.duration">Duration</label>
+            <select id="duration"></select>
+          </div>
+        </section>
+        <fieldset class="switches" id="switches">
+          <legend data-t="ctl.switches">Plant switches</legend>
+          <div class="sw-grid">
+            <div class="tg" id="tg-vref">
+              <div class="tg-head"><span class="tg-name" id="tgn-vref" data-t="ctl.sw.name.vref">Reference step</span><i class="led" aria-hidden="true"></i><button type="button" class="tg-i" aria-expanded="false" aria-controls="tip-vref" aria-label="What this switch does" data-t-aria="ctl.tip.what">i</button></div>
+              <button type="button" class="lever" id="sw-vref" role="switch" aria-checked="false" aria-labelledby="tgn-vref" aria-describedby="tip-vref"><span class="lv lv-off" data-t="ctl.val.vref.off">9 V</span><span class="rail" aria-hidden="true"><i class="thumb"></i></span><span class="lv lv-on" data-t="ctl.val.vref.on">5 V</span></button>
+              <span class="tip" id="tip-vref" role="tooltip"></span>
+            </div>
+            <div class="tg" id="tg-load">
+              <div class="tg-head"><span class="tg-name" id="tgn-load" data-t="ctl.sw.name.load">Load step</span><i class="led" aria-hidden="true"></i><button type="button" class="tg-i" aria-expanded="false" aria-controls="tip-load" aria-label="What this switch does" data-t-aria="ctl.tip.what">i</button></div>
+              <button type="button" class="lever" id="sw-load" role="switch" aria-checked="false" aria-labelledby="tgn-load" aria-describedby="tip-load"><span class="lv lv-off" data-t="ctl.val.load.off">9 Ω</span><span class="rail" aria-hidden="true"><i class="thumb"></i></span><span class="lv lv-on" data-t="ctl.val.load.on">4.5 Ω</span></button>
+              <span class="tip" id="tip-load" role="tooltip"></span>
+            </div>
+            <div class="tg" id="tg-vin">
+              <div class="tg-head"><span class="tg-name" id="tgn-vin" data-t="ctl.sw.name.vin">Input step</span><i class="led" aria-hidden="true"></i><button type="button" class="tg-i" aria-expanded="false" aria-controls="tip-vin" aria-label="What this switch does" data-t-aria="ctl.tip.what">i</button></div>
+              <button type="button" class="lever" id="sw-vin" role="switch" aria-checked="false" aria-labelledby="tgn-vin" aria-describedby="tip-vin"><span class="lv lv-off" data-t="ctl.val.vin.off">24 V</span><span class="rail" aria-hidden="true"><i class="thumb"></i></span><span class="lv lv-on" data-t="ctl.val.vin.on">18 V</span></button>
+              <span class="tip" id="tip-vin" role="tooltip"></span>
+            </div>
+            <div class="tg" id="tg-quantize">
+              <div class="tg-head"><span class="tg-name" id="tgn-quantize" data-t="ctl.sw.name.quantize">ADC quantization</span><i class="led" aria-hidden="true"></i><button type="button" class="tg-i" aria-expanded="false" aria-controls="tip-quantize" aria-label="What this switch does" data-t-aria="ctl.tip.what">i</button></div>
+              <button type="button" class="lever" id="sw-quantize" role="switch" aria-checked="true" aria-labelledby="tgn-quantize" aria-describedby="tip-quantize"><span class="lv lv-off" data-t="ctl.val.off">off</span><span class="rail" aria-hidden="true"><i class="thumb"></i></span><span class="lv lv-on" data-t="ctl.val.on">on</span></button>
+              <span class="tip" id="tip-quantize" role="tooltip"></span>
+            </div>
+            <div class="tg" id="tg-noise">
+              <div class="tg-head"><span class="tg-name" id="tgn-noise" data-t="ctl.sw.name.noise">Measurement noise</span><i class="led" aria-hidden="true"></i><button type="button" class="tg-i" aria-expanded="false" aria-controls="tip-noise" aria-label="What this switch does" data-t-aria="ctl.tip.what">i</button></div>
+              <button type="button" class="lever" id="sw-noise" role="switch" aria-checked="false" aria-labelledby="tgn-noise" aria-describedby="tip-noise"><span class="lv lv-off" data-t="ctl.val.off">off</span><span class="rail" aria-hidden="true"><i class="thumb"></i></span><span class="lv lv-on" data-t="ctl.val.on">on</span></button>
+              <span class="tip" id="tip-noise" role="tooltip"></span>
+            </div>
+            <div class="sw seed"><label for="seed" data-t="ctl.seed">Noise seed</label><input id="seed" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="10"></div>
+          </div>
+        </fieldset>
+        <section class="knobs" id="knobs" role="group" aria-label="Controls" data-t-aria="filter.knobs" hidden>
+          <div class="knob-row"></div>
+          <p class="knob-hint" id="knob-hint" data-t="filter.knob.hint" hidden>Drag, wheel or arrows; double-click: initial value.</p>
+        </section>
+      </div>
+
+      <section class="editor-card">
+        <div class="editor" id="editor"></div>
+        <div class="msgbox">
+          <p class="hint" id="hint" data-t="filter.hint.full">Tab inserts two spaces; Esc, then Tab, leaves the editor (Esc also leaves the full screen). Ctrl+Enter runs.</p>
+          <div class="error" id="error" aria-live="polite" hidden></div>
+          <p class="hint" id="store-note" hidden></p>
+        </div>
+      </section>
+
+      <div class="runbar">
+        <button type="button" id="run" class="run" disabled><span id="run-text" data-t="filter.run">Run</span></button>
+        <span class="status" id="status" role="status" data-state="loading"><i class="dot" aria-hidden="true"></i><span id="status-text"></span><button type="button" id="undo" class="linklike" hidden data-t="filter.undo">Undo</button></span>
+        <button type="button" id="restore" class="quiet" data-t="ctl.restore" data-t-title="ctl.restore.title" title="Replace the code and the knobs by the example's">Restore example</button>
+      </div>
+
+      <section class="filebar" aria-label="Files" data-t-aria="ctl.files">
+        <button type="button" id="save-lua" class="quiet" data-t="ctl.saveLua">Save the code (.lua)</button>
+        <button type="button" id="save-delivery" class="quiet" data-t="ctl.saveDelivery" disabled>Save the delivery file</button>
+        <button type="button" id="open-delivery" class="quiet" data-t="ctl.openFile">Open a file</button>
+        <input type="file" id="file" accept=".lua,.json,text/plain,application/json" hidden>
+        <p class="verdict" id="verdict" role="status" hidden></p>
+      </section>
+
+      <section class="plots" id="plots" aria-label="Results" data-t-aria="ctl.plots">
+        <dl class="metrics" id="metrics" aria-live="polite"></dl>
+        <p class="note-line" id="metrics-note"></p>
+        <div class="player" id="player">
+          <button type="button" id="play" class="play" data-t="ctl.play" disabled>Play</button>
+          <button type="button" id="restart" class="quiet restart" data-t="ctl.restart" data-t-title="ctl.restart.title" title="Back to t = 0, with the switches in their initial state" disabled>Restart</button>
+          <input type="range" id="scrub" min="0" max="1000" value="0" step="1" disabled aria-label="Time cursor" data-t-aria="ctl.scrub">
+          <output id="clock" class="clock">0 µs</output>
+          <label class="speed"><span data-t="ctl.speed">Speed</span><select id="speed"></select></label>
+          <label class="sw circuit-toggle"><input type="checkbox" id="show-circuit" checked><span data-t="ctl.circuit">Circuit</span></label>
+        </div>
+        <figure class="circuit" id="circuit-card"><div id="circuit" role="img" aria-label="The buck converter at the time cursor" data-t-aria="ctl.circuit.label"></div></figure>
+        <div class="legend-row" id="keys"></div>
+        <div class="charts" id="charts"></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

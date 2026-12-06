@@ -9,6 +9,12 @@ const PAGES = [
   // a square wave
   { href: "/power-labs/", label: { en: "Power labs", pt: "Power labs" },
     icon: '<path d="M2.5 17h4V7h5v10h5V7h5"/>' },
+  // the digital filter lab: the axes of a response and a low-pass curve
+  { href: "/filter-lab/", label: { en: "Filter lab", pt: "Lab de filtros" },
+    icon: '<path d="M4 4v16h16"/><path d="M7 8.5h4.5c2.5 0 3.5 1.5 4.5 4.5s2 4 4 4"/>' },
+  // the control lab: a step response and a closed loop's arrow
+  { href: "/control-lab/", label: { en: "Control lab", pt: "Lab de controle" },
+    icon: '<path d="M4 4v16h16"/><path d="M7 16h3.5V8.5H18"/>' },
   // the course's home page, /en/ and /pt/: a signpost
   { href: "/{lang}/", home: true, label: { en: "Course", pt: "Curso" },
     icon: '<path d="M12 3v18"/><path d="M5 5.5h11l3 2.5-3 2.5H5z"/><path d="M19 13H8l-3 2.5L8 18h11z"/>' },
@@ -24,6 +30,9 @@ const PAGES = [
   // a microcontroller
   { href: "/{lang}/digital-control/", section: "digital-control", label: { en: "Digital control", pt: "Controle digital" },
     icon: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 6.5v-3M14 6.5v-3M10 20.5v-3M14 20.5v-3M6.5 10h-3M6.5 14h-3M20.5 10h-3M20.5 14h-3"/><path d="M10 12h4"/>' },
+  // the digital filters' notes: a low-pass curve, flat and then rolling off
+  { href: "/{lang}/digital-filters/", section: "digital-filters", label: { en: "Digital filters", pt: "Filtros digitais" },
+    icon: '<path d="M3 7.5h8c3 0 4 1.5 5 5s2 4.5 5 4.5"/><path d="M3 20.5h18" stroke-dasharray="2 2.5"/>' },
 ];
 
 // The labels are in the visitor's language: the page's own under /en/ and /pt/; on the lab's pages

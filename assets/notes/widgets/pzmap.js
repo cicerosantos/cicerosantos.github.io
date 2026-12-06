@@ -92,13 +92,16 @@ function buckModel(P, vin, R, esr) {
   const c2 = L * C * (R + esr), c1 = R * C * esr + L + Rl * C * (R + esr), c0 = R + Rl;
   return { k: vin * R / c0, poles: [quadratic(c1 / c2 / w, c0 / c2 / (w * w))], zeros: [real(-1 / (w * C * esr))] };
 }
-// The boost's duty → V(out) (converter.js): Zo·(D'V − I(sL + Rl)) / (sL + Rl + Zo·D'²), Zo = R ∥ (ESR + 1/sC):
-// R(1 + sC·ESR)(D'V − I·Rl − sLI) / [s²LC(R + ESR) + s(L + Rl·C(R + ESR) + RC·ESR·D'²) + Rl + R·D'²]
+// The boost's duty → V(out), the period's mean (converter.js), with rE = R ∥ ESR and Rl'' = Rl + D·D'·rE,
+// the ESR's share of the capacitor's switched current: Zo·(D'V − I(sL + Rl + D'²·rE)) / (sL + Rl'' + Zo·D'²),
+// Zo = R ∥ (ESR + 1/sC):
+// R(1 + sC·ESR)(D'V − I(Rl + D'²·rE) − sLI) / [s²LC(R + ESR) + s(L + Rl''·C(R + ESR) + RC·ESR·D'²) + Rl'' + R·D'²]
 function boostModel(P, converter, vin, vref, R) {
   const { L, C, RL: Rl, ESR: esr } = P, w = 2 * Math.PI;
-  const op = converter.operatingPoint({ vin, vref, load: R }), dp = 1 - op.duty, I = op.current;
-  const c2 = L * C * (R + esr), c1 = L + Rl * C * (R + esr) + R * C * esr * dp * dp, c0 = Rl + R * dp * dp;
-  const gain = dp * vref - I * Rl;
+  const op = converter.operatingPoint({ vin, vref, load: R }), d = op.duty, dp = 1 - d, I = op.current;
+  const rE = R * esr / (R + esr), Rl2 = Rl + d * dp * rE;  // R ∥ ESR, and Rl''
+  const c2 = L * C * (R + esr), c1 = L + Rl2 * C * (R + esr) + R * C * esr * dp * dp, c0 = Rl2 + R * dp * dp;
+  const gain = dp * vref - I * (Rl + dp * dp * rE);
   return { k: R * gain / c0, op, poles: [quadratic(c1 / c2 / w, c0 / c2 / (w * w))],
            zeros: [real(-1 / (w * C * esr)), real(gain / (w * L * I))] };
 }

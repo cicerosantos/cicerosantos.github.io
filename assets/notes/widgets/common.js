@@ -52,7 +52,7 @@ export const tr = (value, lang) => (value && typeof value === "object" ? value[l
 // ---- numbers ----
 export function num(v, digits, lang) {
   let text = typeof digits === "number" ? v.toFixed(digits) : String(v);
-  if (/^-0(\.0*)?$/.test(text)) text = text.slice(1);  // −0,00 from a tiny negative value reads as 0,00
+  if (/^-0(\.0*)?$/.test(text)) text = text.slice(1);  // −0.00 from a tiny negative value reads as 0.00 (the decimal point is the course's, whatever the language)
   return text.replace(/^-/, "−");
 }
 export function sig(v, digits, lang) { return num(Number(v.toPrecision(digits)), undefined, lang); }
