@@ -21,7 +21,8 @@ export function parseCoefficients(text) {
   if (!parts.length) return { error: "empty" };
   if (parts.length > 64) return { error: "count" };
   const values = parts.map(p => /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(p) ? Number(p) : NaN);
-  return values.some(v => !Number.isFinite(v)) ? { error: "number" } : { values };
+  const at = values.findIndex(v => !Number.isFinite(v));   // the first that is no number: the page says which
+  return at >= 0 ? { error: "number", at, text: parts[at] } : { values };
 }
 
 // H(e^{jw}) = B(z)/A(z) at f Hz, with z^-1 = e^{-jw}: [re, im]. b and a are the coefficients of z^0, z^-1, z^-2, ...

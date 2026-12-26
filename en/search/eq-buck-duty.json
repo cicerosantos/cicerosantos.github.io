@@ -1,0 +1,1 @@
+{"version":"bb0a6790bf5680a2","texts":["\\[D = \\frac{V_o}{V_{in}}\\] \\(D\\) is the fraction of the period \\(T_s\\) during which the high-side switch conducts, \\(V_o\\) is the average output voltage and \\(V_{in}\\) the input voltage. With the resistive losses \\(R_s\\) in series with the inductor, \\(D\\) rises slightly, to \\((V_o + R_s I_o)/V_{in}\\)."]}

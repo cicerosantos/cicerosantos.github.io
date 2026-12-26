@@ -19,6 +19,8 @@
 // dmax], derivative with its TF filter) computes the duty, clamped to [dmin, dmax], which is used
 // from the next period on; the input moves by its slew. The reference is compared in volts, not
 // rounded to an ADC code (refOnCode: true rounds it, as a firmware working in counts would).
+// The pulse is G1 from the period's start (the trailing edge, the default) or, with centre (scenario.cpp's CENTRE = 1), centred:
+// G2, a dead time, G1, a dead time, G2, with G1 from (1 − D)·T/2 to (1 + D)·T/2; the sample is still at the period's start.
 import { pidTo2p2z } from "../../pcl/loop.js";
 
 const DIODE = { Is: 1e-9, nVt: 1.5 * 0.025865, Rs: 0.02 };
@@ -80,6 +82,14 @@ function topology(name, c) {
     : mode === 3 ? [-2 * vj, c.RL + 2 * Rd, 1] : [vin + 2 * vj, c.RL + 2 * Rd, 0];
 }
 
+// The intervals of one period for the duty d, as [mode, length] (modes of topology()), in time order. The trailing edge: dead time, G1, dead
+// time, G2. Centred: G2 for (T − ton)/2, then the same, with G2 on the rest. A pulse no longer than the dead time never turns G1 on.
+export function edgesOf(d, T, dt, centre = false) {
+  const ton = d * T, a = centre ? (T - ton) / 2 : 0;
+  const pulse = ton > dt ? [[3, dt], [1, ton - dt], [3, dt], [2, T - a - ton - dt]] : [[3, ton + dt], [2, T - a - ton - dt]];
+  return a > 0 ? [[2, a], ...pulse] : pulse;
+}
+
 // The circuit over one interval of length tau in a mode; records `points` evenly spaced samples
 // (the last at the interval's end) through rec(t, x, vout).
 export function makeStepper(name, c) {
@@ -129,7 +139,7 @@ export function makeStepper(name, c) {
 
 // options: { name, circuit (circuitOf), vin, vref, r (ohm), control ({ form, values }), slew, vinSlew (V/ms; 0: a step),
 //            periods, events [{ k, key: vref | vin | load, value }] (applied at period k's start, before the sample),
-//            warmup (periods run first, not recorded; default 1000), dpwmBits (0: none), refOnCode, integrator, leak,
+//            warmup (periods run first, not recorded; default 1000), dpwmBits (0: none), refOnCode, integrator, leak, centre (the centred pulse),
 //            points (samples per G1 and G2 interval, default 3; dead times give one) }
 // Starts from the periodic steady state at the initial commands (duty found so that the sample
 // equals the reference), runs warmup periods with the firmware, then records. Returns:
@@ -139,7 +149,7 @@ export function makeStepper(name, c) {
 export function simulateSwitched(o) {
   const c = o.circuit, T = c.T, dt = c.dt, name = o.name;
   const { interval, vout: voutOf } = makeStepper(name, c);
-  const points = o.points ?? 3, perPeriod = 2 * points + 2 + 2;
+  const points = o.points ?? 3, perPeriod = (o.centre ? 3 : 2) * points + 3 + 2;
   const P = o.periods, W = o.warmup ?? 1000;
   const out = { t: new Float64Array(P * perPeriod), vout: new Float64Array(P * perPeriod), il: new Float64Array(P * perPeriod),
                 duty: new Float64Array(P * perPeriod), tk: new Float64Array(P), y: new Float64Array(P), vavg: new Float64Array(P),
@@ -156,10 +166,8 @@ export function simulateSwitched(o) {
   let sum = 0, last = 0, lastT = 0;
   const noRec = () => {};
   function period(d, rec) {
-    const ton = d * T;
-    const edges = ton > dt ? [[3, dt], [1, ton - dt], [3, dt], [2, T - ton - dt]] : [[3, ton + dt], [2, T - ton - dt]];
     let t = 0;
-    for (const [mode, tau] of edges) {
+    for (const [mode, tau] of edgesOf(d, T, dt, o.centre)) {
       const len = Math.max(0, Math.min(tau, T - t));
       interval(mode, len, x, g, vin, t, mode >= 3 ? 1 : points, rec);
       t += len;

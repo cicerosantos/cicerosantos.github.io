@@ -1,0 +1,39 @@
+/* The design page, /control-lab/design/, on top of analyzer.css (the boxes, the fields, the tables, the legend) and control-lab.css. What is its own: the head of
+   a box with its help, the badge of the plant, the factored Gvd, the code and the caret under a typed expression. */
+.ds-lab .an-box { overflow: hidden; }
+.ds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ds-help { margin: 0; }
+.ds-badge { display: block; margin: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--muted); font-size: 13px; background: var(--bg); }
+.ds-badge:empty { display: none; }
+.ds-badge.lab { border-left-color: var(--plant); }
+.ds-badge.sandbox { border-left-color: var(--margin); }
+.ds-warn { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ds-warn:empty { display: none; }
+.ds-warn li { padding-left: 8px; border-left: 3px solid var(--bad); font-size: 13px; }
+.ds-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ds-dl dt { color: var(--muted); }
+.ds-dl dd { margin: 0; }
+.ds-formula { font-family: ui-monospace, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+.ds-fields { display: contents; }
+.ds-fields[hidden], .ds-entry[hidden] { display: none; }
+.ds-mono, .ds-math, .ds-lua, .ds-caret { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.ds-math, .ds-lua, .ds-caret { margin: 0; font-size: 12.5px; line-height: 18px; white-space: pre; overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg); }
+.ds-caret { color: var(--bad); border-color: var(--bad); }
+.ds-caret[hidden] { display: none; }
+.ds-lua { max-height: 420px; overflow: auto; }
+.ds-math:focus-visible, .ds-lua:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ds-results { gap: 14px; }
+.ds-table td.bad, .ds-table th.bad { color: var(--bad); }
+.ds-table tr.main td { font-weight: 600; }
+.ds-table td:last-child, .ds-table th:last-child { text-align: right; white-space: nowrap; }
+.ds-stab { margin: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--muted); font-size: 13px; background: var(--bg); }
+.ds-stab.ok { border-left-color: var(--plant); }
+.ds-stab.bad { border-left-color: var(--bad); }
+#margins { display: flex; flex-direction: column; gap: 10px; }
+.ds-summary { font-size: 14px; color: var(--text); }
+#bode { min-width: 0; }
+@media print { .ds-results { position: static; } .ds-lua { max-height: none; } }
+#set-gain { white-space: normal; line-height: 1.2; max-width: 100%; }
+/* a narrow screen: the cells wrap, so every column is on the screen (the last one too) */
+@media (max-width: 520px) { .ds-table { font-size: 12px; } .ds-table th, .ds-table td, .ds-table td:last-child, .ds-table th:last-child { white-space: normal; overflow-wrap: break-word; padding: 3px 2px; } }
+.ds-lab .an-field[hidden] { display: none; }

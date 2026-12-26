@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M9, session 1: which motor do I have? · Lab guides</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Choose a voltage ladder, estimate the motor gain and friction in both directions, fit a digital twin and predict the speed at a level held out of the fit.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m9-identify-motor/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m9-identify-motor/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m9-identify-motor/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="en" data-slug="m9-identify-motor">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Course</a> › <a href="/en/lab-guides/">Lab guides</a></nav>
+<nav class="trail-bar" aria-label="Trail: M9: a digital twin for a simulated motor" data-trail="m9-motor-twin" data-trail-title="M9: a digital twin for a simulated motor" data-step="step 2 of 5 · +1 optional"><span class="trail-title"><a class="trail-name" href="/en/lab-guides/m9-motor-twin/">M9: a digital twin for a simulated motor</a></span><span class="trail-step">step 2 of 5 · +1 optional</span><span class="trail-nav"><a rel="prev" href="/en/digital-control/motor-time-identification/?trail=m9-motor-twin" title="Identifying a motor from a record in time">← previous<span class="sr-only">: Identifying a motor from a record in time</span></a><a class="trail-optional" href="/en/digital-control/motor-lua-to-c/?trail=m9-motor-twin" title="From Lua to portable C: the motor controller">+ optional<span class="sr-only">: From Lua to portable C: the motor controller</span></a><a rel="next" href="/en/lab-guides/m9-speed-loop/?trail=m9-motor-twin" title="M9, session 2: does the twin&#x27;s PI work on the kit?">next →<span class="sr-only">: M9, session 2: does the twin&#x27;s PI work on the kit?</span></a></span></nav>
+<h1 id="m9-identify-motor">M9, session 1: which motor do I have?</h1>
+<p class="summary">Choose a voltage ladder, estimate the motor gain and friction in both directions, fit a digital twin and predict the speed at a level held out of the fit.</p>
+<aside class="prereqs"><b>First, see:</b> <a class="note-link" href="/en/lab-guides/m3-position-cascade/" data-title="M3, session 3: position cascade and load rejection" data-summary="On the DC motor page, run Position by cascade (outer P on A0 over inner velocity PI on A1), test bandwidth separation for outer gains 8 and 25 1/s, reject a 0.15 N·m load torque and measure the inner loop with closed-loop F2 at ω0 = 8 rad/s.">M3, session 3: position cascade and load rejection</a></aside>
+<article class="note-body" data-fragments='{"check":"conferir","ladder":"escada","record":"registrar","fit":"ajustar","reserved":"reservado"}'><p><strong>Goal</strong> — Predict a new record from a model fitted to a different one. Allow about one class.</p>
+<p>Open <a href="/control-lab/esp32-kit/?lang=en">A digital twin for a simulated motor</a>. Choose your case as described in <a class="note-link" href="/en/lab-guides/m9-motor-twin/" data-title="M9: a digital twin for a simulated motor" data-summary="Fit a motor model to an encoder record. Test it on new speed and position commands, decide where to trust it and defend a correction after a change of supply.">the M9 trail</a>. Select S1. The kit, supply and encoder are all simulated.</p>
+<p>Before starting, try &quot;Worked example&quot; and read <a class="note-link" href="/en/digital-control/motor-time-identification/" data-title="Identifying a motor from a record in time" data-summary="Gain, time constant and friction of a DC motor from steps of voltage: two plateaus for the gain and the friction, the transitions for the time constant, the residual to find what is wrong, and a reserved record to judge the model.">Identifying a motor from a record in time</a>. The example uses a different motor. Use your own readings below. Save each answer separately.</p>
+<h2 id="check">Check</h2>
+<p>If you chose the ready example record for S1 alone, go straight to &quot;Ladder&quot;. The example supplies the voltage.</p>
+<ol>
+<li>Press &quot;Measure the supply&quot;. Copy the reading to &quot;Supply voltage (V)&quot; and press &quot;Save supply&quot;. The command <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span></span> runs from −1 to 1. Its product with the supply voltage gives the commanded voltage.</li>
+<li>Predict which way the encoder count will go with a positive command and how many counts make one turn of the output shaft. Save both predictions before running.</li>
+<li>Press &quot;Run · zero command&quot; and &quot;Run · small command&quot;. The small command asks for 2.2 V for 1 s. Read the angle in counts. Save the last count at zero command and the direction you observed with the small command.</li>
+<li>Check your counts per turn against the encoder resolution on the page. Enter the data sheet value. The small command tests direction. You do not need a run of exactly one turn.</li>
+</ol>
+<h2 id="ladder">Ladder</h2>
+<p>A <strong>voltage ladder</strong> goes up and down in steps. Each repetition starts at 0 V for 0.05 s. The voltage rises through the positive levels, returns through the lower levels and stays at 0 V for 0.3 s. The same sequence follows with negative voltages, ending at 0 V. Each nonzero level lasts 0.3 s. Either ladder takes about 29 s of simulated time.</p>
+<table>
+<thead>
+<tr>
+<th>Ladder</th>
+<th>Levels on the way up (V)</th>
+<th>Repetitions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>2.1, 3.3, 4.5, 5.7</td>
+<td>6</td>
+</tr>
+<tr>
+<td>B</td>
+<td>2.2, 3.4, 4.6</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Save your choice. Use &quot;Nominal model · estimates&quot; for both predictions.</p>
+<ol>
+<li>Predict the steady speed in rad/s at each positive level using <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><mi>V</mi><mo>−</mo><msub><mi>v</mi><mo>+</mo></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\omega = K(V-v_+)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>.</li>
+<li>At each step, estimate the current the command would require before limiting, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>V</mi><mo>−</mo><mi>ω</mi><mi mathvariant="normal">/</mi><mi>K</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">(V-\omega/K)/R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span></span>. Use the new voltage and the previous plateau's speed, starting from rest. Include the steps to zero. Enter the largest current magnitude over both directions in &quot;Peak current (A)&quot;.</li>
+</ol>
+<p>Save your predictions and press &quot;Run on the twin&quot;. Check the peaks for driving and braking separately. The twin models a limit of 0.42 A on average current during drive. The kit's limit can vary by case. Braking has no such guarantee. The peaks come from the model.</p>
+<h2 id="record">Record</h2>
+<p>Press &quot;Record the ladder&quot;. Open &quot;Ladder levels&quot; and find two steady levels in the same direction. Inspect &quot;Way up, positive direction&quot; and &quot;Way up, negative direction&quot;. Use the repetition buttons to see how much the readings vary.</p>
+<p>In the file-only version, the same button uses the example directly. To work through a CSV instead, open &quot;example record · CSV&quot;, choose &quot;Download example CSV&quot;, then &quot;Open a file&quot; or paste the text. Press &quot;Add a record&quot;. Use only the example the simulator generates for this case and run. The same choice applies at &quot;Reserved&quot;.</p>
+<h2 id="fit">Fit</h2>
+<p>Estimate <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span></span></span></span></span> in rad/(s·V) and both dead-zone voltages by hand. Use the slope between two plateaus and the intercept in each direction. Enter <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mo>−</mo></msub></mrow><annotation encoding="application/x-tex">v_-</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">−</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></span> as a positive magnitude. Save your estimates and predict where the residual will stand out. Then press &quot;Fit&quot;.</p>
+<p>Compare the measured and fitted traces. The residual is measured speed minus model speed. In &quot;Ladder levels&quot;, the means use the second half of each level and the transition peaks use the first half. The speed plot uses a centered six-period window. The fit uses four periods ending at each sample.</p>
+<ul>
+<li>Where is the residual largest? Which parameter does it point to, or why can't you isolate one cause?</li>
+<li>Under &quot;Range of the repetitions&quot;, choose one parameter. Report the lowest and highest estimates with units. What does this range tell you about your case? What does it fail to guarantee?</li>
+</ul>
+<p>Save both explanations. Keep the fitted <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span></span></span></span></span>, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span></span>, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mo>+</mo></msub></mrow><annotation encoding="application/x-tex">v_+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></span> and <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mo>−</mo></msub></mrow><annotation encoding="application/x-tex">v_-</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">−</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></span> with their units.</p>
+<h2 id="reserved">Reserved</h2>
+<p>Read the command table. Calculate the steady speed at 2.4 V using your fitted model. Save the number in rad/s before pressing &quot;Run · reserved record&quot;.</p>
+<p>Compare your prediction with the readings at 2.4 V. For <strong>each</strong> row, compare the magnitude of the kit–twin difference with 0.13 rad/s. State the largest difference and whether it meets that limit. Explain why this record can judge the twin and why the ladder alone cannot.</p>
+<p>Use &quot;Download a copy&quot;. If you chose S1 alone, finish under &quot;Delivery&quot; as described in <a class="note-link" href="/en/lab-guides/m9-motor-twin/" data-title="M9: a digital twin for a simulated motor" data-summary="Fit a motor model to an encoder record. Test it on new speed and position commands, decide where to trust it and defend a correction after a change of supply.">M9: a digital twin for a simulated motor</a>. Otherwise, continue with <a class="note-link" href="/en/lab-guides/m9-speed-loop/" data-title="M9, session 2: does the twin&#x27;s PI work on the kit?" data-summary="Calculate PI gains for your simulated motor, compare two runs with the twin and design a test that can distinguish two explanations. Decide whether the twin predicts speed in the declared range.">M9, session 2: does the twin&#x27;s PI work on the kit?</a> on the same case.</p>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trail: M9: a digital twin for a simulated motor (end of the note)" data-trail="m9-motor-twin"><span class="trail-title"><a class="trail-name" href="/en/lab-guides/m9-motor-twin/">M9: a digital twin for a simulated motor</a></span><span class="trail-step">step 2 of 5 · +1 optional</span><span class="trail-nav"><a href="/en/digital-control/motor-time-identification/?trail=m9-motor-twin" title="Identifying a motor from a record in time">← previous<span class="sr-only">: Identifying a motor from a record in time</span></a><a class="trail-optional" href="/en/digital-control/motor-lua-to-c/?trail=m9-motor-twin" title="From Lua to portable C: the motor controller">optional: From Lua to portable C: the motor controller</a><a href="/en/lab-guides/m9-speed-loop/?trail=m9-motor-twin" title="M9, session 2: does the twin&#x27;s PI work on the kit?">next: M9, session 2: does the twin&#x27;s PI work on the kit? →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>See also</h2><p><a class="note-link" href="/en/digital-control/motor-time-identification/" data-title="Identifying a motor from a record in time" data-summary="Gain, time constant and friction of a DC motor from steps of voltage: two plateaus for the gain and the friction, the transitions for the time constant, the residual to find what is wrong, and a reserved record to judge the model.">Identifying a motor from a record in time</a> · <a class="note-link" href="/en/lab-guides/m9-speed-loop/" data-title="M9, session 2: does the twin&#x27;s PI work on the kit?" data-summary="Calculate PI gains for your simulated motor, compare two runs with the twin and design a test that can distinguish two explanations. Decide whether the twin predicts speed in the declared range.">M9, session 2: does the twin&#x27;s PI work on the kit?</a></p></section><section class="backlinks"><h2>Used in</h2><ul><li><a class="note-link" href="/en/digital-control/motor-time-identification/" data-title="Identifying a motor from a record in time" data-summary="Gain, time constant and friction of a DC motor from steps of voltage: two plateaus for the gain and the friction, the transitions for the time constant, the residual to find what is wrong, and a reserved record to judge the model.">Identifying a motor from a record in time</a></li><li><a class="note-link" href="/en/lab-guides/m9-speed-loop/" data-title="M9, session 2: does the twin&#x27;s PI work on the kit?" data-summary="Calculate PI gains for your simulated motor, compare two runs with the twin and design a test that can distinguish two explanations. Decide whether the twin predicts speed in the declared range.">M9, session 2: does the twin&#x27;s PI work on the kit?</a></li></ul></section><section class="backlinks"><h2>In the trails</h2><p><a class="note-link" href="/en/lab-guides/m9-motor-twin/" data-title="M9: a digital twin for a simulated motor" data-summary="Fit a motor model to an encoder record. Test it on new speed and position commands, decide where to trust it and defend a correction after a change of supply.">M9: a digital twin for a simulated motor</a></p></section><p class="tags"><span>#lab-guide</span> <span>#dc-motor</span> <span>#encoder</span> <span>#measurement</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

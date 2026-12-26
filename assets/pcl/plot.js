@@ -23,14 +23,37 @@ export function niceStep(span, count) {
   return 10 * power;
 }
 
-// A time in µs for the axis, with the digits its grid step needs; extra adds digits for cursor readouts.
+// A fixed-point text without the zeros at its end ("2.50" -> "2.5", "2.0" -> "2", "-0.0" -> "0"); a text with no decimal point stays.
+export const trimZeros = text => {
+  if (!text.includes(".")) return text;
+  const trimmed = text.replace(/\.?0+$/, "");
+  return trimmed === "-0" || trimmed === "" ? "0" : trimmed;
+};
+
+// A time in µs for the axis, with the digits its grid step needs (no zero kept at the end); extra adds digits for cursor readouts.
 export function timeLabel(us, span, fmt, extra = 0) {
+  if (extra > 0) return timeReading(us, span, fmt, extra);
   const ms = span >= 2000;
   const value = ms ? us / 1000 : us;
   const unit = ms ? " ms" : " µs";
   const step = (ms ? span / 1000 : span) / 8;
   const digits = (step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3) + extra;
-  return fmt(value.toFixed(Math.min(digits, 4))) + unit;
+  return fmt(trimZeros(value.toFixed(Math.min(digits, 4)))) + unit;
+}
+
+// The time per division of a time chart ("50 µs", "0.5 ms"): in the unit of the axis labels of the same span (timeLabel), no zero at the end.
+export function timeDivision(stepUs, span, fmt) {
+  const ms = span >= 2000;
+  return fmt(trimZeros((ms ? stepUs / 1000 : stepUs).toFixed(4))) + (ms ? " ms" : " µs");
+}
+
+// A time read at a cursor or at the edge of a window: the unit follows the value (ms from 1000 µs), the digits follow the view's grid step
+// (the resolution is a hundredth of it) and no zero is kept at the end, so "1.2 ms", "850 µs" and "12.5 µs" never look like a thousands separator.
+export function timeReading(us, span, fmt, extra = 2) {
+  const stepUs = span / 8, ms = Math.abs(us) >= 1000 - 1e-9;
+  const resolution = stepUs / 10 ** extra, unit = ms ? 1000 : 1;
+  const decimals = Math.min(4, Math.max(0, Math.ceil(-Math.log10(resolution / unit) - 1e-9)));
+  return fmt(trimZeros((us / unit).toFixed(decimals))) + (ms ? " ms" : " µs");   // never "-0"
 }
 
 export function hzText(f, fmt) {
@@ -89,31 +112,60 @@ export function sizeCanvas(canvas, element) {
   return [g, w, h];
 }
 
+// Whether an axis label centred at px would touch the cursor's time box (avoid = cursorSpan's range, or null).
+const clashes = (g, text, px, avoid) => {
+  if (!avoid) return false;
+  const half = g.measureText(text).width / 2;
+  return px + half + 3 >= avoid[0] && px - half - 3 <= avoid[1];
+};
+
+// For a chart whose grid is on another canvas than the cursor: paint over the axis labels the cursor's time box would only half
+// cover (same arguments as timeGrid; background is the CSS variable of the chart's colour).
+export function hideTimeLabels(g, { from, to, step, x, label, h, avoid, background = "--panel" }) {
+  g.font = FONT; g.fillStyle = css(background);
+  for (let t = Math.ceil(from / step) * step; t <= to + 1e-9; t += step) {
+    const text = label(t), px = x(t);
+    if (clashes(g, text, px, avoid)) { const half = g.measureText(text).width / 2; g.fillRect(px - half - 2, h - 19, 2 * half + 4, 18); }
+  }
+}
+
 // Vertical grid lines every step from `from` to `to` (times from the trigger, x maps them to pixels),
 // labelled under the chart when label is given.
-export function timeGrid(g, { from, to, step, x, top, bottom, h, label }) {
+export function timeGrid(g, { from, to, step, x, top, bottom, h, label, avoid = null }) {
   g.strokeStyle = css("--grid"); g.fillStyle = css("--muted"); g.lineWidth = 1;
   for (let t = Math.ceil(from / step) * step; t <= to + 1e-9; t += step) {
     const px = x(t);
     g.beginPath(); g.moveTo(px, top); g.lineTo(px, bottom); g.stroke();
-    if (label) { g.textAlign = "center"; g.fillText(label(t), px, h - 6); g.textAlign = "left"; }
+    if (label && !clashes(g, label(t), px, avoid)) { g.textAlign = "center"; g.fillText(label(t), px, h - 6); g.textAlign = "left"; }
   }
 }
 
 // One value axis from low to high over the plot's height: the left one draws the horizontal grid
 // (zero bold when two axes share the chart) and labels at the canvas's edge, the right one only its
-// labels; about one label per 26 px, at most 4 divisions, none closer than minStep. Returns y(v).
+// labels; about one label per 26 px, at most 4 divisions, none closer than minStep, and never fewer
+// than two labels in range (the step goes down 5 → 2 → 1 until two fall in); a label that would touch the
+// one before it (under 13 px apart) is dropped, its grid line stays. Returns y(v).
 export function valueAxis(g, { low, high, top, height, x0, x1, side, color, unit, fmt, boldZero = false, minStep = 0 }) {
   const y = v => top + (high - v) / (high - low) * height;
-  const ystep = Math.max(minStep, niceStep(high - low, Math.max(1.5, Math.min(4, height / 26)))), digits = Math.max(0, -Math.floor(Math.log10(ystep)));
+  let ystep = Math.max(minStep, niceStep(high - low, Math.max(1.5, Math.min(4, height / 26))));
+  const ticks = step => Math.floor(high / step + 1e-9) - Math.ceil(low / step - 1e-9) + 1;
+  const smaller = step => {  // the next step of the 1, 2, 5 series: 5 → 2 → 1 → 0.5
+    const power = 10 ** Math.floor(Math.log10(step) + 1e-9), m = Math.round(step / power);
+    return m === 5 ? 2 * power : m === 2 ? power : power / 2;
+  };
+  for (let tries = 0; tries < 3 && ticks(ystep) < 2 && smaller(ystep) >= minStep; tries++) ystep = smaller(ystep);
+  const digits = Math.max(0, -Math.floor(Math.log10(ystep) + 1e-9));
   g.fillStyle = css(color);
+  let lastY = Infinity;
   for (let v = Math.ceil(low / ystep - 1e-9) * ystep; v <= high + 1e-9; v += ystep) {
-    const py = y(v), label = fmt(v.toFixed(digits)) + (unit ? " " + unit : "");
+    const py = y(v), label = fmt(trimZeros(v.toFixed(digits))) + (unit ? " " + unit : "");
+    const fits = Math.abs(py - lastY) >= 13;
+    if (fits) lastY = py;
     if (side === "left") {
       g.strokeStyle = css("--grid"); g.lineWidth = Math.abs(v) < ystep / 2 && boldZero ? 2 : 1;
       g.beginPath(); g.moveTo(x0, py); g.lineTo(x1, py); g.stroke(); g.lineWidth = 1;
-      g.fillText(label, 4, py + 4);
-    } else {
+      if (fits) g.fillText(label, 4, py + 4);
+    } else if (fits) {
       g.fillText(label, x1 + 4, py + 4);
     }
   }
@@ -158,9 +210,14 @@ export function cursorDot(g, px, py, color) {
   g.fillStyle = css(color);
   g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill();
 }
-export function cursorTime(g, label, px, left, right, h) {
+// The x range [from, to] of the cursor's time box; timeGrid's avoid takes it, so the axis labels under the box are not drawn.
+export function cursorSpan(g, label, px, left, right) {
   g.font = FONT;
   const tw = g.measureText(label).width + 8, lx = Math.min(Math.max(px - tw / 2, left), right - tw);
+  return [lx, lx + tw];
+}
+export function cursorTime(g, label, px, left, right, h) {
+  const [lx, end] = cursorSpan(g, label, px, left, right), tw = end - lx;
   g.fillStyle = css("--text"); g.fillRect(lx, h - 18, tw, 16);
   g.fillStyle = css("--panel"); g.fillText(label, lx + 4, h - 6);
 }
@@ -176,8 +233,10 @@ export const legendItem = (color, text, dashed = false) =>
 // marks = { fz1, fz2, fp } puts the design's zeros (○) and pole (×) on the magnitude's floor; margin
 // (loop.js's margins of the main curve, or null) adds the crossover line, the PM and GM arrows and
 // their box; hover is the pointer's x in px, or null. labels = { pm, gm }. Returns the frequency
-// index under the pointer, or null.
-export function drawBode(g, w, h, { freqs, range, curves, marks = null, margin: d = null, hover = null, labels, fmt }) {
+// index under the pointer, or null. Optional, for the control lab's design page: curves.nodelay (dotted, --vds)
+// and extra(g, { x, yDb, yPh }), called after the curves, to mark what the caller knows (x(f), yDb(dB), yPh(deg)); labelsOutside puts the PM and GM
+// labels past the start of their arrows (below the −180° line, below the loop), off the curves and the line.
+export function drawBode(g, w, h, { freqs, range, curves, marks = null, margin: d = null, hover = null, labels, fmt, extra = null, labelsOutside = false }) {
   const left = 48, right = 12, top = 10, gap = 24, bottom = 20, pw = w - left - right;
   const magH = (h - top - gap - bottom) * 0.56, phH = h - top - gap - bottom - magH, phTop = top + magH + gap;
   const decades = Math.log10(range.to / range.from);
@@ -230,7 +289,9 @@ export function drawBode(g, w, h, { freqs, range, curves, marks = null, margin: 
   };
   if (curves.plant) curve(curves.plant, "--plant", 1.4, [6, 4]);
   if (curves.running) curve(curves.running, "--running", 1.4);
+  if (curves.nodelay) curve(curves.nodelay, "--vds", 1.4, [2, 3]);
   if (curves.design) curve(curves.design, "--loop", 2.2);
+  if (extra) extra(g, { x, yDb, yPh });
   // zeros (○) and pole (×) of the design, on the magnitude plot's floor
   if (marks) {
     const yMark = top + magH - 7;
@@ -243,20 +304,25 @@ export function drawBode(g, w, h, { freqs, range, curves, marks = null, margin: 
   }
   // margins
   if (d) {
-    const arrow = (px, y0, y1, label) => {
+    const outside = labelsOutside, arrow = (px, y0, y1, label, mid = false) => {
       g.strokeStyle = g.fillStyle = css(d.pm > 0 && (d.gm === null || d.gm > 0) ? "--margin" : "--bad");
       g.lineWidth = 2; g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y1); g.stroke();
       const s = y1 > y0 ? 1 : -1;
       g.beginPath(); g.moveTo(px - 4, y1 - 6 * s); g.lineTo(px + 4, y1 - 6 * s); g.lineTo(px, y1); g.fill();
       g.font = "600 10px system-ui, sans-serif";
-      g.fillText(label, px + 4, y1 + (s > 0 ? -8 : 14));
+      // mid: the label beside the middle of a long shaft, off the curve that meets the arrow's tip
+      // outside: past the shaft's start (the margin's own line or the loop), where the curves that meet the tip and the −180° line are not
+      const ly = outside ? y0 + (s < 0 ? 17 : -7) : mid && Math.abs(y1 - y0) >= 14 ? (y0 + y1) / 2 + 4 : y1 + (s > 0 ? -8 : 14);
+      // outside: a halo of the panel's colour behind the label, so a point or a curve that passes under it does not touch the letters
+      if (outside) { const w = g.measureText(label).width, keep = g.fillStyle; g.fillStyle = css("--panel"); g.fillRect(px + 2, ly - 10, w + 4, 13); g.fillStyle = keep; }
+      g.fillText(label, px + 4, ly);
       g.font = FONT;
     };
     g.strokeStyle = css("--margin"); g.lineWidth = 1; g.setLineDash([2, 3]);
     g.beginPath(); g.moveTo(x(d.fc), top); g.lineTo(x(d.fc), phTop + phH); g.stroke(); g.setLineDash([]);
     const level = 360 * Math.round((d.cross.phase + 180) / 360) - 180;  // the −180° (mod 360°) line nearest the phase
     arrow(x(d.fc), yPh(level), yPh(d.cross.phase), labels.pm);
-    if (d.gain) arrow(x(d.gain.f), yDb(d.gain.db), yDb(0), labels.gm);
+    if (d.gain) arrow(x(d.gain.f), yDb(d.gain.db), yDb(0), labels.gm, true);
     // the values in a box at the phase plot's lower left, where the curves seldom go
     const text = `${labels.pm} ${fmt(d.pm.toFixed(0))}° · ${labels.gm} ${d.gm === null ? "—" : fmt(d.gm.toFixed(1)) + " dB"}`;
     g.font = "600 11px system-ui, sans-serif";

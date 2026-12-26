@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M8, session 2: a moved weight and a weak rotor · Lab guides</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="On the Planar drone page, give the bar one known defect at a time, predict the angle at which it rests at two total thrusts, compute the trim that would level it and predict that trim at a third thrust. Each recorded run starts from a written prediction.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m8-weight-or-rotor/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m8-weight-or-rotor/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m8-weight-or-rotor/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="en" data-slug="m8-weight-or-rotor">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Course</a> › <a href="/en/lab-guides/">Lab guides</a></nav>
+<nav class="trail-bar" aria-label="Trail: M8: planar drone" data-trail="m8-planar-drone" data-trail-title="M8: planar drone" data-step="step 2 of 4 · +1 optional"><span class="trail-title"><a class="trail-name" href="/en/lab-guides/m8-planar-drone/">M8: planar drone</a></span><span class="trail-step">step 2 of 4 · +1 optional</span><span class="trail-nav"><a rel="prev" href="/en/lab-guides/m8-seesaw-mixing/?trail=m8-planar-drone" title="M8, session 1: one PD, two common thrusts">← previous<span class="sr-only">: M8, session 1: one PD, two common thrusts</span></a><a rel="next" href="/en/lab-guides/m8-let-go/?trail=m8-planar-drone" title="M8, session 3: off the pivot, and the transfer">next →<span class="sr-only">: M8, session 3: off the pivot, and the transfer</span></a></span></nav>
+<h1 id="m8-weight-or-rotor">M8, session 2: a moved weight and a weak rotor</h1>
+<p class="summary">On the Planar drone page, give the bar one known defect at a time, predict the angle at which it rests at two total thrusts, compute the trim that would level it and predict that trim at a third thrust. Each recorded run starts from a written prediction.</p>
+<aside class="prereqs"><b>First, see:</b> <a class="note-link" href="/en/lab-guides/m8-seesaw-mixing/" data-title="M8, session 1: one PD, two common thrusts" data-summary="On the Planar drone page, design a PD for a bar with two rotors held by a pivot, run it at two common thrusts, and then run a code that asks for a thrust and a moment. Each recorded run starts from a written prediction.">M8, session 1: one PD, two common thrusts</a></aside>
+<article class="note-body" data-fragments='{"prepare":"preparar","step-1-two-defects-two-thrusts":"passo-1-dois-defeitos-dois-empuxos","step-2-the-trim":"passo-2-o-trim","step-3-a-thrust-you-have-not-measured":"passo-3-um-empuxo-que-voce-nao-mediu","step-4-a-case-on-paper":"passo-4-um-caso-no-papel","go-on-when":"siga-em-frente-quando"}'><p><strong>Goal:</strong> predict the signature of two known defects at two thrusts, and use it to compute a correction at a third one.</p>
+<p><strong>Time:</strong> plan 75 minutes. This is an estimate that no class has tested yet.</p>
+<h2 id="prepare">Prepare</h2>
+<ol>
+<li>Open <a href="/control-lab/planar-drone/?lang=en">Planar drone</a>, press &quot;Open file&quot; and choose your last <code>m8-case0-</code> file.</li>
+<li>Have your <code>Kp</code> and <code>Kd</code> of session 1 at hand, in 1/s² and 1/s.</li>
+<li>Answer on paper: a PD with no integral holds an angle of 0°, and something pushes the bar with a constant angular acceleration <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></span>. At which angle does the bar rest?</li>
+</ol>
+<p>You type each defect in the settings yourself, so this is not a search for a hidden fault. You predict what each one does, and then use that knowledge on a case where the defect is not given.</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moved weight</td>
+<td>&quot;Weight moved towards rotor 2 (mm)&quot;</td>
+<td>2.7</td>
+</tr>
+<tr>
+<td>Weak rotor</td>
+<td>&quot;Thrust missing in rotor 2 (%)&quot;</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-two-defects-two-thrusts">Step 1: two defects, two thrusts</h2>
+<p>Choose the example <code>PD with thrust and moment</code> and type your <code>Kp</code> and <code>Kd</code>. Set <code>TA</code> = 0.5 and <code>TB</code> = 1.47: the total thrust is 0.50 N until 8 s and 1.47 N after it. Leave <code>TRIM</code> and <code>Ki</code> at 0. Then change these settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Duration (s)&quot;</td>
+<td>16</td>
+</tr>
+<tr>
+<td>&quot;Step time (s), empty for no step&quot;</td>
+<td>empty</td>
+</tr>
+<tr>
+<td>&quot;Mean of θ, from (s)&quot;, &quot;Mean of θ, to (s)&quot;</td>
+<td>14, 16</td>
+</tr>
+</tbody>
+</table>
+<p>The reference is now 0° for the whole run. Before <strong>S2-A</strong> (moved weight, with the other defect at 0) and before <strong>S2-B</strong> (weak rotor, with the weight back at 0), complete:</p>
+<blockquote>
+<p>With this defect, the bar rests with its ___ end down. The angle at 1.47 N will be ___ (smaller than, equal to or larger than) the one at 0.50 N, because ___.</p>
+</blockquote>
+<p>Run and record both. In each one, read two mean angles and copy them to the worksheet:</p>
+<ul>
+<li>at 1.47 N, &quot;Mean angle in the window chosen&quot;;</li>
+<li>at 0.50 N, the mean of &quot;Angle, θ&quot; in &quot;Readings between two instants&quot;, with &quot;From (s)&quot; at 6 and &quot;To (s)&quot; at 8.</li>
+</ul>
+<p>Close S2-B with:</p>
+<blockquote>
+<p>I can tell the two defects apart because ___. One measurement at 1.47 N would ___.</p>
+</blockquote>
+<details class="callout tip"><summary>Hint 1</summary>
+<p>For each run, divide the angle at 1.47 N by the one at 0.50 N. Compare the result with the ratio of the thrusts.</p>
+</details>
+<details class="callout tip"><summary>Hint 2</summary>
+<p>At rest, the PD makes a moment that cancels the one of the defect. Which of the two defects gets its moment from the rotors, and which one from gravity?</p>
+</details>
+<h2 id="step-2-the-trim">Step 2: the trim</h2>
+<p>The code adds the constant <code>TRIM</code>, in rad/s², to the angular acceleration that the PD asks for. For each defect, work out from the angle at 1.47 N the <code>TRIM</code> that would bring the bar to level at that thrust. Keep two decimals and the sign, and copy both to the worksheet.</p>
+<details class="callout tip"><summary>Hint 3</summary>
+<p>At rest, the PD asks for <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi>K</mi><mi>P</mi></msub><mtext> </mtext><mi>θ</mi></mrow><annotation encoding="application/x-tex">-K_P\,\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord">−</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span></span>, with <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span></span> in radians, and that is just enough to cancel the defect. If <code>TRIM</code> takes over the job, how much is <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span></span>?</p>
+</details>
+<p>Now think of a total thrust of 1.00 N, where you have not measured anything. Copy to the worksheet the <code>TRIM</code> that you predict for each defect.</p>
+<h2 id="step-3-a-thrust-you-have-not-measured">Step 3: a thrust you have not measured</h2>
+<p>Keep the weak rotor (3 %, with the weight at 0). Set <code>TA</code> and <code>TB</code> to 1.0, &quot;Duration (s)&quot; to 8 and the window for the mean from 6 to 8 s. Type your predicted <code>TRIM</code> for the weak rotor. Write in the prediction of <strong>S2-C</strong> the value <strong>and its reason</strong>:</p>
+<blockquote>
+<p>At 1.00 N, the weak rotor needs a <code>TRIM</code> of ___, because ___. The bar will rest at ___°.</p>
+</blockquote>
+<p>Run, record and copy the mean angle. Then explore, without recording, the <code>TRIM</code> that you computed for 1.47 N, at this same thrust. Close S2-C with:</p>
+<blockquote>
+<p>With the predicted <code>TRIM</code>, the bar rests at ___°. With the one of 1.47 N, at ___°. The difference comes from ___.</p>
+</blockquote>
+<h2 id="step-4-a-case-on-paper">Step 4: a case on paper</h2>
+<p>There is no run here. Another bar has one of the same two defects, and <code>Kp</code> = 27.05 s⁻² with no <code>TRIM</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Total thrust</th>
+<th>Resting angle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.60 N</td>
+<td>1.5°</td>
+</tr>
+<tr>
+<td>1.60 N</td>
+<td>4.0°</td>
+</tr>
+</tbody>
+</table>
+<p>Write in &quot;Notes&quot; which of the two defects it is, how you know, and the <code>TRIM</code> that levels this bar at 1.00 N. Copy that <code>TRIM</code> to &quot;Case on paper: TRIM for 1.00 N (rad/s²)&quot;.</p>
+<details class="callout answer"><summary>Reference: open it after your conclusions and the case</summary>
+<p>With <code>Kp</code> = 27.05 and <code>Kd</code> = 7.25:</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>At 0.50 N</th>
+<th>At 1.47 N</th>
+<th><code>TRIM</code> for 1.47 N</th>
+<th><code>TRIM</code> for 1.00 N</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moved weight</td>
+<td>3.19°</td>
+<td>3.19°</td>
+<td>−1.51</td>
+<td>−1.51</td>
+</tr>
+<tr>
+<td>Weak rotor</td>
+<td>1.10°</td>
+<td>3.24°</td>
+<td>−1.53</td>
+<td>−1.04</td>
+</tr>
+</tbody>
+</table>
+<p>In both cases, the right end goes down. Gravity makes the moment of the moved weight, and the total thrust does not enter it. The rotors make the moment of the weak rotor: 3 % of a larger thrust is a larger moment. The angle grows 2.9 times, as the thrust does.</p>
+<p>The calculation for the rotor: 3.24° is 0.0565 rad, so the <code>TRIM</code> is <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>27.05</mn><mo>×</mo><mn>0.0565</mn><mo>=</mo><mo>−</mo><mn>1.53</mn></mrow><annotation encoding="application/x-tex">-27.05 \times 0.0565 = -1.53</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">27.05</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0565</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.53</span></span></span></span></span> rad/s². At 1.00 N it is <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.53</mn><mo>×</mo><mn>1.00</mn><mi mathvariant="normal">/</mi><mn>1.47</mn><mo>=</mo><mo>−</mo><mn>1.04</mn></mrow><annotation encoding="application/x-tex">-1.53 \times 1.00/1.47 = -1.04</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.53</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.00/1.47</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.04</span></span></span></span></span>.</p>
+<p><strong>S2-C</strong> rests at 0.01°. With the −1.53 of 1.47 N, it rests at −1.04°: the left end goes down.</p>
+<p><strong>Case on paper.</strong> <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.0</mn><mi mathvariant="normal">/</mi><mn>1.5</mn><mo>=</mo><mn>1.60</mn><mi mathvariant="normal">/</mi><mn>0.60</mn><mo>=</mo><mn>2.67</mn></mrow><annotation encoding="application/x-tex">4.0/1.5 = 1.60/0.60 = 2.67</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4.0/1.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.60/0.60</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.67</span></span></span></span></span>. Of the two defects, only the weak rotor gives an angle proportional to the thrust. At 1.00 N the angle would be 2.5°, or 0.0436 rad, and the <code>TRIM</code> is <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>27.05</mn><mo>×</mo><mn>0.0436</mn><mo>=</mo><mo>−</mo><mn>1.18</mn></mrow><annotation encoding="application/x-tex">-27.05 \times 0.0436 = -1.18</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">27.05</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0436</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.18</span></span></span></span></span> rad/s².</p>
+<p><strong>&quot;The larger angle is the weight's.&quot;</strong> At 1.47 N, the two runs differ by 0.05°. Which second reading separates them?</p>
+<p><strong>If the angle doubled or so</strong> with the <code>TRIM</code>, look at its sign.</p>
+<p><strong>With another design in the range</strong>, the angles change, because <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mo>−</mo><msub><mi>α</mi><mn>0</mn></msub><mi mathvariant="normal">/</mi><msub><mi>K</mi><mi>P</mi></msub></mrow><annotation encoding="application/x-tex">\theta = -\alpha_0/K_P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, where <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\alpha_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> is the <code>TRIM</code> that would cancel the defect. At 1.47 N they go from 2.7° to 5.2°. The values of <code>TRIM</code> do not change: allow 0.02 rad/s², that is, −1.51 to −1.55 for the rotor at 1.47 N. With your own gains and noise seed 1, allow 0.02° in the angles.</p>
+</details>
+<h2 id="go-on-when">Go on when</h2>
+<ul>
+<li>the prediction of S2-C gives the <code>TRIM</code> for 1.00 N and justifies it by the cause of the defect, not by trial;</li>
+<li>S2-C rests within 0.2° of level, by the reading as the page shows it;</li>
+<li>your <code>TRIM</code> for the weak rotor at 1.47 N agrees with the reference within 0.02 rad/s². Session 3 uses it, and even a small error shows there.</li>
+</ul>
+<p>Press &quot;Save M8 file&quot; and go on to <a class="note-link" href="/en/lab-guides/m8-let-go/" data-title="M8, session 3: off the pivot, and the transfer" data-summary="On the Planar drone page, free the drone in a vertical plane, predict where it goes, compare a trim and a position loop, each one alone and then together, and decide alone how to meet four requirements with a load on board.">M8, session 3: off the pivot, and the transfer</a>.</p>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trail: M8: planar drone (end of the note)" data-trail="m8-planar-drone"><span class="trail-title"><a class="trail-name" href="/en/lab-guides/m8-planar-drone/">M8: planar drone</a></span><span class="trail-step">step 2 of 4 · +1 optional</span><span class="trail-nav"><a href="/en/lab-guides/m8-seesaw-mixing/?trail=m8-planar-drone" title="M8, session 1: one PD, two common thrusts">← previous<span class="sr-only">: M8, session 1: one PD, two common thrusts</span></a><a href="/en/lab-guides/m8-let-go/?trail=m8-planar-drone" title="M8, session 3: off the pivot, and the transfer">next: M8, session 3: off the pivot, and the transfer →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>See also</h2><p><a class="note-link" href="/en/digital-control/thrust-mixing/" data-title="Thrust mixing with two rotors" data-summary="How the firmware turns a total thrust and a moment into two rotor commands, how a trim is computed from an angle at rest, and how the same tilt loop is used when the body moves in a vertical plane.">Thrust mixing with two rotors</a> · <a class="note-link" href="/en/lab-guides/m8-let-go/" data-title="M8, session 3: off the pivot, and the transfer" data-summary="On the Planar drone page, free the drone in a vertical plane, predict where it goes, compare a trim and a position loop, each one alone and then together, and decide alone how to meet four requirements with a load on board.">M8, session 3: off the pivot, and the transfer</a></p></section><section class="backlinks"><h2>Used in</h2><ul><li><a class="note-link" href="/en/lab-guides/m8-let-go/" data-title="M8, session 3: off the pivot, and the transfer" data-summary="On the Planar drone page, free the drone in a vertical plane, predict where it goes, compare a trim and a position loop, each one alone and then together, and decide alone how to meet four requirements with a load on board.">M8, session 3: off the pivot, and the transfer</a></li><li><a class="note-link" href="/en/lab-guides/m8-seesaw-mixing/" data-title="M8, session 1: one PD, two common thrusts" data-summary="On the Planar drone page, design a PD for a bar with two rotors held by a pivot, run it at two common thrusts, and then run a code that asks for a thrust and a moment. Each recorded run starts from a written prediction.">M8, session 1: one PD, two common thrusts</a></li></ul></section><section class="backlinks"><h2>In the trails</h2><p><a class="note-link" href="/en/lab-guides/m8-planar-drone/" data-title="M8: planar drone" data-summary="Module M8 of the virtual control lab, in three sessions and an optional fourth one, on case 0, a virtual bar with two rotors: on a pivot at two common thrusts, with two known defects, and then free in a vertical plane, with a transfer that adds a load. Each recorded run starts from a written prediction.">M8: planar drone</a></p></section><p class="tags"><span>#lab-guide</span> <span>#drone</span> <span>#operating-point</span> <span>#calibration</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

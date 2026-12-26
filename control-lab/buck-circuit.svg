@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 0 447 268" role="img" aria-label="Synchronous buck of the control lab: input source feeding a half-bridge leg of high-side and low-side switches, a current sensor and the inductor from the switch node to the output capacitor and load; the firmware, drawn below it, reads V(out) on its ADC channel A0 and the inductor current, from the sensor, on A1, and drives both gates from its PWM">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" style="stroke:var(--text)">
+    <!-- input source, top rail to the top of the leg -->
+    <path d="M156 26 V89 M156 97 V160 M156 26 H236"/>
+    <path d="M144 89 H168 M149 97 H163" stroke-width="2"/>
+    <!-- half-bridge leg: high-side switch Q1, gate on the left -->
+    <path d="M236 26 V47 H228 M228 75 H236 V96"/>
+    <path d="M228 45 V77" stroke-width="2.4"/>
+    <path d="M221 55 V77" stroke-width="2" style="stroke:var(--hg)"/>
+    <path d="M221 77 H209" style="stroke:var(--hg)"/>
+    <!-- half-bridge leg: low-side switch Q2, gate on the left -->
+    <path d="M236 96 V114 H228 M228 142 H236 V160"/>
+    <path d="M228 112 V144" stroke-width="2.4"/>
+    <path d="M221 122 V144" stroke-width="2" style="stroke:var(--lg)"/>
+    <path d="M221 144 H209" style="stroke:var(--lg)"/>
+    <!-- the branch: wire, current sensor (a ring the wire passes through, the signal leaves from its bottom), wire, inductor, wire to the output -->
+    <path d="M236 96 H293 M347 96 H457"/>
+    <ellipse cx="272" cy="96" rx="4.5" ry="9" style="stroke:var(--il)"/>
+    <path d="M293 96 a9 9 0 0 1 18 0 a9 9 0 0 1 18 0 a9 9 0 0 1 18 0" stroke-width="2" style="stroke:var(--il)"/>
+    <!-- output capacitor -->
+    <path d="M383 96 V121 M383 129 V160"/>
+    <path d="M371 121 H395 M371 129 H395" stroke-width="2.4"/>
+    <!-- load -->
+    <path d="M427 96 V112 l6 4 l-12 8 l12 8 l-12 8 l6 4 V160"/>
+    <!-- ground rail, the reference under the input source -->
+    <path d="M156 160 H427 M156 160 V174 M147 174 H165 M150 178 H162 M153 182 H159"/>
+  </g>
+  <g style="fill:var(--text)">
+    <circle cx="236" cy="96" r="2.6"/><circle cx="383" cy="96" r="2.6"/><circle cx="427" cy="96" r="2.6"/><circle cx="383" cy="160" r="2.6"/><circle cx="427" cy="160" r="2.6"/><circle cx="236" cy="160" r="2.6"/><circle cx="156" cy="160" r="2.6"/>
+    <circle cx="457" cy="96" r="3" style="fill:var(--vout)"/>
+  </g>
+  <!-- firmware, below the power stage: A0 reads V(out), A1 the shunt's current, the PWM drives HG and LG -->
+  <rect x="162" y="186" width="76" height="56" rx="5" fill="none" stroke-width="1.3" style="stroke:var(--muted)"/>
+  <g fill="none" stroke-width="1.3" stroke-dasharray="4 3">
+    <path d="M457 96 V230 H238" style="stroke:var(--vout)"/>
+    <path d="M272 105 V214 H238" style="stroke:var(--il)"/>
+    <path d="M209 77 H180 V186" style="stroke:var(--hg)"/>
+    <path d="M209 144 V186" style="stroke:var(--lg)"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" style="fill:var(--muted)">
+    <text x="118" y="99">V</text><text x="128" y="103" font-size="11">in</text>
+    <text x="246" y="66">Q1</text><text x="246" y="133">Q2</text>
+    <text x="271" y="78" style="fill:var(--il)">i</text><text x="275" y="82" font-size="11" style="fill:var(--il)">L</text>
+    <text x="320" y="120" text-anchor="middle" style="fill:var(--il)">L</text>
+    <text x="358" y="130">C</text><text x="441" y="132">R</text>
+    <text x="465" y="92" style="fill:var(--vout)">V</text><text x="475" y="96" font-size="11" style="fill:var(--vout)">out</text>
+    <text x="200" y="259" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--text)">firmware</text>
+    <g font-size="11" text-anchor="middle">
+      <text x="180" y="199" style="fill:var(--hg)">HG</text>
+      <text x="209" y="199" style="fill:var(--lg)">LG</text>
+      <text x="194" y="224" font-size="10">PWM</text>
+      <text x="233" y="218" text-anchor="end" style="fill:var(--il)">A1</text>
+      <text x="233" y="234" text-anchor="end" style="fill:var(--vout)">A0</text>
+    </g>
+  </g>
+</svg>

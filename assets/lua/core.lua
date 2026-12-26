@@ -10,7 +10,7 @@ local _unpack, _pack = string.unpack, string.pack
 local _floor, _mtype, _tointeger = math.floor, math.type, math.tointeger
 local _randomseed, _gsub, _gmatch, _format, _tonumber = math.randomseed, string.gsub, string.gmatch, string.format, tonumber
 local _concat = table.concat
-local _getinfo, _sethook = debug.getinfo, debug.sethook
+local _getinfo, _sethook, _getlocal = debug.getinfo, debug.sethook, debug.getlocal
 local _rawget, _byte, _sub, _select = rawget, string.byte, string.sub, select
 
 -- ---- what the student may use ----
@@ -223,6 +223,13 @@ local function line_defined(fn)
   local info = _getinfo(fn, "S")
   if info.source == "=code" then return info.linedefined end
 end
+-- The names of a function's parameters, in order, and whether it takes a vararg (debug.getlocal with a function gives the parameters' names without running it)
+local function parameters(fn)
+  local info = _getinfo(fn, "u")
+  local names = {}
+  for i = 1, info.nparams do names[i] = _getlocal(fn, i) end
+  return names, info.isvararg
+end
 -- Whether the student's code is running: any frame of the stack, from the one a count hook interrupted up, is the student's. Called from the
 -- hook itself: level 1 is this function, 2 the hook, 3 the code that was running. Looking only at level 3 lets a loop that spends its
 -- instructions in the helpers (print, f32, a gsub calling print) hide from the hook: the count fires always out of the student's frame.
@@ -237,7 +244,7 @@ local function student_running()
 end
 -- (debug.sethook is also given to the lab's prelude, which uses it to bound the running code)
 
-__core = { instance = instance, line_defined = line_defined, student_running = student_running, sethook = _sethook, message = message,
+__core = { instance = instance, line_defined = line_defined, parameters = parameters, student_running = student_running, sethook = _sethook, message = message,
            set_knobs = set_knobs, knobs_text = knobs_text, finite = finite }
 
 -- What the student must not reach, even by accident, in the real globals: the loaders, the collector, warn, the debug library.

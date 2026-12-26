@@ -12,7 +12,7 @@
 @media print {
   :root, :root[data-theme], :root:not([data-theme="light"]) {
     --grid: #e6e9ee; --cursor: #64748b; --measure: #1d2330;
-    --vout: #2563eb; --vref: #64748b; --il: #0f766e; --vds: #7c3aed; --id: #dc2626; --vds2: #a855f7; --id2: #be123c;
+    --vout: #2563eb; --vref: #64748b; --il: #0f766e; --vds: #7c3aed; --id: #dc2626; --vds2: #9333ea; --id2: #be123c;
     --hg: #2563eb; --lg: #15803d; --trigger: #ea580c;
     --plant: #0f766e; --loop: #2563eb; --running: #64748b; --margin: #c2410c; --bad: #dc2626;
     --closed: #7c3aed; --alt1: #15803d; --alt2: #c2410c; --alt3: #7c3aed;
@@ -67,14 +67,37 @@
 .w-window-title { font-size: 14px; font-weight: 600; }
 .w-window-op { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .w-window .w-chart { border: 0; border-radius: 0; }
-.w-window-body { display: flex; flex-direction: column; gap: 9px; padding: 6px 12px 12px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.w-grid-table { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 2px 12px; }
+.w-window-body { display: flex; flex-direction: column; gap: 9px; padding: 6px 12px 12px; font-size: 12px; font-variant-numeric: tabular-nums; container-type: inline-size; }
+.w-grid-table { display: grid; grid-template-columns: auto repeat(3, minmax(min-content, 1fr)); gap: 2px 12px; overflow-x: auto; }
 .w-grid-table span:nth-child(-n+4) { color: var(--muted); }
 .w-grid-table .bad { color: var(--bad); font-weight: 600; }
 .w-window details summary { cursor: pointer; color: var(--muted); }
-.w-pid { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 2px 16px; margin-top: 6px; }
+.w-pid { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 2px 16px; margin-top: 6px; overflow-x: auto; }
 .w-pid .name { color: var(--muted); }
 .w-pid .title { grid-column: 1 / -1; color: var(--muted); margin-top: 4px; }
+/* Narrow windows. Margins: on a phone the row names may wrap; narrower, each takes a line above its figures.
+   Coefficients: three columns, each value still under its name (b0 b1 b2 over a1 a2). A .w-pid block is a
+   title, five names and five values: order puts the first three values before the last two names. */
+@container (max-width: 27em) {
+  .w-grid-table { grid-template-columns: fit-content(6em) repeat(2, minmax(min-content, 1fr)) minmax(min-content, 1.25fr); column-gap: 8px; }
+}
+@container (max-width: 22em) {
+  .w-grid-table { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+  .w-grid-table span:first-child { display: none; }
+  .w-grid-table span:nth-child(4n+5) { grid-column: 1 / -1; margin-top: 4px; }
+  .w-pid { column-gap: 4px; }
+}
+@container (max-width: 33em) {
+  .w-pid { grid-template-columns: repeat(3, auto); }
+  .w-pid span:nth-child(n+7):nth-child(-n+9) { order: 1; }
+  .w-pid span:nth-child(5), .w-pid span:nth-child(6) { order: 2; }
+  .w-pid span:nth-child(10), .w-pid span:nth-child(11) { order: 3; }
+  .w-pid span:nth-child(n+12) { order: 4; }
+  .w-pid span:nth-child(n+18):nth-child(-n+20) { order: 5; }
+  .w-pid span:nth-child(16), .w-pid span:nth-child(17) { order: 6; }
+  .w-pid span:nth-child(21), .w-pid span:nth-child(22) { order: 7; }
+  .w-pid span:nth-child(10), .w-pid span:nth-child(21) { grid-column: 1; }
+}
 .w-window .w-formula { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; white-space: pre-wrap; margin-top: 6px; overflow-wrap: anywhere; }
 
 /* Readouts and notes. */

@@ -11,113 +11,200 @@
 <link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/digital-control/isr-deadline-budget/">
 <link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/digital-control/isr-deadline-budget/">
 <link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/digital-control/isr-deadline-budget/">
-<link rel="stylesheet" href="/assets/site.css?v=607ae5b90a">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
 <link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
-<link rel="stylesheet" href="/assets/notes/notes.css?v=7ec50804b4">
-<script src="/assets/site.js?v=11eb0660a8"></script>
-<script src="/assets/lang.js?v=f37f3bb08f"></script>
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<link rel="stylesheet" href="/assets/pcl/traces.css?v=246e68c19d">
+<link rel="stylesheet" href="/assets/notes/widgets/widgets.css?v=df4aad2dbf" data-widgets-css>
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
 <script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
 <script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
 <script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
 <script type="importmap">
 {"imports": {
-  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=5bb4424856",
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
   "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
-  "/assets/lua/explain.js": "/assets/lua/explain.js?v=aa8de8a0fd",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
   "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
   "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
   "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
-  "/assets/notes/busca.js": "/assets/notes/busca.js?v=2608727f38",
-  "/assets/notes/notes.js": "/assets/notes/notes.js?v=d72eb8aa56",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
   "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
-  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=603e05f4f2",
-  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=8483a4fe6e",
-  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=41e77722ed",
-  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=79255eee30",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
   "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
-  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=41ad923f44",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
   "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
   "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
   "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
   "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
-  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=da984e256e",
-  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=3977ed9c78",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
   "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
-  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=46ca5c99da",
-  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=c6a957abcb",
-  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=5640f43cd5",
-  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=87ea658ee4",
-  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=c88f0d0cef",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
   "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
-  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=3f5c41abdd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
   "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
-  "/control-lab/commands.js": "/control-lab/commands.js?v=df6767bd52",
-  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=69bcc64e70",
-  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=7cb4d807d9",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
   "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
   "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
   "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
-  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=c1ce4d6772",
-  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=d668d3b871",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
   "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
-  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=acf378aba0",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
   "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
   "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
   "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
   "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
   "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
   "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
-  "/control-lab/delivery.js": "/control-lab/delivery.js?v=c9665a05fe",
-  "/control-lab/examples.js": "/control-lab/examples.js?v=3ab0f87b2e",
-  "/control-lab/explain.js": "/control-lab/explain.js?v=e06d2c2232",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
   "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
-  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=474148a8e0",
-  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=bdf71ba48a",
-  "/control-lab/sim.js": "/control-lab/sim.js?v=441b20a521",
-  "/control-lab/store.js": "/control-lab/store.js?v=3f42937def",
-  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=3846d03ec1",
-  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=3151f53a37",
-  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=c6d93c4102",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
   "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
-  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=48f8edb374",
-  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=8cdb7f6b5b",
-  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=a767c786cb",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
   "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
   "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
   "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
-  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=a932086601",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
   "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
   "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
   "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
-  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=d54a683060",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
   "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
-  "/power-labs/gallery.js": "/power-labs/gallery.js?v=e926043e1f",
-  "/power-labs/scope.js": "/power-labs/scope.js?v=d3b4fb846b",
-  "/assets/lua/core.lua": "/assets/lua/core.lua?v=9aa9956da8",
-  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=437dae3fae",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
   "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
 }}
 </script>
-<script type="module" src="/assets/notes/notes.js?v=d72eb8aa56"></script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
 </head>
 <body>
 <div class="layout">
   <aside class="side"></aside>
   <main class="page note" data-lang="en" data-slug="isr-deadline-budget">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Course</a> › <a href="/en/digital-control/">Digital control</a></nav>
-<nav class="trail-bar" aria-label="Trail: From compensator to firmware" data-trail="compensator-to-firmware" data-trail-title="From compensator to firmware" data-step="step 3 of 11 · +3 optional"><span class="trail-title"><a class="trail-name" href="/en/digital-control/compensator-to-firmware/">From compensator to firmware</a></span><span class="trail-step">step 3 of 11 · +3 optional</span><span class="trail-nav"><a rel="prev" href="/en/digital-control/adc-trigger-sample-instant/?trail=compensator-to-firmware" title="ADC trigger and sample instant">← previous<span class="sr-only">: ADC trigger and sample instant</span></a><a rel="next" href="/en/digital-control/float-or-fixed-point/?trail=compensator-to-firmware" title="Floating point or fixed point">next →<span class="sr-only">: Floating point or fixed point</span></a></span></nav>
+<nav class="trail-bar" aria-label="Trail: From compensator to firmware" data-trail="compensator-to-firmware" data-trail-title="From compensator to firmware" data-step="Unit 1 · step 4 of 14 · +7 optional"><span class="trail-title"><a class="trail-name" href="/en/digital-control/compensator-to-firmware/">From compensator to firmware</a> › Unit 1</span><span class="trail-step">step 4 of 14 · +7 optional</span><span class="trail-nav"><a rel="prev" href="/en/digital-control/adc-trigger-sample-instant/?trail=compensator-to-firmware" title="ADC trigger and sample instant">← previous<span class="sr-only">: ADC trigger and sample instant</span></a><a rel="next" href="/en/digital-control/float-or-fixed-point/?trail=compensator-to-firmware" title="Floating point or fixed point">next →<span class="sr-only">: Floating point or fixed point</span></a></span></nav>
 <h1 id="isr-deadline-budget">Interrupt deadline and budget</h1>
 <p class="summary">The control routine must write the CCR before the <em>update event</em> that copies it; the budget is the period minus the trigger, conversion, entry and computation, and only a measurement with a pin or the DWT, on production code, says whether it fits.</p>
 <aside class="prereqs"><b>First, see:</b> <a class="note-link" href="/en/digital-control/pwm-timer-shadow-registers/" data-title="PWM timer and shadow registers" data-summary="The PWM timer counts up to the period and compares with the CCR; the new value enters through the *preload*, at the *update event*. Edge, center, dead time and minimum pulse decide what the duty cycle becomes on the board, and DMIN = 0 in the model hides those limits.">PWM timer and shadow registers</a>, <a class="note-link" href="/en/digital-control/computation-delay/" data-title="Computation and PWM delay" data-summary="From the ADC sample to the PWM edge it moves, \((1 + D)\,T_s\) go by in this firmware, and this delay costs \(360^\circ\, f\,(1 + D)\,T_s\) of phase at the crossover.">Computation and PWM delay</a></aside>
-<article class="note-body"><p>The control routine runs in an interrupt, and its write to the CCR must arrive before the <em>update event</em> that copies it into the active register (<a class="note-link" href="/en/digital-control/pwm-timer-shadow-registers/" data-title="PWM timer and shadow registers" data-summary="The PWM timer counts up to the period and compares with the CCR; the new value enters through the *preload*, at the *update event*. Edge, center, dead time and minimum pulse decide what the duty cycle becomes on the board, and DMIN = 0 in the model hides those limits.">PWM timer and shadow registers</a>). If it arrives in time, the delay is the one in <a class="note-link" href="/en/digital-control/computation-delay/" data-title="Computation and PWM delay" data-summary="From the ADC sample to the PWM edge it moves, \((1 + D)\,T_s\) go by in this firmware, and this delay costs \(360^\circ\, f\,(1 + D)\,T_s\) of phase at the crossover.">Computation and PWM delay</a>. If not, the <em>timer</em> repeats the previous value for one more period.</p>
+<article class="note-body" data-fragments='{"the-deadline":"o-prazo","what-consumes-the-deadline":"o-que-consome-o-prazo","measuring":"medir","interrupt-overrun":"estouro-da-interrupcao","in-the-converters":"nos-conversores"}'><p>The interrupt routine must write the CCR before the <em>update event</em> copies it into the active register (<a class="note-link" href="/en/digital-control/pwm-timer-shadow-registers/" data-title="PWM timer and shadow registers" data-summary="The PWM timer counts up to the period and compares with the CCR; the new value enters through the *preload*, at the *update event*. Edge, center, dead time and minimum pulse decide what the duty cycle becomes on the board, and DMIN = 0 in the model hides those limits.">PWM timer and shadow registers</a>). This gives the delay in <a class="note-link" href="/en/digital-control/computation-delay/" data-title="Computation and PWM delay" data-summary="From the ADC sample to the PWM edge it moves, \((1 + D)\,T_s\) go by in this firmware, and this delay costs \(360^\circ\, f\,(1 + D)\,T_s\) of phase at the crossover.">Computation and PWM delay</a>.</p>
 <h2 id="the-deadline">The deadline</h2>
-<p>At 200 kHz, the period is 5 µs. The HRTIM counts on the core clock (HRTIMSEL = 1, as in <a class="note-link" href="/en/digital-control/dpwm-resolution-limit-cycles/" data-title="DPWM resolution and limit cycles" data-summary="The duty also moves in steps: when the step it causes at the output is larger than the ADC step, the loop has nowhere to settle and oscillates in a limit cycle.">DPWM resolution and limit cycles</a>), at 400 MHz, so the period has 2000 cycles. The sample is taken at the start of the period (as in the buck's frames), and the write to the CCR must fit before it ends:</p>
+<p>At 200 kHz, each 5 µs period spans 2000 cycles of the 400 MHz HRTIM clock (<a class="note-link" href="/en/digital-control/dpwm-resolution-limit-cycles/" data-title="DPWM resolution and limit cycles" data-summary="The duty also moves in steps: when the step it causes at the output is larger than the ADC step, the loop may have nowhere to settle and can oscillate in a limit cycle.">DPWM resolution and limit cycles</a>). The buck's frames sample at the beginning of each period. The CCR write must finish before the period ends.</p>
 <div class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>≥</mo><msub><mi>t</mi><mtext>trigger</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>conversion</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>entry</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>computation</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>write</mtext></msub></mrow><annotation encoding="application/x-tex">T_s \ge t_{\text{trigger}} + t_{\text{conversion}} + t_{\text{entry}} + t_{\text{computation}} + t_{\text{write}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9012em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">trigger</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">conversion</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9012em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">entry</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9012em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">computation</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">write</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></div>
-<p>The sum counts from the start of the period. If it exceeds <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, the <em>update event</em> comes before the write: that is the overrun, covered below.</p>
+<p>An overrun occurs if this sum exceeds <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>.</p>
 <p>In the reference configuration, the CPU runs at 400 MHz and the AXI bus at 200 MHz (<code>HPRE</code> = 1000b, divide by 2), the VOS1 ceilings for silicon revision V (DS12110 revision 11, <em>General operating conditions</em>, table 112). The HRTIM runs at 400 MHz, with <code>D1CPRE</code> = 0xxx (no division) and <code>HRTIMSEL</code> = 1; with <code>HRTIMSEL</code> = 0, it runs at 200 MHz.</p>
 <h2 id="what-consumes-the-deadline">What consumes the deadline</h2>
 <ul>
-<li><strong>Trigger and conversion.</strong> The ADC starts converting 1.5 to 2.5 ADC cycles after the trigger (<code>CKMODE</code> = 00), and a 12-bit conversion, with the 8.5-cycle window, takes 15 cycles: 300 ns with the ADC at 50 MHz (<a class="note-link" href="/en/digital-control/adc-trigger-sample-instant/" data-title="ADC trigger and sample instant" data-summary="From the *timer*&#x27;s trigger to the instant the ADC actually samples, and where to put that instant in the period: the offset from the average, the ESR term in the plant and the \((1 + D - \varphi)\,T_s\) delay.">ADC trigger and sample instant</a>).</li>
+<li><strong>Trigger and conversion.</strong> The ADC starts converting 1.5 to 2.5 ADC cycles after the trigger (<code>CKMODE</code> = 00), and a 12-bit conversion, with the 8.5-cycle window, takes 15 cycles: 300 ns with the ADC at 50 MHz (<a class="note-link" href="/en/digital-control/adc-trigger-sample-instant/" data-title="ADC trigger and sample instant" data-summary="From the *timer*&#x27;s trigger to the instant the ADC actually samples, and where to put that instant in the period: the offset from the average, the \((1 + D - \varphi)\,T_s\) delay and, as optional reading, the ESR term in the *boost*&#x27;s plant.">ADC trigger and sample instant</a>).</li>
 <li><strong>Interrupt entry.</strong> On the Cortex-M4 it takes at most 12 cycles with zero-wait-state memory (Cortex-M4 TRM r0p1, <em>Interrupt latency</em>); the Cortex-M7 one (r1p2) gives no figure, and it must be measured. It leaves out two things that lengthen it:
 <ul>
 <li><strong>FPU lazy stacking.</strong> Entry stores the eight words of the basic frame (<code>xPSR</code>, PC, LR, R12 and R0 to R3). If the interrupted code used the FPU (<code>FPCA</code> = 1 in <code>CONTROL</code>), the core also reserves space for S0 to S15 and FPSCR (ASPEN and LSPEN bits of <code>FPCCR</code>) and stores them only at the routine's first floating-point instruction; on exit, if they were stored, they are restored. With no floating point in the interrupted code, this cost does not exist (Armv7-M ARM E.e, <em>Exception entry behavior</em>): measure the worst case with the production main loop.</li>
@@ -155,9 +242,10 @@ void ADC_IRQHandler(void)
 </code></pre>
 <p>The DWT measures only from the routine's entry to its end. The trigger, the conversion and the interrupt entry are outside it, and the deadline includes all three. To know whether the write met the deadline, read the HRTIM counter at the start of the routine and right after the write to the CCR: if the second reading is smaller than the first, or the first is smaller than the trigger and conversion time, the write missed the <em>update event</em>. A single reading at the end hides the overrun, because the counter restarts from zero. A routine longer than the period escapes these checks, but not the DWT.</p>
 <h2 id="interrupt-overrun">Interrupt overrun</h2>
-<p>There is an overrun when the write to the CCR arrives after the <em>update event</em>.</p>
+<p>A CCR write after the <em>update event</em> misses its deadline. In the simulated buck, the reference steps from 9 to 8 V at <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">k = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span></span>.</p>
+<figure class="widget" data-widget="firmware" data-event="deadline"><div class="widget-body"><p class="widget-loading">loading the figure…</p></div><figcaption>Predict D at k = 5 and 6 if only write 4 is late. Check ‘All samples’. Compare ‘None’ and ‘From k = 4’ in JS. QSPICE points cover ‘Only k = 4’ alone. Reference and command traces always come from JS.</figcaption></figure>
 <ul>
-<li><strong>Isolated overrun.</strong> One write is late, for example because of a higher-priority interrupt. At the missed <em>update event</em>, the <em>preload</em> still holds the previous value, and the <em>timer</em> repeats it for one more period. If the next routine meets the deadline, it overwrites the late value, which is never applied, although the controller states already count on it.</li>
+<li><strong>Isolated overrun.</strong> A higher-priority interrupt can delay one write. The <em>preload</em> still holds the previous value, so the <em>timer</em> repeats it. An on-time successor overwrites the late command before it takes effect, although the controller history already includes it.</li>
 <li><strong>Budget above the period.</strong> If every write arrives after the <em>update event</em>, each value takes effect a period later, and the delay goes from <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>D</mi><mo stretchy="false">)</mo><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">(1+D)\,T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> to <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>+</mo><mi>D</mi><mo stretchy="false">)</mo><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">(2+D)\,T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>: in the <em>buck</em>, the 2p2z margin drops from 41° to about 27° (<a class="note-link" href="/en/digital-control/computation-delay/" data-title="Computation and PWM delay" data-summary="From the ADC sample to the PWM edge it moves, \((1 + D)\,T_s\) go by in this firmware, and this delay costs \(360^\circ\, f\,(1 + D)\,T_s\) of phase at the crossover.">Computation and PWM delay</a>).</li>
 </ul>
 <p>The usual overrun shows only on the pin and on the counter: the ADC's <code>OVR</code> flag only catches a delay of a whole period or more in reading DR. With <code>OVRMOD</code> = 1 (bit 12 of <code>ADC_CFGR</code>), DR always holds the latest conversion, and <code>OVR</code> rises when a conversion ends with the previous one unread (RM0433 revision 8, <em>Data management</em> and <code>ADC_ISR</code>). The routine in <a class="note-link" href="/en/digital-control/2p2z-c-implementation/" data-title="The 2p2z in C, in the interrupt" data-summary="The buck&#x27;s interrupt in C: read the ADC, compute the error, run the 2p2z difference equation, saturate and write the CCR, with protection against NaN, fault, double-buffered coefficients and ADC overrun.">The 2p2z in C, in the interrupt</a> uses that mode and handles the case. With <code>OVRMOD</code> = 0, the default, DR keeps the old conversion and discards the new one, and the manual's two sections disagree on when <code>OVR</code> rises: <em>Data management</em> speaks of the eight-conversion FIFO being full; <code>ADC_ISR</code>, of the first unread conversion.</p>
@@ -165,14 +253,14 @@ void ADC_IRQHandler(void)
 <p><strong><em>Buck</em>.</strong> At 200 kHz, the period has 2000 CPU cycles.</p>
 <p><strong><em>Boost</em> and <em>buck-boost</em>.</strong> At 100 kHz, it is 4000 cycles: twice the deadline, for the same routine.</p>
 <aside class="callout exercise"><p class="callout-title">Exercise</p>
-<p>Suppose, for the exercise only, that the trigger and the conversion take 0.5 µs together, and that the interrupt entry plus the computation take 1.8 µs, in a 5 µs period. Is there room left for the write to the CCR? How much?</p>
+<p>Assume a 5 µs period, 0.5 µs for trigger and conversion together, and 1.8 µs for interrupt entry and computation. How much time remains for the CCR write?</p>
 </aside>
 <details class="callout answer"><summary>Answer</summary>
 <p><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>−</mo><mn>0.5</mn><mo>−</mo><mn>1.8</mn><mo>=</mo><mn>2.7</mn></mrow><annotation encoding="application/x-tex">5 - 0.5 - 1.8 = 2.7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.7</span></span></span></span></span> µs of margin. Yes, the write fits, with room to spare.</p>
 </details>
 </article>
-<nav class="trail-bar trail-bar-end" aria-label="Trail: From compensator to firmware (end of the note)" data-trail="compensator-to-firmware"><span class="trail-title"><a class="trail-name" href="/en/digital-control/compensator-to-firmware/">From compensator to firmware</a></span><span class="trail-step">step 3 of 11 · +3 optional</span><span class="trail-nav"><a href="/en/digital-control/adc-trigger-sample-instant/?trail=compensator-to-firmware" title="ADC trigger and sample instant">← previous<span class="sr-only">: ADC trigger and sample instant</span></a><a href="/en/digital-control/float-or-fixed-point/?trail=compensator-to-firmware" title="Floating point or fixed point">next: Floating point or fixed point →</a></span></nav>
-<footer class="note-foot"><section class="see-also"><h2>See also</h2><p><a class="note-link" href="/en/digital-control/2p2z-c-implementation/" data-title="The 2p2z in C, in the interrupt" data-summary="The buck&#x27;s interrupt in C: read the ADC, compute the error, run the 2p2z difference equation, saturate and write the CCR, with protection against NaN, fault, double-buffered coefficients and ADC overrun.">The 2p2z in C, in the interrupt</a> · <a class="note-link" href="/en/digital-control/float-or-fixed-point/" data-title="Floating point or fixed point" data-summary="Between `float` and fixed point, the core decides first: without an FPU, fixed point is the way out; with an FPU, the choice is a design one, and only a cycle measurement justifies it.">Floating point or fixed point</a></p></section><section class="backlinks"><h2>Used in</h2><ul><li><a class="note-link" href="/en/digital-control/2p2z-c-implementation/" data-title="The 2p2z in C, in the interrupt" data-summary="The buck&#x27;s interrupt in C: read the ADC, compute the error, run the 2p2z difference equation, saturate and write the CCR, with protection against NaN, fault, double-buffered coefficients and ADC overrun.">The 2p2z in C, in the interrupt</a></li><li><a class="note-link" href="/en/digital-control/computation-delay/" data-title="Computation and PWM delay" data-summary="From the ADC sample to the PWM edge it moves, \((1 + D)\,T_s\) go by in this firmware, and this delay costs \(360^\circ\, f\,(1 + D)\,T_s\) of phase at the crossover.">Computation and PWM delay</a></li><li><a class="note-link" href="/en/digital-control/dpwm-resolution-limit-cycles/" data-title="DPWM resolution and limit cycles" data-summary="The duty also moves in steps: when the step it causes at the output is larger than the ADC step, the loop has nowhere to settle and oscillates in a limit cycle.">DPWM resolution and limit cycles</a></li><li><a class="note-link" href="/en/digital-control/firmware-capstone/" data-title="Mini-project: the firmware of one converter" data-summary="Write and check in C the digital loop of the *boost* or the *buck-boost*, with a checklist, two calculations with answers, and a delivery sheet with the expected values.">Mini-project: the firmware of one converter</a></li><li><a class="note-link" href="/en/digital-control/float-or-fixed-point/" data-title="Floating point or fixed point" data-summary="Between `float` and fixed point, the core decides first: without an FPU, fixed point is the way out; with an FPU, the choice is a design one, and only a cycle measurement justifies it.">Floating point or fixed point</a></li></ul></section><section class="backlinks"><h2>In the trails</h2><p><a class="note-link" href="/en/digital-control/compensator-to-firmware/" data-title="From compensator to firmware" data-summary="From the designed 2p2z to the board&#x27;s code: the PWM timer, the ADC trigger, the interrupt deadline, the arithmetic, saturation, soft-start and the mini-project.">From compensator to firmware</a></p></section><p class="tags"><span>#firmware</span> <span>#interrupt</span> <span>#measurement</span></p></footer>
+<nav class="trail-bar trail-bar-end" aria-label="Trail: From compensator to firmware (end of the note)" data-trail="compensator-to-firmware"><span class="trail-title"><a class="trail-name" href="/en/digital-control/compensator-to-firmware/">From compensator to firmware</a> › Unit 1</span><span class="trail-step">step 4 of 14 · +7 optional</span><span class="trail-nav"><a href="/en/digital-control/adc-trigger-sample-instant/?trail=compensator-to-firmware" title="ADC trigger and sample instant">← previous<span class="sr-only">: ADC trigger and sample instant</span></a><a href="/en/digital-control/float-or-fixed-point/?trail=compensator-to-firmware" title="Floating point or fixed point">next: Floating point or fixed point →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>See also</h2><p><a class="note-link" href="/en/digital-control/2p2z-c-implementation/" data-title="The 2p2z in C, in the interrupt" data-summary="The buck&#x27;s interrupt in C: read the ADC, compute the error, run the 2p2z difference equation, saturate and write the CCR, with protection against NaN, fault, double-buffered coefficients and ADC overrun.">The 2p2z in C, in the interrupt</a> · <a class="note-link" href="/en/digital-control/float-or-fixed-point/" data-title="Floating point or fixed point" data-summary="Between float and fixed point, the core decides first: without an FPU, fixed point is the way out; with an FPU, the choice is a design one, and only a cycle measurement justifies it.">Floating point or fixed point</a></p></section><section class="backlinks"><h2>Used in</h2><ul><li><a class="note-link" href="/en/digital-control/2p2z-c-implementation/" data-title="The 2p2z in C, in the interrupt" data-summary="The buck&#x27;s interrupt in C: read the ADC, compute the error, run the 2p2z difference equation, saturate and write the CCR, with protection against NaN, fault, double-buffered coefficients and ADC overrun.">The 2p2z in C, in the interrupt</a></li><li><a class="note-link" href="/en/digital-control/computation-delay/" data-title="Computation and PWM delay" data-summary="From the ADC sample to the PWM edge it moves, \((1 + D)\,T_s\) go by in this firmware, and this delay costs \(360^\circ\, f\,(1 + D)\,T_s\) of phase at the crossover.">Computation and PWM delay</a></li><li><a class="note-link" href="/en/digital-control/control-period-timeline/" data-title="The control period as a timeline" data-summary="The figure follows one write over three periods as the sample instant moves. Two logs compare a single late write with a write that is late in every period.">The control period as a timeline</a></li><li><a class="note-link" href="/en/digital-control/dpwm-resolution-limit-cycles/" data-title="DPWM resolution and limit cycles" data-summary="The duty also moves in steps: when the step it causes at the output is larger than the ADC step, the loop may have nowhere to settle and can oscillate in a limit cycle.">DPWM resolution and limit cycles</a></li><li><a class="note-link" href="/en/digital-control/firmware-capstone/" data-title="Mini-project: the firmware of one converter" data-summary="Write and check in C the digital loop of the *boost* or the *buck-boost*, with a checklist, two calculations with answers, and a delivery sheet with the expected values.">Mini-project: the firmware of one converter</a></li><li><a class="note-link" href="/en/digital-control/firmware-checklist/" data-title="Firmware checklist for the buck" data-summary="The *buck*&#x27;s firmware goes to review: each claim needs evidence, and each piece of evidence has a limit. Read a recurrence in C and find its \(H(z)\), find the defects in a control routine, and decide whether to release it.">Firmware checklist for the buck</a></li><li><a class="note-link" href="/en/digital-control/float-or-fixed-point/" data-title="Floating point or fixed point" data-summary="Between float and fixed point, the core decides first: without an FPU, fixed point is the way out; with an FPU, the choice is a design one, and only a cycle measurement justifies it.">Floating point or fixed point</a></li><li><a class="note-link" href="/en/digital-control/mcu-equivalence-table/" data-title="Equivalence table: STM32H7, C2000 and dsPIC33" data-summary="Which block plays each role of the control period in the STM32H7&#x27;s HRTIM, in the ePWM of TI&#x27;s F2837xD and in Microchip&#x27;s high-resolution PWM: equivalent functions, not compatible registers, with the limits of each comparison.">Equivalence table: STM32H7, C2000 and dsPIC33</a></li><li><a class="note-link" href="/en/digital-control/motor-lua-to-c/" data-title="From Lua to portable C: the motor controller" data-summary="Test the speed PI and position cascade of the virtual motor lab in C99 on a computer. Compare the limited commands with Lua on fixed inputs and use the first difference above tolerance to trace an error.">From Lua to portable C: the motor controller</a></li><li><a class="note-link" href="/en/digital-control/sim-to-board/" data-title="From simulation to board" data-summary="What the evidence of this course allows you to claim about a real converter. A matrix separates model, switched simulation and not tested; a calculation shows which unknown to measure first; and a decision closes the trail.">From simulation to board</a></li><li><a class="note-link" href="/en/digital-control/stm32h7-worked-example/" data-title="Worked example on the STM32H7: one period on paper" data-summary="One control period of the *buck* on the STM32H7, filled in on paper: from the time budget to the two compare values and their update, then a decision that separates what was calculated, simulated, assumed and not measured.">Worked example on the STM32H7: one period on paper</a></li><li><a class="note-link" href="/en/digital-control/symptom-to-test/" data-title="From symptom to test" data-summary="The output rings, but a symptom is not a cause. Write two hypotheses, predict a number for each, and choose the reading that can prove one of them wrong. Practice with a recording and with three faulty firmware builds.">From symptom to test</a></li><li><a class="note-link" href="/en/lab-guides/m2-slower-control-loop/" data-title="M2, session 4: a control loop slower than the switching" data-summary="On the page &quot;The cost of digital&quot;, the course&#x27;s frozen C(s) run at 100 and 50 kHz while the buck still switches at 200 kHz; the phase budget of a slower loop, an unstable loop that the time run shows at rest, and what the averaged model cannot show when the control skips switching periods.">M2, session 4: a control loop slower than the switching</a></li></ul></section><section class="backlinks"><h2>In the trails</h2><p><a class="note-link" href="/en/digital-control/compensator-to-firmware/" data-title="From compensator to firmware" data-summary="From the designed 2p2z to the C code, in two units: the buck&#x27;s firmware, from the timeline of one period to the review, and the mini-project on the boost or the buck-boost.">From compensator to firmware</a> · <a class="note-link" href="/en/digital-control/model-to-board/" data-title="From the model to the board" data-summary="What the evidence of this course lets you claim about a real converter: the design sheet, the diagnosis of a symptom and a list of what nobody has tested, on paper and in simulation.">From the model to the board</a></p></section><p class="tags"><span>#firmware</span> <span>#interrupt</span> <span>#measurement</span></p></footer>
   </main>
 </div>
 </body>

@@ -2,20 +2,99 @@
 // window, reading frames from files. scope.html?c=<converter>&s=<scenario> opens one scenario of
 // converters/<converter>/: converter.js describes its frames and its loop-gain model, and
 // scenarios.json its controllers, events and the frame file of each pair.
-import { DEFAULT_BODE, FORMULAS, frequencies, pidTo2p2z, sameController, designController as loopDesignController,
+import { DEFAULT_BODE, FORMULAS, frequencies, pidTo2p2z, designController as loopDesignController,
          pidEquivalent as loopPidEquivalent, retune as loopRetune, response as loopResponse,
-         margins as loopMargins } from "/assets/pcl/loop.js";
-import { t, tr, num, LANG } from "/assets/pcl/i18n.js";
-import { FONT, css, niceStep, timeLabel as timeText, hzText, engineering as engineeringText, reading as readingText,
+         margins as loopMargins, targetMargins as loopTargetMargins } from "/assets/pcl/loop.js";
+import { loadBuckManifest, isRecording, recordingBytes } from "/assets/pcl/buck-load.js";
+import { t, tr, num, int, LANG, labHref } from "/assets/pcl/i18n.js";
+import { FONT, css, niceStep, timeLabel as timeText, timeDivision, timeReading, cursorSpan, hideTimeLabels, hzText, engineering as engineeringText, reading as readingText,
          detailRange, autoRange, sizeCanvas, timeGrid, valueAxis, triggerMarker, trace as drawTrace,
          cursorLine, cursorDot, cursorTime, legendItem, drawBode as drawBodePlot, bodeLegend, marginsGrid, cellsGrid } from "/assets/pcl/plot.js";
 
 const params = new URLSearchParams(location.search);
+const consultation = params.get("from") === "buck-load-step";
+if (consultation) {
+  const back = document.getElementById("lesson-return");
+  back.href = `/${LANG}/converters/buck-load-step/?resume=1`;
+  back.textContent = LANG === "pt" ? "← Voltar à aula" : "← Back to lesson";
+  back.hidden = false;
+}
 const NAME = /^[a-z0-9-]+$/.test(params.get("c") || "") ? params.get("c") : "buck";
 const BASE = `converters/${NAME}/`;
-const converter = (await import(`./${BASE}converter.js`)).default;
-const spec = await (await fetch(BASE + "scenarios.json", { cache: "no-cache" })).json();
+const $ = id => document.getElementById(id);
+function storage(key) { try { return localStorage.getItem(key); } catch (error) { return null; } }
+
+// The theme button, at the header's right end, works even when the converter is not found, so it comes
+// first; redraw is set once the charts exist.
+const THEMES = { auto: t("theme.auto"), light: t("theme.light"), dark: t("theme.dark") };
+// The same icons as the theme button of /assets/site.js: auto (half dark), light (a sun), dark (a moon).
+const THEME_ICONS = {
+  auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+};
+let theme = storage("pcl-theme") || "auto", redraw = () => {};
+function applyTheme() {
+  if (theme === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  const button = $("theme");
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[theme]}</svg>`;
+  button.title = THEMES[theme];   // the only name: an aria-label as well would be read twice
+  redraw();
+}
+$("theme").onclick = () => {
+  const order = Object.keys(THEMES);
+  theme = order[(order.indexOf(theme) + 1) % order.length];
+  try { localStorage.setItem("pcl-theme", theme); } catch (error) { /* storage blocked */ }
+  applyTheme();
+};
+applyTheme();
+
+// An unknown converter has no panel. Keep the way back to the gallery available.
+let converter;
+try {
+  converter = (await import(`./${BASE}converter.js`)).default;
+} catch (error) {
+  document.body.classList.add("not-found");
+  document.title = $("title").textContent = t("scope.notfound");
+  $("frame-info").classList.remove("loading");
+  $("frame-info").replaceChildren(Object.assign(document.createElement("a"), { href: labHref("./"), textContent: t("scope.notfound.link") }));
+  await new Promise(() => {});  // nothing more to run: the page's script stops here, with no error
+}
+const approved = scenario => NAME === "buck" && isRecording(scenario.id);
+const requestedTime = params.get("us");
+let lessonTime = consultation && /^-?\d+$/.test(requestedTime) && requestedTime >= -100 && requestedTime <= 500
+  ? Number(requestedTime) : null;
+
+function unavailable(label, retry) {
+  setLoadState(null);
+  $("frame-info").textContent = "";
+  $("scope-message").textContent = tr({ en: `Could not load or verify ${label}.`, pt: `Não foi possível carregar ou verificar ${label}.` });
+  $("scope-retry").textContent = tr({ en: "Retry", pt: "Tentar novamente" });
+  $("scope-retry").onclick = () => { $("scope").focus(); retry(); };
+  $("scope-error").hidden = false;
+}
+
+// No scenario labels or plots until the manifest is ready. Retrying repeats the
+// request rather than reusing a failed fetch or a stale selection.
+async function manifest() {
+  document.body.classList.add("awaiting-frame");
+  while (true) {
+    $("scope-error").hidden = true;
+    setLoadState("busy");
+    try {
+      if (NAME === "buck") return await loadBuckManifest();
+      const response = await fetch(BASE + "scenarios.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error("Missing scenarios");
+      return await response.json();
+    } catch {
+      await new Promise(retry => unavailable(NAME + "/scenarios.json", retry));
+    }
+  }
+}
+const spec = await manifest();
 const { COL, COLUMNS, CHARTS, GATE } = converter;
+const NARROW = matchMedia("(max-width: 800px)"), COARSE = matchMedia("(pointer: coarse)");  // the CSS's breakpoint and touch screens
 
 const Y_MODES = { auto: t("y.auto"), detail: t("y.detail"), manual: t("y.manual") };
 const Y_TITLE = t("y.title");
@@ -28,10 +107,10 @@ let frameEpoch = 0;        // counts changes of frame length: a drag belongs to 
 let cursors = null;        // { a, b }: measurement cursors in us from the trigger, or null when hidden
 let measuring = false;     // the measurement table is shown
 
-const $ = id => document.getElementById(id);
-
-// U+2212 for negative numbers, as in the table headings, and the decimal comma in Portuguese.
+// U+2212 for negative numbers, as in the table headings; the decimal point is the course's, in both languages.
 const minus = num;
+// A number never ends a line away from its unit: no-break space between them.
+const glue = text => text.replace(/(\d) (?=[kmµ]?(?:Hz|V|A|s|Ω|dB)(?!\w))/g, "$1\u00a0");
 
 function addButtons(container, choices, onclick, key) {
   for (const [value, label] of choices) {
@@ -51,12 +130,14 @@ function press(button, on) {
   button.setAttribute("aria-pressed", on ? "true" : "false");
 }
 
-const ohms = r => r >= 1000 ? `${minus(Number((r / 1000).toPrecision(3)))} kΩ` : `${minus(Number(r.toPrecision(3)))} Ω`;
+const ohms = r => r >= 1000 ? `${minus(Number((r / 1000).toPrecision(3)))}\u00a0kΩ` : `${minus(Number(r.toPrecision(3)))}\u00a0Ω`;
 
 // ---- time axis: frames are shown relative to the trigger, like an oscilloscope ----
 
 // A time for the axis, with the digits its grid step needs; extra adds digits for cursor readouts.
-const timeLabel = (us, span, extra = 0) => timeText(us, span, minus, extra);
+const timeLabel = (us, span, extra = 0) => glue(timeText(us, span, minus, extra));
+// A time read at a cursor, at the edge of a window or as a length: the unit follows the value, no zero at the end (plot.js)
+const timeRead = (us, span, extra = 2) => glue(timeReading(us, span, minus, extra));
 
 function fit() {
   if (!frame) return;
@@ -197,10 +278,14 @@ class Chart {
     this.overlay = document.createElement("canvas");
     this.overlay.className = "overlay";
     this.base.setAttribute("role", "img"); this.base.setAttribute("aria-label", element.dataset.label);
+    this.base.setAttribute("aria-describedby", "frame-info view-info");
     this.overlay.setAttribute("aria-hidden", "true");
     this.legend = document.createElement("div");
     this.legend.className = "legend";
-    element.append(this.base, this.overlay, this.legend);
+    this.status = document.createElement("div");  // "loading…" over the dimmed chart, shown by #scope.busy
+    this.status.className = "chart-status"; this.status.setAttribute("aria-hidden", "true");
+    this.status.append(Object.assign(document.createElement("span"), { textContent: t("loading") }));
+    element.append(this.base, this.overlay, this.legend, this.status);
     this.yMode = "auto";
     this.auto = {}; this.manual = {}; this.current = {};
     if (!spec.digital) {
@@ -209,25 +294,30 @@ class Chart {
       this.yButton.onclick = () => { this.yMode = this.yMode === "auto" ? "detail" : "auto"; this.auto = {}; this.draw(); };
       element.append(this.yButton);
     }
-    // Same margins on every chart, so their time axes line up.
-    this.margin = { left: 50, right: 50, top: spec.digital ? 22 : 34, bottom: this.last ? 22 : 16 };
+    // Same margins on every chart, so their time axes line up. On a narrow screen the legend takes its own
+    // lines under the Y button (scope.css), so the plot starts lower.
+    this.margin = { left: 50, right: 50, top: 0, bottom: this.last ? 22 : 16 };
+    this.setTop();
     this.attachMouse();
   }
 
   size(canvas) { return sizeCanvas(canvas, this.element); }
+
+  setTop() { this.margin.top = this.spec.digital ? 22 : NARROW.matches ? (COARSE.matches ? 82 : 70) : 34; }
 
   plotWidth() { return this.element.clientWidth - this.margin.left - this.margin.right; }
   x(t) { return this.margin.left + (t - view[0]) / (view[1] - view[0]) * this.plotWidth(); }
 
   draw() {
     const [g, w, h] = this.size(this.base);
+    this.setTop();
     const m = this.margin, pw = w - m.left - m.right, ph = h - m.top - m.bottom;
     g.font = FONT;
-    if (!frame || !view) return;
+    if (!frame || !view) { this.drawOverlay(); return; }  // no frame yet: the title and the legend, still
     const trigger = frame.meta.triggerUs, span = view[1] - view[0];
     this.envelopes = {};  // per column, for this draw: the axis range and the trace use the same one
     // vertical grid with time from the trigger
-    timeGrid(g, { from: view[0] - trigger, to: view[1] - trigger, step: niceStep(span, 8), x: t => this.x(t + trigger),
+    timeGrid(g, { from: view[0] - trigger, to: view[1] - trigger, step: divisionStep(span, pw), x: t => this.x(t + trigger),
                   top: m.top, bottom: h - m.bottom, h, label: this.last ? t => timeLabel(t, span) : null });
     const scales = [];
     if (this.spec.digital) {
@@ -263,7 +353,10 @@ class Chart {
     const tx = this.x(trigger);
     if (tx >= m.left && tx <= w - m.right) triggerMarker(g, tx, m.top, h - m.bottom);
     this.scales = scales;
-    if (this.yButton) { this.yButton.textContent = Y_MODES[this.yMode]; this.yButton.classList.toggle("manual", this.yMode === "manual"); }
+    if (this.yButton) {
+      this.yButton.textContent = Y_MODES[this.yMode]; this.yButton.classList.toggle("manual", this.yMode === "manual");
+      this.yButton.setAttribute("aria-label", `${Y_MODES[this.yMode]}: ${this.element.dataset.label}`);  // the four buttons, told apart
+    }
     this.drawOverlay();
   }
 
@@ -331,8 +424,13 @@ class Chart {
       const px = this.x(cursorX);
       cursorLine(g, px, this.margin.top, h - this.margin.bottom);
       for (const s of this.scales || []) cursorDot(g, px, s.y(valueAt(s.column, cursorX)), all.find(a => a[1] === s.column)[2]);
-      if (this.last)  // the time under the cursor, on the time axis
-        cursorTime(g, timeLabel(cursorX - frame.meta.triggerUs, view[1] - view[0], 2), px, this.margin.left, w - this.margin.right, h);
+      if (this.last) {  // the time under the cursor, on the time axis; the axis labels its box would cover are painted over
+        const span = view[1] - view[0], trigger = frame.meta.triggerUs, text = timeRead(cursorX - trigger, span);
+        const avoid = cursorSpan(g, text, px, this.margin.left, w - this.margin.right);
+        hideTimeLabels(g, { from: view[0] - trigger, to: view[1] - trigger, step: divisionStep(span, this.plotWidth()), x: t => this.x(t + trigger),
+                            label: t => timeLabel(t, span), h, avoid });
+        cursorTime(g, text, px, this.margin.left, w - this.margin.right, h);
+      }
     }
     if (frame && view && cursors) this.drawCursors(g, w, h);
     for (const [label, column, color] of all) {
@@ -367,16 +465,17 @@ class Chart {
       g.setLineDash(key === "a" ? [6, 3] : [1.5, 2.5]);
       g.beginPath(); g.moveTo(px, m.top); g.lineTo(px, h - m.bottom); g.stroke(); g.setLineDash([]);
       g.fillRect(px - 6, m.top, 12, 13);
+      if (key === activeCursor && document.activeElement === $("scope")) { g.strokeStyle = css("--accent"); g.lineWidth = 2; g.strokeRect(px - 7, m.top - 1, 14, 15); }
       g.fillStyle = panel; g.textAlign = "center"; g.fillText(letter, px, m.top + 10); g.textAlign = "left";
     }
     g.font = FONT;
   }
 
-  // The cursor within 6 px of the pointer, if any.
+  // The cursor within reach of the pointer, if any: 8 px for a mouse, 20 px for a finger.
   nearCursor(clientX) {
     if (!cursors || !frame || !view) return null;
     const rect = this.overlay.getBoundingClientRect();
-    let best = null, distance = 6;
+    let best = null, distance = COARSE.matches ? 20 : 8;
     for (const key of ["a", "b"]) {
       const d = Math.abs(this.x(cursors[key] + frame.meta.triggerUs) - (clientX - rect.left));
       if (d <= distance) { best = key; distance = d; }
@@ -400,6 +499,12 @@ class Chart {
         requestOverlay(); requestMeasure();
         return;
       }
+      if (drag && drag.pending) {  // a finger: a sideways move zooms, a vertical one is the page's scroll
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        if (Math.hypot(dx, dy) < 8) return;
+        if (Math.abs(dx) <= Math.abs(dy)) { drag = null; return; }
+        drag.pending = false;
+      }
       if (drag && drag.pan) {
         const shift = (event.clientX - drag.x) / this.plotWidth() * (drag.view[1] - drag.view[0]);
         view = clampView(drag.view[0] - shift, drag.view[1] - shift);
@@ -417,11 +522,16 @@ class Chart {
       this.element.classList.toggle("near-cursor", this.nearCursor(event.clientX) !== null);
       requestOverlay();
     });
-    this.overlay.addEventListener("pointerleave", () => { cursorX = null; this.element.classList.remove("near-cursor"); requestOverlay(); });
+    this.overlay.addEventListener("pointerleave", event => {
+      if (event.pointerType === "touch") return;  // a finger leaves when it lifts: the reading stays until the next touch
+      cursorX = null; this.element.classList.remove("near-cursor"); requestOverlay();
+    });
     this.overlay.addEventListener("pointerdown", event => {
       if (!view) return;
       const cursor = this.nearCursor(event.clientX), pan = !cursor && event.shiftKey;
-      drag = { x: event.clientX, view: [...view], cursor, pan, t: this.toFrameTime(event.clientX), epoch: frameEpoch };
+      const touch = event.pointerType === "touch";
+      drag = { x: event.clientX, y: event.clientY, view: [...view], cursor, pan, pending: touch && !cursor, t: this.toFrameTime(event.clientX), epoch: frameEpoch };
+      if (touch) { cursorX = drag.t; requestOverlay(); }
       this.overlay.setPointerCapture(event.pointerId);
       if (pan) this.element.classList.add("dragging");
     });
@@ -459,18 +569,32 @@ const charts = CHARTS.map((spec, i) => {
   return new Chart(element, spec);
 });
 
+// The time grid's division: about one per 70 px of plot, from 3 to 8, so that the labels of a narrow
+// chart stay apart.
+function divisionStep(span, plotWidth) {
+  return niceStep(span, Math.min(Math.max(Math.floor(plotWidth / 70), 3), 8));
+}
+
+// The time between the cursors and its inverse.
+function deltaText() {
+  const dt = Math.abs(cursors.b - cursors.a);
+  return `ΔT ${engineering(dt * 1e-6, "s")}` + (dt > 0 ? ` · 1/ΔT ${engineering(1e6 / dt, "Hz")}` : "");
+}
+
+// Keep integer cursor times from the lesson in µs, even on the full 2 ms frame.
+function cursorLabel(us, span) {
+  return consultation && approved(current) && Number.isInteger(us) ? minus(us) + " µs" : timeRead(us, span);
+}
+
 function updateViewInfo() {
   if (!frame || !view) return;
   const trigger = frame.meta.triggerUs, span = view[1] - view[0];
-  const step = niceStep(span, 8);
-  let text = t("view.div", engineering(step * 1e-6, "s"));
-  if (cursors) {
-    const dt = Math.abs(cursors.b - cursors.a);
-    text += ` · A ${timeLabel(cursors.a, span, 2)} · B ${timeLabel(cursors.b, span, 2)} · ΔT ${engineering(dt * 1e-6, "s")}` +
-      (dt > 0 ? ` · 1/ΔT ${engineering(1e6 / dt, "Hz")}` : "");
-  }
+  const step = divisionStep(span, charts[0].plotWidth());
+  let text = t("view.div", glue(timeDivision(step, span, minus)));
+  if (view[0] > 0 || view[1] < frame.meta.lengthUs) text += " · " + t("view.span", timeRead(view[0] - trigger, span), timeRead(view[1] - trigger, span));
+  if (cursors) text += ` · A ${cursorLabel(cursors.a, span)} · B ${cursorLabel(cursors.b, span)} · ${deltaText()}`;
   $("view-info").textContent = text;
-  $("view-info").title = text + " · " + t("view.span", timeLabel(view[0] - trigger, span), timeLabel(view[1] - trigger, span));
+  $("view-info").title = text;
 }
 
 function drawAll() {
@@ -506,7 +630,7 @@ const MEASURED = CHARTS.filter(c => !c.digital).flatMap(c =>
 
 // A measured value at the oscilloscope's resolution, 0.1 mV or 0.1 mA: millivolts below 1 V, three
 // decimals above, and 0 below the resolution (an off switch's nanoamps are not a reading).
-const reading = (v, unit) => readingText(v, unit, minus);
+const reading = (v, unit) => glue(readingText(v, unit, minus));
 
 // Linear interpolation of a column at time t (us from the frame start).
 function interpolate(column, t) {
@@ -584,16 +708,20 @@ function measuredSpan() {
 function measure() {
   const panel = $("measure");
   panel.hidden = !measuring && !cursors;
+  $("scope").classList.toggle("measuring", !panel.hidden);
   press($("measure-toggle"), measuring);
   press($("cursors-toggle"), cursors !== null);
   if (panel.hidden || !frame || !view) return;
   const { t0, t1, periods } = measuredSpan(), trigger = frame.meta.triggerUs, span = view[1] - view[0];
   const timing = gateTiming(t0, t1);
-  let gate = t(cursors ? "measure.cursors" : "measure.window", timeLabel(t0 - trigger, span, 2), timeLabel(t1 - trigger, span, 2)) +
+  let gate = t(cursors ? "measure.cursors" : "measure.window", cursorLabel(t0 - trigger, span), cursorLabel(t1 - trigger, span)) +
     (periods ? ` (${t("measure.periods", periods)})` : "");
+  if (consultation && approved(current) && cursors)
+    gate += tr({ en: " · A and B mark times in this recording.", pt: " · A e B marcam instantes neste registro." });
   if (timing) gate += ` · ${t("measure.switching", engineering(timing.frequency, "Hz"))} · ${t("measure.duty", minus(timing.duty.toFixed(3)))}`;
+  if (cursors) gate += ` · ${deltaText()}`;
   const at = (column, key) => column === "vref" ? vrefAt(cursors[key] + trigger) : interpolate(column, cursors[key] + trigger);
-  const heads = ["", ...(measuring ? ["measure.min", "measure.max", "measure.pp", "measure.mean", "measure.rms"].map(k => t(k)) : []), ...(cursors ? ["@A", "@B", "B − A"] : [])];
+  const heads = [`<span class="sr-only">${t("measure.trace")}</span>`, ...(measuring ? ["measure.min", "measure.max", "measure.pp", "measure.mean", "measure.rms"].map(k => t(k)) : []), ...(cursors ? ["@A", "@B", "B − A"] : [])];
   const rows = MEASURED.map(({ label, column, color, unit }) => {
     const cells = [];
     if (measuring) {
@@ -607,11 +735,13 @@ function measure() {
       const a = at(column, "a"), b = at(column, "b");
       cells.push(reading(a, unit), reading(b, unit), reading(b - a, unit));
     }
-    return `<tr style="--c:var(${color})"><td>${tr(label)}</td>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
+    return `<tr style="--c:var(${color})"><th scope="row">${tr(label)}</th>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
   });
-  panel.innerHTML = `<div class="gate">${gate}</div><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead>` +
+  panel.innerHTML = `<table><caption class="gate">${gate}</caption><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead>` +
     `<tbody>${rows.join("")}</tbody></table>`;
 }
+// The trace names stay in view when a narrow screen scrolls the table sideways; a shadow shows it is scrolled.
+$("measure").addEventListener("scroll", () => $("measure").classList.toggle("scrolled", $("measure").scrollLeft > 0));
 
 $("measure-toggle").onclick = () => { measuring = !measuring; measure(); };
 $("cursors-toggle").onclick = () => {
@@ -625,15 +755,48 @@ $("cursors-toggle").onclick = () => {
 };
 $("whole-periods").onchange = measure;
 
+// The keyboard, with the focus on the charts' area (Tab reaches it): ←/→ move the window by one
+// division, + and − zoom around its centre, 0 or Home show the whole frame; with the cursors on, A and
+// B choose the active one and Shift+←/→ moves it by a division (Alt: a tenth of it).
+let activeCursor = "a";
+$("scope").addEventListener("focus", () => charts.forEach(c => c.drawOverlay()));
+$("scope").addEventListener("blur", () => charts.forEach(c => c.drawOverlay()));
+$("scope").addEventListener("keydown", event => {
+  if (event.target !== $("scope") || !frame || !view || event.ctrlKey || event.metaKey) return;
+  if (document.body.classList.contains("awaiting-frame")) return;
+  const key = event.key, step = divisionStep(view[1] - view[0], charts[0].plotWidth());
+  if (key === "ArrowLeft" || key === "ArrowRight") {
+    const direction = key === "ArrowRight" ? 1 : -1;
+    if (event.shiftKey && cursors) {
+      const at = Math.min(Math.max(cursors[activeCursor] + frame.meta.triggerUs + direction * step * (event.altKey ? 0.1 : 1), 0), frame.meta.lengthUs);
+      cursors[activeCursor] = at - frame.meta.triggerUs;
+      requestOverlay(); requestMeasure();
+    } else if (!event.shiftKey) { view = clampView(view[0] + direction * step, view[1] + direction * step); requestDraw(); }
+    else return;
+  } else if (key === "+" || key === "=") zoom(0.5);
+  else if (key === "-" || key === "_" || key === "−") zoom(2);
+  else if (key === "0" || key === "Home") fit();
+  else if (cursors && (key === "a" || key === "A" || key === "b" || key === "B")) { activeCursor = key.toLowerCase(); requestOverlay(); }
+  else return;
+  event.preventDefault();
+});
+
+// The line of hints under the toolbar follows the pointer: a mouse or a finger.
+function showHint() { $("scope-hint").textContent = t(COARSE.matches ? "scope.hint.touch" : "scope.hint.mouse"); }
+showHint();
+COARSE.addEventListener("change", showHint);
+NARROW.addEventListener("change", requestDraw);
+COARSE.addEventListener("change", requestDraw);
+
 function describeFrame() {
   const m = frame.meta, length = m.lengthUs;
-  const rate = value => value ? minus(value) + " V/ms" : t("event.off");
+  const rate = value => value ? minus(value) + "\u00a0V/ms" : t("event.off");
   const events = m.events.map(([, name, value]) => name === "controller" ? t("event.controller")
     : name === "slew" ? t("event.slew", rate(value))
     : name === "vinSlew" ? t("event.vinSlew", rate(value))
     : name === "load" ? t("event.load", ohms(value))
-    : t(name === "vref" ? "event.vref" : "event.vin", minus(value) + " V"));
-  $("frame-info").textContent = $("frame-info").title = `${timeLabel(length, length)} · ${t("frame.points", m.rows.toLocaleString("en"))} · ` +
+    : t(name === "vref" ? "event.vref" : "event.vin", minus(value) + "\u00a0V"));
+  $("frame-info").textContent = $("frame-info").title = `${timeRead(length, length)} · ${t("frame.points", int(m.rows))} · ` +
     t(m.trigger === "gate" ? "frame.trigger.gate" : "frame.trigger.event") + (events.length ? " · " + events.join(", ") : "");
   $("frame-info").classList.remove("loading");
 }
@@ -644,15 +807,49 @@ const controllers = spec.controllers, eventsList = spec.events;
 const scenarioOf = (controller, event) => spec.scenarios.find(s => s.controller === controller && s.event === event);
 const frames = new Map();  // file: frame, so going back to a scenario is instant
 let current = spec.scenarios.find(s => s.id === params.get("s")) || spec.scenarios[0];
-let loading = null;
+let loading = 0;
+let drawn = null;  // the scenario whose frame the charts show: the panel moves on before a slow or failed load does
 
-addButtons($("controllers"), controllers.map(c => [c.id, tr(c.label)]), id => choose(id, current.event), "id");
-addButtons($("events"), eventsList.map(e => [e.id, tr(e.label)]), id => choose(current.controller, id), "id");
+// Captions revised after the recordings. The manifests are immutable QSPICE records and keep the earlier
+// texts; the page shows these instead, by converter and controller id or scenario id.
+const CAPTIONS = {
+  "buckboost/2p2z": {
+    en: "The Bode window’s default 2p2z uses matched poles and zeros. Both zeros at 1\u00a0kHz lie below the LC resonance (1.45–1.89\u00a0kHz). The high-frequency pole is at 40\u00a0kHz. With 12\u00a0V in and out, the loop crosses at 3\u00a0kHz at 2\u00a0A. The right-half-plane zero in the averaged model limits the crossover and falls from 20.9\u00a0kHz at 2\u00a0A to 13.7\u00a0kHz at 3\u00a0A. With the recorded controller’s coefficients held fixed and the output at 12\u00a0V, the sampled-data model gives 39–44° of phase margin and a minimum gain margin of about 11.7\u00a0dB across nine points (9, 12 and 15\u00a0V input, each at 1, 2 and 3\u00a0A).",
+    pt: "O 2p2z inicial da janela de Bode usa o casamento de polos e zeros. Os dois zeros em 1\u00a0kHz ficam abaixo da ressonância LC (1.45–1.89\u00a0kHz). O polo de alta frequência fica em 40\u00a0kHz. Com 12\u00a0V na entrada e na saída, a malha cruza em 3\u00a0kHz com 2\u00a0A. O zero no semiplano direito do modelo médio limita o cruzamento e desce de 20.9\u00a0kHz com 2\u00a0A para 13.7\u00a0kHz com 3\u00a0A. Com os coeficientes do controlador gravado mantidos fixos e a saída em 12\u00a0V, o modelo amostrado dá margem de fase de 39–44° e margem de ganho mínima de cerca de 11.7\u00a0dB em nove pontos (entrada de 9, 12 e 15\u00a0V, cada uma com 1, 2 e 3\u00a0A).",
+  },
+  "boost/pid-vref-step": {
+    en: "On the step from 48 to 40\u00a0V, the PID’s derivative kick drives the G1 duty ratio to zero for one period. The inductor current reverses in that period and reaches a minimum of −16\u00a0A about 50\u00a0µs after the step. Within five periods of the kick, the duty ratio is close to its pre-step value. The synchronous rectifier carries pulses of current from the output back to the input over about 0.25\u00a0ms.",
+    pt: "No degrau de 48 para 40\u00a0V, o chute derivativo do PID leva a razão cíclica de G1 a zero por um período. A corrente no indutor se inverte nesse período e chega ao mínimo de −16\u00a0A cerca de 50\u00a0µs depois do degrau. Em até cinco períodos após o chute, a razão cíclica está perto do valor anterior ao degrau. O retificador síncrono conduz pulsos de corrente da saída de volta à entrada ao longo de cerca de 0.25\u00a0ms.",
+  },
+  "buckboost/pid-vref-step": {
+    en: "On the step from 12 to 8\u00a0V, the PID’s derivative kick drops the G1 duty ratio to 0.08 for one period. The inductor current reverses in that period and reaches a minimum of −4\u00a0A about 40\u00a0µs after the step. Within five periods of the kick, the duty ratio is close to its pre-step value. Q1 carries pulses of current back to the input over about 0.1\u00a0ms.",
+    pt: "No degrau de 12 para 8\u00a0V, o chute derivativo do PID derruba a razão cíclica de G1 para 0.08 por um período. A corrente no indutor se inverte nesse período e chega ao mínimo de −4\u00a0A cerca de 40\u00a0µs depois do degrau. Em até cinco períodos após o chute, a razão cíclica está perto do valor anterior ao degrau. Q1 conduz pulsos de corrente de volta à entrada ao longo de cerca de 0.1\u00a0ms.",
+  },
+};
+
+addButtons($("controllers"), controllers.map(c => [c.id, tr(c.label)]), id => pickController(id), "id");
+const eventLabel = event => NAME === "buck" && event.id === "load"
+  ? tr({ en: "Load 9 → 4.5 Ω", pt: "Carga 9 → 4.5 Ω" }) : tr(event.label);
+addButtons($("events"), eventsList.map(e => [e.id, eventLabel(e)]), id => choose(current.controller, id), "id");
+
+// The event the last choice had to leave, for the sentence that says it changed.
+let leftEvent = null;
 
 // Another controller keeps the event when that pair was simulated, or takes the controller's first event.
 function choose(controller, event) {
   const scenario = scenarioOf(controller, event) || spec.scenarios.find(s => s.controller === controller);
+  leftEvent = scenario && scenario.event !== event ? event : null;
   if (scenario) show(scenario);
+}
+
+// A controller chosen on the panel or under Simulated: its design goes to the sliders, or the converter's
+// starting design when it has none, and its scenario opens for the present event.
+function pickController(id) {
+  const chosen = controllers.find(c => c.id === id);
+  Object.assign(design, chosen.design || converter.design, { k: null });
+  bodeKey = "";
+  choose(id, current.event);
+  updateBode();
 }
 
 function markScenario() {
@@ -662,33 +859,128 @@ function markScenario() {
     button.disabled = !scenarioOf(current.controller, button.dataset.id);
     button.title = button.disabled ? t("not.simulated") : "";
   }
+  const left = leftEvent && eventsList.find(e => e.id === leftEvent);
+  // The sentence that says the event changed gives the same reason as the grey line, so it takes that line's place.
+  $("event-disabled").hidden = !!left || ![...$("events").children].some(button => button.disabled);
+  $("event-disabled").textContent = t("event.disabled");
   for (const button of $("bode-simulated").children) press(button, button.dataset.id === current.controller);
   const controller = controllers.find(c => c.id === current.controller), event = eventsList.find(e => e.id === current.event);
-  $("controller-about").textContent = tr(controller.about) || "";
-  $("event-about").textContent = tr(event.about) || "";
-  $("scenario-name").textContent = `${tr(controller.label)} · ${tr(event.label)}`;
+  $("controller-label").textContent = " · " + tr(controller.label);
+  setAbout($("controller-about"), tr(CAPTIONS[`${NAME}/${controller.id}`] || controller.about) || "", controller.note, t("scope.details.controller", tr(controller.label)));
+  const about = $("event-about"), loadStep = NAME === "buck" && event.id === "load";
+  about.classList.toggle("load-step", loadStep);
+  setAbout(about, tr(CAPTIONS[`${NAME}/${current.id}`] || event.about) || "", loadStep ? null : event.note, t("scope.details.event", eventLabel(event)));
+  if (loadStep) {
+    const detail = document.createElement("a");
+    const anchor = LANG === "pt" ? "o-degrau-de-carga-v-i-2-f-c-c" : "the-load-step-v-i-2-f-c-c";
+    detail.href = `/${LANG}/${event.note}/${consultation ? "?from=buck-load-step" : ""}#${anchor}`;
+    detail.textContent = tr({ en: "How a load step works →", pt: "Entenda o degrau de carga →" });
+    detail.className = "detail-link";
+    about.append(detail);
+  }
+  $("event-switched").hidden = !left;  // outside the three-line clamp, so the reason is read in full
+  $("event-switched").textContent = left ? t("event.switched", eventLabel(left)) : "";
+  const reference = approved(current)
+    ? tr({ en: " · V(ref) reconstructed from commands", pt: " · V(ref) reconstruída dos comandos" }) : "";
+  $("scenario-name").textContent = `${tr(controller.label)} · ${eventLabel(event)}` + reference;
+}
+
+// A long description keeps to three lines, with a button for the rest (aria-expanded). After the button
+// comes the link to the course note that explains the case (the scenario's optional "note" slug).
+function setAbout(note, text, slug, linkName) {
+  note.textContent = text;
+  if (!note.nextElementSibling?.classList.contains("more")) {
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "more", hidden: true });
+    button.setAttribute("aria-controls", note.id); button.setAttribute("aria-expanded", "false");
+    button.onclick = () => { note.classList.toggle("open"); fitAbout(note); };
+    note.after(button);
+    button.after(Object.assign(document.createElement("a"), { className: "detail-link", hidden: true }));
+  }
+  const link = note.nextElementSibling.nextElementSibling;
+  link.hidden = !slug;
+  if (slug) {
+    link.href = `/${LANG}/${slug}/${consultation ? "?from=buck-load-step" : ""}`; link.textContent = t("scope.details.link");
+    link.setAttribute("aria-label", linkName);  // starts with the visible "Details", so the name includes the text
+  }
+  note.classList.remove("open");
+  fitAbout(note);
+}
+function fitAbout(note) {
+  const button = note.nextElementSibling, open = note.classList.contains("open");
+  if (!button?.classList.contains("more")) return;
+  button.hidden = false;
+  note.classList.remove("open");
+  const long = note.scrollHeight > note.clientHeight + 1;  // measured clipped, as the CSS clamps it
+  note.classList.toggle("open", open);
+  button.hidden = !long && !open;
+  button.textContent = t(open ? "less" : "more");
+  button.setAttribute("aria-expanded", open ? "true" : "false");
+}
+new ResizeObserver(() => { for (const id of ["controller-about", "event-about"]) fitAbout($(id)); }).observe($("controllers"));
+
+// While a frame loads the old charts stay, dimmed under "loading…" (#scope.busy); when it fails they stay
+// dimmed (#scope.stale), with the message in the bad colour and a button to try again.
+function setLoadState(state) {
+  $("scope").classList.toggle("busy", state === "busy");
+  $("scope").classList.toggle("stale", state !== null);
+  $("scope").setAttribute("aria-busy", state === "busy" ? "true" : "false");
+  $("measure").setAttribute("aria-busy", state === "busy" ? "true" : "false");
+  $("measure").title = state ? t("load.measure.stale") : "";  // the table belongs to the frame still drawn, not to the pair named above
+  $("frame-info").classList.toggle("loading", state === "busy");
+  $("frame-info").classList.toggle("failed", state === "failed");
+  if (state) $("frame-info").title = "";
+  if (state === "busy") $("frame-info").textContent = t("loading");
+  else if (state === "failed") {
+    const retry = Object.assign(document.createElement("button"), { type: "button", className: "retry", textContent: t("load.retry") });
+    retry.onclick = () => show(current);
+    // The list and the header already name the new pair: say which one the dimmed charts still hold.
+    const still = drawn ? ` (${t("load.still", `${tr(controllers.find(c => c.id === drawn.controller).label)} · ${eventLabel(eventsList.find(e => e.id === drawn.event))}`)})` : "";
+    $("frame-info").replaceChildren(t("load.failed") + still + " ", retry);
+  }
 }
 
 async function show(scenario) {
+  const request = ++loading;
   current = scenario;
+  // When checking a lesson recording, never show the previous traces under a new label.
+  const verify = consultation || approved(scenario);
+  $("scope-error").hidden = true;
+  awaitRecording(verify);
   markScenario();
   const url = new URL(location.href);
   url.searchParams.set("c", NAME); url.searchParams.set("s", scenario.id);
   history.replaceState(null, "", url);
-  const request = loading = scenario.file;
   let next = frames.get(scenario.file);
   if (!next) {
-    $("frame-info").textContent = t("loading"); $("frame-info").classList.add("loading");
+    setLoadState("busy");
+    charts.forEach(c => c.drawOverlay());
     try {
-      next = parseFrame(await (await fetch(BASE + scenario.file, { cache: "no-cache" })).arrayBuffer());
-    } catch (error) {
-      if (loading === request) $("frame-info").textContent = t("load.failed");
+      let bytes;
+      if (approved(scenario)) {
+        bytes = (await recordingBytes(scenario.id, spec)).buffer;
+      } else {
+        const response = await fetch(BASE + scenario.file, { cache: "no-cache" });
+        if (!response.ok) throw new Error("Missing recording");
+        bytes = await response.arrayBuffer();
+      }
+      if (loading !== request) return;
+      next = parseFrame(bytes);
+    } catch {
+      if (loading === request) {
+        if (verify) {
+          const fromBode = !$("bode").hidden;
+          if (fromBode) showBode(false);
+          unavailable(scenario.id, () => show(scenario));
+          if (fromBode) $("scope-retry").focus();
+        } else setLoadState("failed");
+      }
       return;
     }
     frames.set(scenario.file, next);
   }
-  if (loading !== request) return;  // another scenario was chosen meanwhile
+  drawn = scenario;
   loadFrame(next);
+  awaitRecording(false);
 }
 
 // A frame file: a 4-byte length, the JSON metadata, then either float32 rows of COLUMNS values, as
@@ -727,14 +1019,23 @@ function parseFrame(buffer) {
 function loadFrame(next) {
   const previous = frame;
   frame = next;
+  setLoadState(null);
   // Keep the zoom between frames of the same length, as on a scope; otherwise show it all.
   if (!view || !previous || previous.meta.lengthUs !== frame.meta.lengthUs) {
     view = [0, frame.meta.lengthUs];
     frameEpoch++; selection = null;  // a drag that started on the old frame ends without zooming
     if (cursors) cursors = { a: 0.4 * frame.meta.lengthUs - frame.meta.triggerUs, b: 0.6 * frame.meta.lengthUs - frame.meta.triggerUs };
   } else view = clampView(...view);
+  if (lessonTime !== null && approved(current)) {
+    // A and B in the scope are times within one recording, not controller IDs.
+    cursors = { a: lessonTime, b: 500 };
+    $("whole-periods").checked = false;
+  }
+  lessonTime = null;
   describeFrame();
+  measure();
   drawAll();
+  design.k = null;  // the gain follows the frame's operating point, whichever way the frame was reached
   bodeKey = ""; updateBode();
 }
 
@@ -763,11 +1064,17 @@ function retune() {
   const op = operatingPoint();
   design.k = loopRetune(design, T, f => converter.plant(f, op));
 }
+// The design and the simulated controller are the same one when their coefficients agree to 0.5% (0.04 dB
+// of gain): the recorded coefficients are rounded, and the gain K comes from a search, so two routes to
+// one design differ in the last digits (the boost's 2p2z by 0.2%).
+const sameController = (a, b) => a.form === b.form &&
+  a.values.every((v, i) => Math.abs(v - b.values[i]) <= 5e-3 * Math.max(Math.abs(v), Math.abs(b.values[i])));
 function response(op, control) { return loopResponse(FREQS, f => converter.plant(f, op), control, T); }
 function margins(curve) { return loopMargins(curve, FREQS); }
+function designMargins(op, control) { return loopTargetMargins(FREQS, f => converter.plant(f, op), control, T, design.fc); }
 
-const hz = f => hzText(f, minus);
-const engineering = (v, unit) => engineeringText(v, unit, minus);
+const hz = f => glue(hzText(f, minus));
+const engineering = (v, unit) => glue(engineeringText(v, unit, minus));
 
 const sliderInputs = {};
 for (const [key, label, low, high] of SLIDERS) {
@@ -812,7 +1119,7 @@ function updateBode() {
   const applied = sameController(control, running);
   const curves = { plant: response(op, null), design: response(op, control), running: applied ? null : response(op, running) };
   bodeData = { op, control, running, applied, curves,
-               margins: { design: margins(curves.design), running: applied ? null : margins(curves.running) } };
+               margins: { design: designMargins(op, control), running: applied ? null : margins(curves.running) } };
   $("bode-op").textContent = converter.describe(op, ohms, minus);
   syncSliders();
   for (const button of $("bode-form").children) press(button, button.dataset.value === design.form);
@@ -831,7 +1138,10 @@ function updateBode() {
     { none: t("margin.none"), at: (gm, f) => t("margin.at", gm, f) }, minus);
   const m = bodeData.margins.design;
   const unstable = !m || m.pm <= 0 || (m.gm !== null && m.gm <= 0);
-  $("bode-note").textContent = (unstable ? t("note.unstable", m && m.gain ? hz(m.gain.f) : null) : "") + t("note.response");
+  // The target is where |L| = 1 is set; above it, at the LC peak, the gain can go over 0 dB again and the table shows that last crossing.
+  const note = (unstable ? t("note.unstable", m && m.gain ? hz(m.gain.f) : null) : "") +
+    (m && m.fc > 1.02 * design.fc ? t("note.target", hz(design.fc), hz(m.fc)) : "") + t("note.response");
+  if ($("bode-note").textContent !== note) $("bode-note").textContent = note;  // a status region: announced only when it changes
   drawBode();
 }
 
@@ -848,7 +1158,8 @@ function drawBode() {
                                     labels: { pm: t("bode.pm"), gm: t("bode.gm") }, fmt: minus });
   const legend = [["--plant", t("bode.plant"), "dashed", curves.plant], ["--loop", t(bodeData.applied ? "bode.loopApplied" : "bode.loop"), "solid", curves.design]];
   if (curves.running) legend.push(["--running", t("bode.loopSimulated"), "solid", curves.running]);
-  $("bode-legend").innerHTML = bodeLegend(legend, i, FREQS, minus, LANG);
+  $("bode-legend").innerHTML = bodeLegend(legend, i, FREQS, minus, LANG) +
+    `<span style="color:var(--loop)">${t("bode.zeros")}</span><span style="color:var(--loop)">${t("bode.pole")}</span>`;
 }
 
 $("bode-plot").addEventListener("pointermove", event => {
@@ -857,31 +1168,61 @@ $("bode-plot").addEventListener("pointermove", event => {
 $("bode-plot").addEventListener("pointerleave", () => { bodeHover = null; drawBode(); });
 // The controllers with simulated scenarios: each opens its scenario for the present event, and sets
 // the sliders to its design when it has one.
-addButtons($("bode-simulated"), controllers.map(c => [c.id, tr(c.label)]), id => {
-  const chosen = controllers.find(c => c.id === id);
-  if (chosen.design) { Object.assign(design, chosen.design, { k: null }); if (frame) retune(); bodeKey = ""; }
-  choose(id, current.event);
-  updateBode();
-}, "id");
+addButtons($("bode-simulated"), controllers.map(c => [c.id, tr(c.label)]), id => pickController(id), "id");
 
-function showBode(visible) {
+// Verification temporarily hides the plot and the Bode sheet. Release its focus trap
+// and restore it only when the new recording can be displayed.
+function awaitRecording(waiting) {
+  document.body.classList.toggle("awaiting-frame", waiting);
+  $("bode-toggle").disabled = waiting;
+  syncModal();
+}
+
+// On a narrow screen the window is a sheet over the page: a modal dialog, with the page behind it inert.
+function syncModal() {
+  const modal = !$("bode").hidden && NARROW.matches && !document.body.classList.contains("awaiting-frame");
+  $("bode").setAttribute("aria-modal", modal ? "true" : "false");
+  document.querySelector("header").inert = document.querySelector("main").inert = modal;
+  if (modal && !$("bode").contains(document.activeElement)) $("bode-close").focus();
+}
+// Placed where it was left, but never larger than the window nor below its bottom edge, so that the
+// × stays in reach after the window shrinks (a phone turned, a zoom of 200 %).
+function placeBode(box) {
+  const place = JSON.parse(storage("pcl-bode-place") || "null"), scope = document.querySelector(".scope").getBoundingClientRect();
+  if (!place) { box.style.top = scope.top + 40 + "px"; return; }  // below the oscilloscope's toolbar
+  const shortest = Math.min(400, innerHeight - 16), width = Math.min(place.width, innerWidth - 16);
+  const top = Math.min(Math.max(place.top, 0), innerHeight - 8 - shortest);
+  Object.assign(box.style, { left: Math.min(Math.max(place.left, 0), innerWidth - Math.max(width, 340)) + "px", top: top + "px", right: "auto",
+                             width: width + "px", height: Math.max(Math.min(place.height, innerHeight - top - 8), shortest) + "px" });
+}
+// moveFocus: the person opened or closed it, so the focus goes to the × or back to the button.
+function showBode(visible, moveFocus = false) {
   const box = $("bode");
-  if (visible && box.hidden && !box.style.top && innerWidth > 800) {
-    const place = JSON.parse(storage("pcl-bode-place") || "null"), scope = document.querySelector(".scope").getBoundingClientRect();
-    if (place) Object.assign(box.style, { left: Math.min(place.left, innerWidth - 340) + "px", top: Math.min(place.top, innerHeight - 60) + "px",
-                                          right: "auto", width: place.width + "px", height: place.height + "px" });
-    else box.style.top = scope.top + 40 + "px";  // below the oscilloscope's toolbar
-  }
+  if (visible && box.hidden && !box.style.top && !NARROW.matches) placeBode(box);
   box.hidden = !visible;
   press($("bode-toggle"), visible);
   try { localStorage.setItem("pcl-bode", visible ? "1" : "0"); } catch (error) { /* storage blocked */ }
   bodeKey = "";
+  syncModal();
   updateBode();
+  if (moveFocus) (visible ? $("bode-close") : $("bode-toggle")).focus();
 }
-$("bode-toggle").onclick = () => showBode($("bode").hidden);
-$("bode-close").onclick = () => showBode(false);
-// Escape closes the window, as the × does, and the choice is kept the same way.
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bode").hidden) showBode(false); });
+$("bode-toggle").onclick = () => showBode($("bode").hidden, true);
+$("bode-close").onclick = () => showBode(false, true);
+NARROW.addEventListener("change", syncModal);
+// Escape closes the window, as the × does, and the choice is kept the same way. On the sheet, Tab
+// goes round inside it.
+document.addEventListener("keydown", e => {
+  if ($("bode").hidden || document.body.classList.contains("awaiting-frame")) return;
+  if (e.key === "Escape") showBode(false, true);
+  else if (e.key === "Tab" && NARROW.matches) {
+    const items = [...$("bode").querySelectorAll("button, input, summary, a[href]")].filter(item => !item.disabled && item.offsetParent !== null);
+    const first = items[0], last = items[items.length - 1];
+    if (!$("bode").contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+    else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  }
+});
 new ResizeObserver(() => drawBode()).observe($("bode-plot"));
 
 // Drag by the title bar, kept inside the window.
@@ -905,49 +1246,45 @@ new ResizeObserver(() => drawBode()).observe($("bode-plot"));
   head.addEventListener("pointerup", stop);
   head.addEventListener("pointercancel", stop);
   const remember = () => {
-    if (box.hidden || innerWidth <= 800) return;
+    if (box.hidden || NARROW.matches) return;
     const rect = box.getBoundingClientRect();
     try { localStorage.setItem("pcl-bode-place", JSON.stringify({ left: rect.left, top: rect.top, width: rect.width, height: rect.height })); }
     catch (error) { /* storage blocked */ }
   };
   new ResizeObserver(remember).observe(box);
 }
-function storage(key) { try { return localStorage.getItem(key); } catch (error) { return null; } }
-
-const THEMES = { auto: t("theme.auto"), light: t("theme.light"), dark: t("theme.dark") };
-// The same icons as the theme button of /assets/site.js: auto (half dark), light (a sun), dark (a moon).
-const THEME_ICONS = {
-  auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
-  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-  dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
-};
-let theme = "auto";
-try { theme = localStorage.getItem("pcl-theme") || "auto"; } catch (error) { /* storage blocked */ }
-function applyTheme() {
-  if (theme === "auto") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = theme;
-  const button = $("theme");
-  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[theme]}</svg>`;
-  button.title = THEMES[theme];
-  button.setAttribute("aria-label", THEMES[theme]);
-  drawAll(); drawBode();
-}
-$("theme").onclick = () => {
-  const order = Object.keys(THEMES);
-  theme = order[(order.indexOf(theme) + 1) % order.length];
-  try { localStorage.setItem("pcl-theme", theme); } catch (error) { /* storage blocked */ }
-  applyTheme();
-};
-applyTheme();
 // A chart changes size with the window, and also when the measurement table opens or the header wraps.
 const resized = new ResizeObserver(requestDraw);
 for (const chart of document.querySelectorAll(".chart")) resized.observe(chart);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { drawAll(); drawBode(); });
+redraw = () => { drawAll(); drawBode(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 const start = controllers.find(c => c.id === current.controller);
 if (start.design) Object.assign(design, start.design, { k: null });
 for (const button of $("bode-form").children) press(button, button.dataset.value === design.form);
 document.title = $("title").textContent = tr(spec.title);
-markScenario();
 show(current);
 // Reopened as it was left, except on narrow screens, where it would cover the oscilloscope.
-if (storage("pcl-bode") === "1" && innerWidth > 800) showBode(true);
+if (storage("pcl-bode") === "1" && !NARROW.matches) showBode(true);
+
+// Use one controller group at either width so selection, keyboard focus and the tab
+// order follow the visible buttons. Keep the first trace beside the controls even
+// when the measurement table is open.
+function placeControls() {
+  const group = $("controllers"), focused = document.activeElement;
+  if (NARROW.matches) {
+    $("scope-hint").before(group, $("event-switched"));
+    $("scope").querySelector(".chart").after($("measure"));
+  } else {
+    $("controller-about").before(group);
+    $("events").after($("event-switched"));
+    $("scope-hint").after($("measure"));
+  }
+  if (group.contains(focused) || $("measure").contains(focused)) focused.focus({ preventScroll: true });
+}
+placeControls();
+NARROW.addEventListener("change", placeControls);
+
+$("scenario-change").onclick = () => {
+  $("events").closest(".group").scrollIntoView({ block: "start" });
+  $("events").querySelector("button.on").focus({ preventScroll: true });
+};

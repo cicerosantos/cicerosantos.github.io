@@ -1,6 +1,7 @@
 // The synchronous buck of qspice-wine's examples/cpp-buck: what the oscilloscope page needs to show
 // its frames, and its small-signal model for the Bode window.
-import { cx, cadd, cdiv, cmul, cscale, cexpj } from "../../complex.js";
+import { cx, cmul, cexpj } from "../../complex.js";
+import { stageAt, trailingDelay } from "./averaged.js";
 import { tr } from "/assets/pcl/i18n.js";
 
 // Frame columns, as recorded by buck_live.cpp: t (us from frame start), then the signals.
@@ -58,10 +59,7 @@ export default {
 
   // Output voltage per unit of duty.
   plant(f, op) {
-    const w = 2 * Math.PI * f, s = cx(0, w);
-    const zc = cadd(cx(PLANT.ESR), cdiv(cx(1), cscale(s, PLANT.C)));
-    const zo = cdiv(cscale(zc, op.r), cadd(cx(op.r), zc));
-    const stage = cdiv(cscale(zo, op.vin), cadd(cadd(zo, cx(PLANT.R)), cscale(s, PLANT.L)));
-    return cmul(stage, cexpj(-w * (1 + PLANT.DELAY * op.duty) * this.T));
+    const stage = stageAt(PLANT, op.vin, op.r, f);
+    return cmul(stage, cexpj(-2 * Math.PI * f * trailingDelay(op.duty, 1, PLANT.DELAY) * this.T));   // the delay in periods (T = 1), times T, as it always was: the same bits
   },
 };

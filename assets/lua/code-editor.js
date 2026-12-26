@@ -1,13 +1,14 @@
 // The Lua code editor of the labs (the digital filter lab's and the control lab's): CodeMirror 6, vendored as one module
 // (assets/vendor/codemirror-6.44.2/, built by tools/vendor/codemirror/), in place of a textarea with numbers beside it.
 // Line numbers, folding of blocks, Lua colours (the site's CSS variables, so the theme button changes them at once), Tab for
-// two spaces (Esc, then Tab, leaves the editor), indentation after function/then/do/repeat/else and back at end/else/until,
+// two spaces (Esc, then Tab, leaves the editor; so does the first Tab after the focus came by keyboard), indentation after function/then/do/repeat/else and back at end/else/until,
 // closing brackets, undo and redo. The page's language is not in here: the page gives the label.
-//   const editor = createCodeEditor(parent, { doc, label, describedBy, names, readOnly, onChange, onRun, accept, onRefuse })
+//   const editor = createCodeEditor(parent, { doc, label, describedBy, names, readOnly, phrases, onChange, onRun, accept, onRefuse })
 //     doc          the first text
 //     label        the accessible name; describedBy: ids of the elements that describe it ("hint error")
 //     names        the names the lab's prelude adds to the student's environment (["knob", "fs"]), coloured as the environment's
 //     readOnly     can be selected and copied, not edited
+//     phrases      CodeMirror's own words in the page's language: { "Fold line": "Dobrar a linha", ... } (EditorState.phrases)
 //     onChange(text, { user })   the text changed; user is false for what setValue did
 //     onRun()      Ctrl+Enter (Cmd+Enter) in the editor; the page can still listen to it elsewhere
 //     accept(text, { paste }) -> a problem or null: a change whose new text has a problem is dropped whole (never cut) and
@@ -20,9 +21,12 @@
 //                    editor.setBusy(on, label)      the bar's Run is disabled while the page measures, with its label
 //                    editor.markError(line, message) / editor.setMessage(text)   the error's text goes to the bar too (setMessage: an error
 //                                                   that is no line's); clearError() clears both
-//                  Keys: Esc leaves the full screen (and still arms "Esc, then Tab leaves the editor"), Ctrl+Enter runs there as anywhere. The
+//                  Keys: Esc leaves the full screen, the focus going back to its button (and still arms "Esc, then Tab leaves the editor"), Ctrl+Enter
+//                  runs there as anywhere. The
 //                  scroll and the cursor stay where they were: it is the same editor, in another place. Needs code-editor.css.
 //   editor.getValue(), editor.setValue(text, { keepUndo = true })   a new text; with keepUndo false the history starts again
+//   editor.replaceRange(from, to, text)   the page's own change of a part of the text (a knob turned): onChange is told as for setValue (user false), the
+//                                         undo history keeps it, and a later undo is the student's (user true)
 //   editor.markError(line, message), editor.clearError()            the line (1-based) with the band and the red number; shown, unfolded
 //   editor.focus(), editor.setReadOnly(on), editor.setLabel(text), editor.scrollTop (get and set), editor.setFullscreen(on), editor.fullscreen (get)
 //   editor.view   the CodeMirror view, for what this API does not say
@@ -58,13 +62,13 @@ const theme = EditorView.theme({
   "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground": { background: "var(--selected-bg)" },
   ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--muted)", border: "0", borderRight: "1px solid var(--line)", userSelect: "none" },
   ".cm-lineNumbers .cm-gutterElement": { minWidth: "28px", padding: "0 6px 0 4px" },
-  ".cm-foldGutter .cm-gutterElement": { padding: "0 4px", cursor: "pointer", textAlign: "center" },
+  ".cm-foldGutter .cm-gutterElement": { padding: "0 4px", minWidth: "24px", cursor: "pointer", textAlign: "center" },
   ".cm-foldGutter .cm-gutterElement:hover": { color: "var(--text)" },
   ".cm-foldPlaceholder": { backgroundColor: "var(--selected-bg)", color: "var(--selected-text)", border: "0", padding: "0 5px", borderRadius: "4px" },
-  "&.cm-focused .cm-matchingBracket": { backgroundColor: "color-mix(in srgb, var(--accent) 28%, transparent)", color: "inherit" },
-  "&.cm-focused .cm-nonmatchingBracket": { backgroundColor: "color-mix(in srgb, var(--bad) 28%, transparent)" },
+  "&.cm-focused .cm-matchingBracket": { backgroundColor: "color-mix(in srgb, var(--accent) 15%, transparent)", color: "inherit" },
+  "&.cm-focused .cm-nonmatchingBracket": { backgroundColor: "color-mix(in srgb, var(--bad) 15%, transparent)" },
   ".cm-specialChar": { color: "var(--bad)" },
-  ".cm-error-line": { backgroundColor: "color-mix(in srgb, var(--bad) 16%, transparent)", boxShadow: "inset 3px 0 0 var(--bad)" },
+  ".cm-error-line": { backgroundColor: "color-mix(in srgb, var(--bad) 6%, transparent)", boxShadow: "inset 3px 0 0 var(--bad)" },
   ".cm-gutterElement.cm-error-number": { color: "var(--bad)", fontWeight: "700" },
 });
 
@@ -109,6 +113,7 @@ export function createCodeEditor(parent, options = {}) {
   const { doc = "", names = [], onChange, onRun, accept, onRefuse, fullscreen: texts } = options;
   let label = options.label || "", describedBy = options.describedBy || "", readOnly = !!options.readOnly;
   let released = false, updating = false;   // Esc was pressed (Tab moves on, once); a view update is running
+  let pointed = false;   // the pointer (or the page) put the focus in the editor: only a focus that came by Tab is released at once, so that Tab through the page does not indent
   const attrs = () => EditorView.contentAttributes.of({
     "aria-label": label, ...(describedBy ? { "aria-describedby": describedBy } : {}),
     spellcheck: "false", autocapitalize: "off", autocorrect: "off", autocomplete: "off",
@@ -152,13 +157,16 @@ export function createCodeEditor(parent, options = {}) {
       { key: "Shift-Tab", run: shiftTab },
     ])),
     keymap.of([...closeBracketsKeymap, ...foldKeymap, ...historyKeymap, ...defaultKeymap]),
+    EditorState.phrases.of(options.phrases || {}),
     EditorView.domEventHandlers({
+      pointerdown() { pointed = true; return false; },
+      focus() { if (!pointed) released = true; return false; },
       keydown(event) {
-        if (event.key === "Escape") { released = true; if (full) setFullscreen(false); }
+        if (event.key === "Escape") { released = true; if (full) { setFullscreen(false); expand?.focus(); } }
         else if (event.key !== "Tab" && !["Shift", "Control", "Alt", "Meta"].includes(event.key)) released = false;
         return false;
       },
-      blur() { released = false; return false; },
+      blur() { released = pointed = false; return false; },
     }),
     // a change over the page's limits is dropped whole, not cut (the API's own changes are not judged)
     EditorState.transactionFilter.of(tr => {
@@ -181,18 +189,19 @@ export function createCodeEditor(parent, options = {}) {
   const shell = el("div", { class: "code-shell" }), host = el("div", { class: "code-host" });
   parent.append(shell);
   const view = new EditorView({ state: EditorState.create({ doc, extensions: extensions() }), parent: host });
-  let full = false, saved = null, status = null, runButton = null, message = null, errorText = "", messageText = "";
+  let full = false, saved = null, status = null, runButton = null, expand = null, message = null, errorText = "", messageText = "";
+  const focusEditor = () => { pointed = true; view.focus(); };
   if (texts) {
     runButton = el("button", { type: "button", class: "code-run", text: texts.run, onclick: () => onRun?.() });
-    status = el("span", { class: "code-status", role: "status", "data-state": "idle" }, el("i", { class: "dot", "aria-hidden": "true" }), el("span", { class: "code-status-text" }));
+    status = el("span", { class: "code-status", "data-state": "idle" }, el("i", { class: "dot", "aria-hidden": "true" }), el("span", { class: "code-status-text" }));
     message = el("span", { class: "code-message" });
-    const exit = el("button", { type: "button", class: "code-exit", text: texts.exit, onclick: event => leave(event) });
-    const expand = el("button", { type: "button", class: "code-expand", title: texts.enter, "aria-label": texts.enter, onclick: event => { setFullscreen(true); if (event.detail === 0 || matchMedia("(pointer: fine)").matches) view.focus(); } });
+    const exit = el("button", { type: "button", class: "code-exit", text: texts.exit, onclick: () => leave() });
+    expand = el("button", { type: "button", class: "code-expand", title: texts.enter, "aria-label": texts.enter, onclick: event => { setFullscreen(true); if (event.detail === 0 || matchMedia("(pointer: fine)").matches) focusEditor(); else exit.focus(); } });
     expand.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
     shell.append(el("div", { class: "code-bar" }, runButton, status, message, exit), el("div", { class: "code-tools" }, expand), host);   // the button has a strip of its own: it never sits over the code
-    shell.addEventListener("keydown", event => { if (event.key === "Escape" && full) { event.preventDefault(); leave(event); } });
+    shell.addEventListener("keydown", event => { if (event.key === "Escape" && full) { event.preventDefault(); leave(); } });
   } else shell.append(host);
-  const leave = event => { setFullscreen(false); if (event.detail === 0 || matchMedia("(pointer: fine)").matches) view.focus(); };
+  const leave = () => { setFullscreen(false); expand?.focus(); };   // the button that opened it is back: the focus goes there
 
   // The page's visual viewport, for the keyboard of a phone: the layer is as high as what the keyboard leaves
   const fit = () => {
@@ -214,6 +223,7 @@ export function createCodeEditor(parent, options = {}) {
     if (!texts || on === full) return;
     const scroll = { x: scrollX, y: scrollY, top: view.scrollDOM.scrollTop, left: view.scrollDOM.scrollLeft };
     full = on;
+    on ? status.setAttribute("role", "status") : status.removeAttribute("role");   // the bar is announced only while it is shown
     shell.classList.toggle("code-full", on);
     document.documentElement.classList.toggle("code-full-open", on);
     hideRest(on);
@@ -243,6 +253,9 @@ export function createCodeEditor(parent, options = {}) {
       view.scrollDOM.scrollTop = 0;
       view.scrollDOM.scrollLeft = 0;
     },
+    replaceRange(from, to, text) {
+      view.dispatch({ changes: { from, to, insert: text }, effects: [programmatic.of(null)] });
+    },
     markError(line, text = "") {
       errorText = text; messageText = ""; shown();
       later(() => {
@@ -261,7 +274,7 @@ export function createCodeEditor(parent, options = {}) {
     setFullscreen,
     get fullscreen() { return full; },
     clearError() { errorText = messageText = ""; shown(); later(() => { if (view.state.field(errorField)) view.dispatch({ effects: setError.of(null) }); }); },
-    focus: () => view.focus(),
+    focus: focusEditor,
     setReadOnly(on) { readOnly = !!on; view.dispatch({ effects: readPart.reconfigure(EditorState.readOnly.of(readOnly)) }); },
     setLabel(text) { label = text; view.dispatch({ effects: labelPart.reconfigure(attrs()) }); },
     get scrollTop() { return view.scrollDOM.scrollTop; },

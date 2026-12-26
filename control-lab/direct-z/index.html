@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<title data-t="m4.page">Direct design in z</title>
+<meta name="description" content="Design a digital controller directly in z for a buck converter or a DC motor, simulate the response between samples and save an M4 delivery file." data-t-content="m4.description">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/pcl/traces.css?v=246e68c19d">
+<link rel="stylesheet" href="/assets/notes/widgets/widgets.css?v=df4aad2dbf" data-widgets-css>
+<link rel="stylesheet" href="/control-lab/control-lab.css?v=ada2e37955">
+<link rel="stylesheet" href="/control-lab/m4.css?v=bed93de5d0">
+<!-- the language, English or Portuguese, chosen before the page is drawn; i18n.js translates it -->
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script src="/assets/site.js?v=f297268e26"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/control-lab/m4.js?v=cff920e4a6"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page ctl-page m4-page">
+    <header>
+      <h1 data-t="m4.page">Direct design in z</h1>
+      <p data-t="m4.intro">Design a digital controller directly on the discrete plant of a buck converter or a DC motor, write what you expect, then see the response at the samples and between them.</p>
+      <p><a href="/control-lab/" data-t="m4.back">Back to the simulator</a> · <a href="#predict-box" data-t="m4.goto">Write your prediction (section 2)</a></p>
+      <details class="cheat">
+        <summary data-t="m4.cheat">Plants, equations and limits</summary>
+        <div class="cheat-body">
+          <p data-t="m4.cheat.plants">Buck: the lab's centred-pulse buck at 200 kHz with one sample of computation delay; the command is the duty cycle and the output is V(out). Motor: the velocity of a virtual Pololu 25D geared motor, K / (τs + 1) with a zero-order hold; the command is the H-bridge duty in [−1, 1] and the output is in rad/s.</p>
+          <p data-t="m4.cheat.eq">The controller works in deviations from the operating point: e = r − y. A 1-DOF controller runs u[k] = Σ b·e[k−i] − Σ a·u[k−i]; a 2-DOF controller runs R(z)·Δu = T·Δr − S(z)·Δy. The design is linear; saturation, dead zone, encoder and noise act only in the simulation.</p>
+          <p data-t="m4.cheat.limits">Limits: virtual plants, not validated against hardware. The simulation runs the difference equation, not the generated Lua.</p>
+        </div>
+      </details>
+    </header>
+    <p class="m4-status" id="summary" role="status" aria-live="polite"></p>
+
+    <section class="m4-box" id="design-box" aria-labelledby="design-h">
+      <h2 id="design-h" data-t="m4.h.design">1. Design and simulation</h2>
+      <div class="m4-grid">
+        <div class="m4-field"><label for="plant" data-t="m4.plant">Plant</label>
+          <select id="plant"><option value="buck" data-t="m4.plant.buck">Buck converter</option><option value="motor" data-t="m4.plant.motor">DC motor (velocity)</option></select></div>
+        <div class="m4-field"><label for="method" data-t="m4.method">Method</label>
+          <select id="method"><option value="w-plane" data-t="m4.method.w">w-plane</option><option value="pole-placement" data-t="m4.method.pp">Pole placement</option><option value="deadbeat" data-t="m4.method.db">Deadbeat</option></select></div>
+        <div class="m4-field"><label for="fs" data-t="m4.fs">Sampling rate fs (Hz)</label><input id="fs" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+        <div class="m4-field"><label for="delay" data-t="m4.delay">Computation delay (samples)</label>
+          <select id="delay"><option value="0">0</option><option value="1">1</option></select></div>
+      </div>
+
+      <fieldset class="m4-set" id="m-w-plane">
+        <legend data-t="m4.w.legend">w-plane controller</legend>
+        <div class="m4-grid">
+          <div class="m4-field"><label for="wGain" data-t="m4.w.gain">Gain</label><input id="wGain" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="wZeros" data-t="m4.w.zeros">Zeros (Hz)</label><input id="wZeros" type="text" spellcheck="false" autocomplete="off" aria-describedby="w-hint"></div>
+          <div class="m4-field"><label for="wPoles" data-t="m4.w.poles">Poles (Hz)</label><input id="wPoles" type="text" spellcheck="false" autocomplete="off" aria-describedby="w-hint"></div>
+          <label class="sw"><input type="checkbox" id="wIntegrator"><span data-t="m4.integrator">Integrator</span></label>
+        </div>
+        <span class="m4-hint" id="w-hint" data-t="m4.w.hint">Up to 3 frequencies in each list, separated by semicolons; leave empty for none.</span>
+      </fieldset>
+
+      <fieldset class="m4-set" id="m-pole-placement" hidden>
+        <legend data-t="m4.pp.legend">Desired closed-loop poles in z</legend>
+        <span class="m4-hint" id="pp-places"></span>
+        <div id="poles" class="m4-poles"></div>
+        <div class="m4-row"><button type="button" id="pole-add" class="quiet" data-t="m4.pp.add">Add pole</button></div>
+        <div class="m4-grid">
+          <div class="m4-field"><label for="fn" data-t="m4.pp.fn">Pair: natural frequency (Hz)</label><input id="fn" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="zeta" data-t="m4.pp.zeta">Pair: damping ζ</label><input id="zeta" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" value="0.707"></div>
+          <button type="button" id="pair" class="quiet" data-t="m4.pp.pair">Replace poles with this pair</button>
+        </div>
+        <div class="m4-grid">
+          <div class="m4-field"><label for="observer" data-t="m4.pp.observer">Observer pole (−1 to 1)</label><input id="observer" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <label class="sw"><input type="checkbox" id="integrator"><span data-t="m4.integrator">Integrator</span></label>
+          <label class="sw"><input type="checkbox" id="twoDof"><span data-t="m4.pp.twodof">Two degrees of freedom (reference separate)</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="m4-set" id="m-deadbeat" hidden>
+        <legend data-t="m4.db.legend">Deadbeat</legend>
+        <div class="m4-grid">
+          <div class="m4-field"><label for="rippleFree" data-t="m4.db.mode">Variant</label>
+            <select id="rippleFree"><option value="false" data-t="m4.db.min">Minimum time</option><option value="true" data-t="m4.db.rf">Ripple-free</option></select></div>
+          <div class="m4-field"><label for="extraDelay" data-t="m4.db.extra">Extra delay (samples)</label>
+            <select id="extraDelay"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="m4-set">
+        <legend data-t="m4.sim.legend">Simulation</legend>
+        <div class="m4-grid">
+          <div class="m4-field"><label for="duration" data-t="m4.duration">Duration (s)</label><input id="duration" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="stepTime" data-t="m4.stepTime">Step time (s), empty for none</label><input id="stepTime" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="refFrom" id="refFrom-l">Reference from</label><input id="refFrom" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="refTo" id="refTo-l">Reference to</label><input id="refTo" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="plantGainScale" data-t="m4.gainScale">Plant gain factor (0.5 to 2)</label><input id="plantGainScale" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="plantTauScale" data-t="m4.tauScale">Plant time-constant factor (0.5 to 2)</label><input id="plantTauScale" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="subSamples" data-t="m4.subSamples">Points between samples</label><input id="subSamples" type="text" inputmode="numeric" spellcheck="false" autocomplete="off"></div>
+          <div class="m4-field"><label for="seed" data-t="m4.seed">Noise seed</label><input id="seed" type="text" inputmode="numeric" spellcheck="false" autocomplete="off"></div>
+        </div>
+        <div class="m4-switches">
+          <label class="sw"><input type="checkbox" id="saturation"><span data-t="m4.sw.saturation">Controller saturation (anti-windup)</span></label>
+          <label class="sw"><input type="checkbox" id="noise"><span data-t="m4.sw.noise">Noise</span></label>
+          <label class="sw"><input type="checkbox" id="deadzone"><span data-t="m4.sw.deadzone">Dead zone (motor)</span></label>
+          <label class="sw"><input type="checkbox" id="encoder"><span data-t="m4.sw.encoder">Encoder quantization (motor)</span></label>
+        </div>
+      </fieldset>
+      <p class="m4-hint" id="announce" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="m4-box" id="predict-box" aria-labelledby="predict-h">
+      <h2 id="predict-h" data-t="m4.h.predict">2. Predict, then simulate</h2>
+      <div class="m4-field">
+        <label for="prediction" data-t="m4.prediction">Your prediction</label>
+        <textarea id="prediction" rows="4" maxlength="8000" aria-describedby="prediction-hint"></textarea>
+        <span class="m4-hint" id="prediction-hint"></span>
+      </div>
+      <div class="runbar">
+        <button type="button" id="run" class="run" data-t="m4.run">Design and simulate</button>
+        <div class="status" id="status" data-state="idle" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="status-text" data-t="m4.state.idle">Not simulated yet</span>
+        </div>
+      </div>
+      <p class="m4-error" id="error" role="alert" hidden></p>
+    </section>
+
+    <section class="m4-box" id="results" aria-labelledby="results-h" hidden>
+      <h2 id="results-h" data-t="m4.h.results">3. Results</h2>
+      <p class="m4-stale" id="stale" hidden data-t="m4.stale">Outdated: the settings changed after this run. Simulate again before saving or printing.</p>
+      <p class="m4-verdict" id="stability"></p>
+      <ul class="m4-warnings" id="warnings"></ul>
+
+      <h3 data-t="m4.h.response">Response</h3>
+      <div class="m4-row">
+        <div class="m4-field"><label for="window" data-t="m4.window">Time window</label>
+          <select id="window"><option value="all" data-t="m4.window.all">Whole run</option><option value="step" data-t="m4.window.step">Around the step</option></select></div>
+        <div class="m4-field m4-cursor"><label for="cursor" data-t="m4.cursor">Cursor: sample k (arrow keys)</label><input type="range" id="cursor" min="0" max="0" step="1" value="0" aria-describedby="readout"></div>
+      </div>
+      <p class="m4-readout" id="readout" role="status" aria-live="polite"></p>
+      <div id="y-plot"></div>
+      <div id="u-plot"></div>
+      <p class="m4-help" id="chart-note"></p>
+
+      <h3 data-t="m4.h.metrics">Metrics</h3>
+      <dl class="m4-dl" id="metrics"></dl>
+
+      <details class="cheat m4-data">
+        <summary data-t="m4.table">Data table (samples and points between them)</summary>
+        <div class="m4-row">
+          <button type="button" id="prev" class="quiet" data-t="m4.table.prev">Previous 40</button>
+          <button type="button" id="next" class="quiet" data-t="m4.table.next">Next 40</button>
+          <span class="m4-hint" id="page-info" role="status"></span>
+        </div>
+        <div class="m4-scroll" tabindex="0" role="region" data-t-aria="m4.table.samples" aria-label="Samples" id="samples"></div>
+        <div class="m4-scroll" tabindex="0" role="region" data-t-aria="m4.table.sub" aria-label="Points inside the period of sample k" id="subpoints"></div>
+      </details>
+
+      <h3 data-t="m4.h.poles">Equations and poles</h3>
+      <dl class="m4-dl" id="equations"></dl>
+      <div class="m4-polegrid">
+        <div id="z-plot"></div>
+        <div class="m4-scroll" tabindex="0" role="region" data-t-aria="m4.poles.table" aria-label="Poles" id="pole-table"></div>
+      </div>
+
+      <h3 data-t="m4.h.lua">Generated Lua (read only)</h3>
+      <p class="m4-help" id="lua-note"></p>
+      <textarea id="lua" class="m4-code" rows="16" readonly wrap="off" spellcheck="false" data-t-aria="m4.h.lua" aria-label="Generated Lua"></textarea>
+      <div class="m4-row"><button type="button" id="copy" class="quiet" data-t="m4.copy">Copy Lua</button><span class="m4-hint" id="copy-status" role="status" aria-live="polite"></span></div>
+    </section>
+
+    <section class="m4-box" id="delivery-box" aria-labelledby="delivery-h">
+      <h2 id="delivery-h" data-t="m4.h.delivery">4. Conclude and deliver</h2>
+      <div class="m4-field">
+        <label for="conclusion" data-t="m4.conclusion">Your conclusion: what happened, and why</label>
+        <textarea id="conclusion" rows="5" maxlength="8000" aria-describedby="conclusion-hint notes-count"></textarea>
+        <span class="m4-hint" id="conclusion-hint" data-t="m4.conclusion.hint">The page does not keep your text: save the file before you leave.</span>
+        <span class="m4-hint" id="notes-count"></span>
+      </div>
+      <div class="filebar">
+        <button type="button" id="save" class="run" data-t="m4.save">Save M4 delivery file</button>
+        <button type="button" id="open" class="quiet" data-t="m4.open">Open M4 file</button>
+        <button type="button" id="print" class="quiet" data-t="m4.print">Print</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="m4-sheet" id="sheet" aria-hidden="true"></section>
+  </main>
+</div>
+</body>
+</html>

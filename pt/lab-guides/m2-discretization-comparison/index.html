@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M2, sessão 2: o preço da tradução · Roteiros de laboratório</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Na página &quot;O custo do digital&quot;, o mesmo C(s) fixo discretizado por cinco métodos em 200, 100, 50 e 20 kHz, com uma amostra de atraso; por que o veredito da malha fechada e o ρ vêm antes das margens, e como o Euler para frente mostra uma margem de fase positiva numa malha instável.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m2-discretization-comparison/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m2-discretization-comparison/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m2-discretization-comparison/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="m2-discretization-comparison">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/lab-guides/">Roteiros de laboratório</a></nav>
+<nav class="trail-bar" aria-label="Trilha: M2: o custo do digital" data-trail="m2-cost-of-digital" data-trail-title="M2: o custo do digital" data-step="passo 2 de 3 · +1 opcional"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m2-cost-of-digital/">M2: o custo do digital</a></span><span class="trail-step">passo 2 de 3 · +1 opcional</span><span class="trail-nav"><a rel="prev" href="/pt/lab-guides/m2-sampling-and-delay/?trail=m2-cost-of-digital" title="M2, sessão 1: o preço do tempo">← anterior<span class="sr-only">: M2, sessão 1: o preço do tempo</span></a><a rel="next" href="/pt/lab-guides/m2-quantization-limit-cycles/?trail=m2-cost-of-digital" title="M2, sessão 3: o preço da resolução">próxima →<span class="sr-only">: M2, sessão 3: o preço da resolução</span></a></span></nav>
+<h1 id="m2-discretization-comparison">M2, sessão 2: o preço da tradução</h1>
+<p class="summary">Na página &quot;O custo do digital&quot;, o mesmo C(s) fixo discretizado por cinco métodos em 200, 100, 50 e 20 kHz, com uma amostra de atraso; por que o veredito da malha fechada e o ρ vêm antes das margens, e como o Euler para frente mostra uma margem de fase positiva numa malha instável.</p>
+<aside class="prereqs"><b>Antes, veja:</b> <a class="note-link" href="/pt/digital-control/discretization-table/" data-title="Tabela de discretizações" data-summary="Os seis mapeamentos de s para z mais usados (Euler para frente e para trás, Tustin, Tustin com pré-distorção, equivalente ZOH e casamento de polos e zeros), com estabilidade, ganho DC, comportamento em alta frequência e quando usar cada um.">Tabela de discretizações</a>, <a class="note-link" href="/pt/digital-control/tustin/" data-title="Transformação bilinear (Tustin) e pré-distorção" data-summary="Como levar um controlador de s para z pela regra do trapézio, por que as frequências se distorcem, como corrigir no cruzamento e como Tustin se compara a Euler e ao casamento de polos e zeros.">Transformação bilinear (Tustin) e pré-distorção</a>, <a class="note-link" href="/pt/lab-guides/m2-sampling-and-delay/" data-title="M2, sessão 1: o preço do tempo" data-summary="Na página &quot;O custo do digital&quot;, o 2p2z do curso, fixo, a 200 kHz com um atraso de cálculo de 0, 1 ou 2 amostras, a meia amostra do retentor de ordem zero, a fase que cada amostra custa no cruzamento e por que o degrau de referência esconde quase tudo.">M2, sessão 1: o preço do tempo</a></aside>
+<article class="note-body" data-fragments='{"passo-1-prever":"step-1-predict","passo-2-cinco-metodos-a-200-khz":"step-2-five-methods-at-200-khz","passo-3-o-limite-do-euler-para-frente":"step-3-forward-euler-s-limit","passo-4-100-khz":"step-4-100-khz","passo-5-no-tempo":"step-5-in-time","perguntas":"questions","anotar-e-salvar":"record-and-save"}'><p>Em <a href="/control-lab/digital/?lang=pt">O custo do digital</a>, você traduz o mesmo <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span> para <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span></span> por cinco métodos e compara as malhas que eles dão. Leia <a class="note-link" href="/pt/digital-control/discretization-table/" data-title="Tabela de discretizações" data-summary="Os seis mapeamentos de s para z mais usados (Euler para frente e para trás, Tustin, Tustin com pré-distorção, equivalente ZOH e casamento de polos e zeros), com estabilidade, ganho DC, comportamento em alta frequência e quando usar cada um.">Tabela de discretizações</a> e <a class="note-link" href="/pt/digital-control/tustin/" data-title="Transformação bilinear (Tustin) e pré-distorção" data-summary="Como levar um controlador de s para z pela regra do trapézio, por que as frequências se distorcem, como corrigir no cruzamento e como Tustin se compara a Euler e ao casamento de polos e zeros.">Transformação bilinear (Tustin) e pré-distorção</a> primeiro. Abra o arquivo de <a class="note-link" href="/pt/lab-guides/m2-sampling-and-delay/" data-title="M2, sessão 1: o preço do tempo" data-summary="Na página &quot;O custo do digital&quot;, o 2p2z do curso, fixo, a 200 kHz com um atraso de cálculo de 0, 1 ou 2 amostras, a meia amostra do retentor de ordem zero, a fase que cada amostra custa no cruzamento e por que o degrau de referência esconde quase tudo.">M2, sessão 1: o preço do tempo</a> com &quot;Abrir arquivo M2&quot;, depois ponha &quot;Atraso de cálculo (amostras)&quot; em 1 e <code>Taxa de amostragem fs (kHz)</code> em 200.</p>
+<h2 id="passo-1-prever">Passo 1: prever</h2>
+<p>Antes de mudar qualquer coisa, escreva em &quot;Suas previsões e justificativa&quot;:</p>
+<ol>
+<li>a ordem dos cinco métodos pela margem de fase a 200 kHz, e em qual você confia menos;</li>
+<li>o que acontece com cada um quando <code>fs</code> cai para 100 kHz, com o <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span> e o atraso inalterados.</li>
+</ol>
+<h2 id="passo-2-cinco-metodos-a-200-khz">Passo 2: cinco métodos a 200 kHz</h2>
+<p>Leia a tabela como a nota abaixo dela manda: &quot;Malha fechada&quot; e &quot;ρ&quot; primeiro, o veredito; depois as leituras de Bode. O ρ é o maior raio dos polos de malha fechada: abaixo de 1, a malha é estável.</p>
+<p><strong>Espere</strong> todas as malhas estáveis, com ρ perto de 0.985, e:</p>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>MF</th>
+<th>MG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Casamento (o do curso)</td>
+<td>39.6°</td>
+<td>13.3 dB</td>
+</tr>
+<tr>
+<td>Tustin</td>
+<td>41.6°</td>
+<td>13.8 dB</td>
+</tr>
+<tr>
+<td>Tustin com pré-distorção</td>
+<td>41.5°</td>
+<td>13.8 dB</td>
+</tr>
+<tr>
+<td>Euler para trás</td>
+<td>35.1°</td>
+<td>12.0 dB</td>
+</tr>
+<tr>
+<td>Euler para frente</td>
+<td>48.2°</td>
+<td>16.5 dB</td>
+</tr>
+</tbody>
+</table>
+<p>Os quatro métodos da página de projeto do M1 deram 39.5°, 41.5°, 35.0° e 48.1° no veredito do M1; os 0.07° de diferença são o meio tempo morto de <a class="note-link" href="/pt/lab-guides/m2-sampling-and-delay/" data-title="M2, sessão 1: o preço do tempo" data-summary="Na página &quot;O custo do digital&quot;, o 2p2z do curso, fixo, a 200 kHz com um atraso de cálculo de 0, 1 ou 2 amostras, a meia amostra do retentor de ordem zero, a fase que cada amostra custa no cruzamento e por que o degrau de referência esconde quase tudo.">M2, sessão 1: o preço do tempo</a>, passo 2. A &quot;Frequência de pré-distorção (Hz)&quot; é 8000, o cruzamento, então o Tustin com pré-distorção coincide exatamente com <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span> em 8 kHz.</p>
+<p>A maior margem é a do Euler para frente. Ele mapeia <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>→</mo><mo stretchy="false">(</mo><mi>z</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">s \to (z - 1)/T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, e o polo de 60 kHz vai para</p>
+<div class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>π</mi><mo>×</mo><mn>60</mn><mtext> kHz</mtext><mo>×</mo><mn>5</mn><mtext> µs</mtext><mo>=</mo><mo>−</mo><mn>0.885</mn><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">z = 1 - 2\pi \times 60\ \text{kHz} \times 5\ \text{µs} = -0.885,</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">60</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace"> </span><span class="mord text"><span class="mord">µs</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">0.885</span><span class="mpunct">,</span></span></span></span></span></div>
+<p>um polo que troca de sinal a cada amostra (<a class="note-link" href="/pt/digital-control/discretization-table/#nos-conversores" data-title="Tabela de discretizações" data-summary="Os seis mapeamentos de s para z mais usados (Euler para frente e para trás, Tustin, Tustin com pré-distorção, equivalente ZOH e casamento de polos e zeros), com estabilidade, ganho DC, comportamento em alta frequência e quando usar cada um.">Tabela de discretizações</a>). Esse <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(z)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mclose">)</span></span></span></span></span> já não é o seu <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span>: a fase dele perto do cruzamento é outra, e a margem com ela.</p>
+<h2 id="passo-3-o-limite-do-euler-para-frente">Passo 3: o limite do Euler para frente</h2>
+<p>Esse polo fica dentro do círculo unitário só enquanto <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi><mtext> </mtext><msub><mi>f</mi><mi>p</mi></msub><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\pi\,f_p\,T_s &lt; 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span>:</p>
+<div class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>&gt;</mo><mi>π</mi><mo>×</mo><mn>60</mn><mtext> kHz</mtext><mo>=</mo><mn>188.5</mn><mtext> kHz</mtext><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">f_s &gt; \pi \times 60\ \text{kHz} = 188.5\ \text{kHz}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">60</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">188.5</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mord">.</span></span></span></span></span></div>
+<p>Digite 190 em <code>Taxa de amostragem fs (kHz)</code>, depois 188 e 187, e observe a linha <code>Euler para frente</code>.</p>
+<p><strong>Espere</strong> o Euler para frente estável em 190 e 188 kHz e instável em 187 kHz. A malha perde a estabilidade em 187.2 kHz, um pouco abaixo do limite do controlador. Em 188 kHz o polo do controlador fica logo fora do círculo, num raio de 1.005, mas a malha é estável, com ρ = 0.992. O veredito é o da malha fechada. Essa linha também mostra outro cruzamento de 0 dB (o quarto), em 93.6 kHz, perto de Nyquist. A margem de fase é lida ali: a linha mostra uma MF de −70.3° numa malha estável, e a linha &quot;Visão contínua&quot; acrescenta: &quot;A malha cruza 0 dB mais de uma vez, então as margens sozinhas são ambíguas.&quot; Esse número não é margem nenhuma em 8 kHz.</p>
+<h2 id="passo-4-100-khz">Passo 4: 100 kHz</h2>
+<p>Aperte o atalho 100.</p>
+<p><strong>Espere</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Malha fechada</th>
+<th>MF</th>
+<th>MG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Casamento (o do curso)</td>
+<td>estável</td>
+<td>13.4°</td>
+<td>4.5 dB</td>
+</tr>
+<tr>
+<td>Tustin</td>
+<td>estável</td>
+<td>20.2°</td>
+<td>6.3 dB</td>
+</tr>
+<tr>
+<td>Tustin com pré-distorção</td>
+<td>estável</td>
+<td>20.1°</td>
+<td>6.5 dB</td>
+</tr>
+<tr>
+<td>Euler para trás</td>
+<td>estável</td>
+<td>6.8°</td>
+<td>2.2 dB</td>
+</tr>
+<tr>
+<td>Euler para frente</td>
+<td>INSTÁVEL, ρ = 2.67</td>
+<td>34.3°, riscada</td>
+<td>12.1 dB, riscada</td>
+</tr>
+</tbody>
+</table>
+<p>O Euler para frente lê a maior margem de fase, numa malha que diverge. As margens dele aparecem riscadas, e a linha &quot;Visão contínua&quot;, abaixo da tabela, acrescenta: <code>Instável: Euler para frente. As margens riscadas não valem, mesmo quando a margem de fase aparece positiva.</code> O polo do controlador dele está em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>2</mn><mi>π</mi><mo>×</mo><mn>60</mn><mtext> kHz</mtext><mo>×</mo><mn>10</mn><mtext> µs</mtext><mo>=</mo><mo>−</mo><mn>2.77</mn></mrow><annotation encoding="application/x-tex">1 - 2\pi \times 60\ \text{kHz} \times 10\ \text{µs} = -2.77</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">60</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace"> </span><span class="mord text"><span class="mord">µs</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.77</span></span></span></span></span>. As margens de Bode supõem uma malha sem polo instável próprio; esta tem um, e só os polos de malha fechada o revelam.</p>
+<p>De 200 para 100 kHz, o retentor e o atraso, 1.5 amostra, custam <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mo>×</mo><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>×</mo><mn>8</mn><mtext> kHz</mtext><mo>×</mo><mn>5</mn><mtext> µs</mtext><mo>=</mo><mn>21.</mn><msup><mn>6</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">1.5 \times 360^\circ \times 8\ \text{kHz} \times 5\ \text{µs} = 21.6^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace"> </span><span class="mord text"><span class="mord">µs</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">21.</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span> a mais em 8 kHz. O Tustin perde mais ou menos isso, 21.4°. O casamento perde 26.2° e o Euler para trás, 28.3°: eles se afastam mais de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span> quando a taxa cai.</p>
+<p>Aperte 50, depois 20. <strong>Espere</strong> os cinco INSTÁVEIS: o <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span> do curso, com uma amostra de atraso, não sobrevive a essas taxas por método nenhum.</p>
+<h2 id="passo-5-no-tempo">Passo 5: no tempo</h2>
+<p>Aperte 100 de novo, ponha &quot;ADC (bits, fundo de escala 20 V)&quot; e &quot;DPWM (bits)&quot; em &quot;desligado&quot;, ligue &quot;Degrau de referência&quot; e percorra a lista &quot;Discretização&quot;.</p>
+<p><strong>Espere</strong>, nos quatro métodos estáveis, o maior sobressinal com &quot;Euler para trás&quot;, depois &quot;Casamento (o do curso)&quot;, e o menor nas duas formas de Tustin, próximas uma da outra. Com <code>Euler para frente</code>, V(out) dispara e a razão cíclica fica no limite: o diagnóstico diz &quot;Inconclusivo&quot; e &quot;saturado&quot;. A visão no tempo concorda com o veredito, não com os 34.3°.</p>
+<h2 id="perguntas">Perguntas</h2>
+<aside class="callout exercise"><p class="callout-title">Exercício 1</p>
+<p>Em 188 kHz, o Euler para frente dá uma malha estável. Você poria esse controlador no <em>firmware</em>?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>Não. O polo dele, num raio de 1.005, está fora do círculo unitário: esse <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(z)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mclose">)</span></span></span></span></span> é uma tradução instável de um <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span> estável. A malha só é estável a 0.8 kHz acima da taxa em que falha, 187.2 kHz. E as margens são lidas no cruzamento de 93.6 kHz, então não dizem nada sobre o cruzamento em 8 kHz. O casamento, o Tustin e o Euler para trás mantêm todo polo estável dentro do círculo em qualquer taxa (<a class="note-link" href="/pt/digital-control/discretization-table/" data-title="Tabela de discretizações" data-summary="Os seis mapeamentos de s para z mais usados (Euler para frente e para trás, Tustin, Tustin com pré-distorção, equivalente ZOH e casamento de polos e zeros), com estabilidade, ganho DC, comportamento em alta frequência e quando usar cada um.">Tabela de discretizações</a>).</p>
+</details>
+<aside class="callout exercise"><p class="callout-title">Exercício 2</p>
+<p>Um colega argumenta: &quot;Em 100 kHz, o Euler para frente tem a melhor margem de fase, então é o melhor método.&quot; O que você responde, com os números da página?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>A malha é instável: ρ = 2.67, um polo de malha fechada fora do círculo unitário. Os 34.3° vêm de uma malha cujo controlador tem um polo em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>−</mo><mn>2.77</mn></mrow><annotation encoding="application/x-tex">z = -2.77</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.77</span></span></span></span></span>, e as margens supõem que não haja um polo assim. Leia primeiro &quot;Malha fechada&quot; e &quot;ρ&quot;. No tempo, a mesma malha satura.</p>
+</details>
+<aside class="callout exercise"><p class="callout-title">Exercício 3</p>
+<p>Dos métodos estáveis em 100 kHz, qual você usaria para este <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span>, e o que essa escolha não resolve?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>O Tustin ou a forma com pré-distorção: 20.2° e 20.1°, os mais próximos da linha &quot;Visão contínua&quot;, 19.9°. Nenhum método recupera os 39.6° de 200 kHz: o atraso de 1.5 amostra agora custa o dobro de fase, e um método só traduz <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span>, não o reprojeta. Uma taxa menor pede um cruzamento menor, que é a sessão 4.</p>
+</details>
+<h2 id="anotar-e-salvar">Anotar e salvar</h2>
+<p>Escreva as suas respostas e o que diferiu da previsão. Deixe a página em 100 kHz, atraso 1, &quot;Discretização&quot; em <code>Euler para frente</code>, com o degrau ligado e os quantizadores desligados. Aperte &quot;Salvar o arquivo de entrega do M2&quot;.</p>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trilha: M2: o custo do digital (fim da nota)" data-trail="m2-cost-of-digital"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m2-cost-of-digital/">M2: o custo do digital</a></span><span class="trail-step">passo 2 de 3 · +1 opcional</span><span class="trail-nav"><a href="/pt/lab-guides/m2-sampling-and-delay/?trail=m2-cost-of-digital" title="M2, sessão 1: o preço do tempo">← anterior<span class="sr-only">: M2, sessão 1: o preço do tempo</span></a><a href="/pt/lab-guides/m2-quantization-limit-cycles/?trail=m2-cost-of-digital" title="M2, sessão 3: o preço da resolução">próxima: M2, sessão 3: o preço da resolução →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>Veja também</h2><p><a class="note-link" href="/pt/digital-control/s-to-z-mapping/" data-title="Do plano s ao plano z" data-summary="Amostrar um modo \(e^{pt}\) a cada \(T_s\) dá \(z^k\) com \(z = e^{pT_s}\): o semiplano esquerdo vai para dentro do círculo unitário, o raio diz quantas amostras o modo leva para decair, e os polos do *buck* se amontoam perto de \(z = 1\).">Do plano s ao plano z</a> · <a class="note-link" href="/pt/digital-control/z-pole-placement/" data-title="Alocação de polos no plano z" data-summary="Escolhem-se os polos da malha fechada em \(z\), a partir de \(f_0\) e \(Q\), e a equação diofantina dá o compensador; os zeros da planta amostrada ficam onde estão, e os polos auxiliares decidem o esforço de controle.">Alocação de polos no plano z</a></p></section><section class="backlinks"><h2>Usado em</h2><ul><li><a class="note-link" href="/pt/lab-guides/m2-slower-control-loop/" data-title="M2, sessão 4: uma malha de controle mais lenta que o chaveamento" data-summary="Na página &quot;O custo do digital&quot;, o C(s) fixo do curso rodado a 100 e 50 kHz enquanto o *buck* continua chaveando a 200 kHz; o orçamento de fase de uma malha mais lenta, uma malha instável que a simulação no tempo mostra em repouso, e o que o modelo médio não consegue mostrar quando o controle pula períodos de chaveamento.">M2, sessão 4: uma malha de controle mais lenta que o chaveamento</a></li></ul></section><section class="backlinks"><h2>Nas trilhas</h2><p><a class="note-link" href="/pt/lab-guides/m2-cost-of-digital/" data-title="M2: o custo do digital" data-summary="O módulo M2 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre o caso 0, o *buck* do curso: um controlador contínuo, mantido fixo, rodado com atraso de cálculo, discretizado por cinco métodos em quatro taxas de amostragem e quantizado pelo ADC e pelo DPWM. Cada sessão pede uma previsão escrita antes da medida.">M2: o custo do digital</a></p></section><p class="tags"><span>#lab-guide</span> <span>#discretização</span> <span>#margens</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

@@ -2,7 +2,8 @@
 // runs this file in node): a text over the limits is refused whole, never cut; every example has a draft of its own,
 // kept in localStorage, plus "My filter", an entry no example ever overwrites.
 // The stored format is { v: 2, current, amp, drafts: { <id>: { code, fs, b, a, refEdited, knobs } } }: knobs holds only the
-// values that are not the initial ones, by name, and refEdited says that the reference's boxes are the student's. The first version kept one draft,
+// values of the knobs whose call cannot be rewritten (the code holds the others' values, knob-code.js), by name; a draft of before, with the values of
+// every knob that was changed, is brought to this by the page when it loads it (the values go into the code); refEdited says that the reference's boxes are the student's. The first version kept one draft,
 // { example, code, fs, amp, b, a, refDirty }: it is read once and becomes the draft of that example.
 export const MAX_CHARS = 20000;       // characters of the code
 export const MAX_LINES = 500;         // lines of the code
@@ -62,7 +63,9 @@ export const cleanKnobs = knobs => {
   if (!knobs || typeof knobs !== "object" || Array.isArray(knobs)) return out;
   for (const name of Object.keys(knobs).slice(0, MAX_KNOBS)) {
     // the rule of the Lua side: at most 24 characters (code points: an emoji is one), no control characters, valid text
-    if (name && [...name].length <= MAX_KNOB_NAME && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(name) && typeof knobs[name] === "number" && Number.isFinite(knobs[name])) out[name] = knobs[name];
+    // defined, not assigned: a knob named "__proto__" is a value like any other, kept as an own property, and no prototype is changed
+    if (name && [...name].length <= MAX_KNOB_NAME && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(name) && typeof knobs[name] === "number" && Number.isFinite(knobs[name]))
+      Object.defineProperty(out, name, { value: knobs[name], enumerable: true, writable: true, configurable: true });
   }
   return out;
 };

@@ -1,7 +1,7 @@
 {
   "title": {
-    "en": "Synchronous boost, 12 V → 48 V, 100 kHz",
-    "pt": "Boost síncrono, 12 V → 48 V, 100 kHz"
+    "en": "Synchronous boost, 12 V → 48 V, 100 kHz",
+    "pt": "Boost síncrono, 12 V → 48 V, 100 kHz"
   },
   "periods": 400,
   "simulation": {
@@ -32,13 +32,14 @@
   "controllers": [
     {
       "id": "pid",
+      "note": "digital-control/pid-digital",
       "label": {
         "en": "PID",
         "pt": "PID"
       },
       "about": {
-        "en": "PID with a derivative filter: KP 0.0114, KI 18.2, KD 1.75 µs/V, TF 7.96 µs (zeros at 500 Hz, below the LC resonance at 690 Hz, pole at 20 kHz). Crossover 1.5 kHz, phase margin 43° at 1 A and 39° at 2 A, gain margin 17 dB at 1 A and 13 dB at 2 A.",
-        "pt": "PID com filtro no derivativo: KP 0.0114; KI 18.2; KD 1.75 µs/V; TF 7.96 µs (zeros em 500 Hz, abaixo da ressonância LC em 690 Hz, polo em 20 kHz). Cruzamento em 1.5 kHz, margem de fase de 43° com 1 A e 39° com 2 A, margem de ganho de 17 dB com 1 A e 13 dB com 2 A."
+        "en": "PID with a derivative filter: KP 0.0114, KI 18.2, KD 1.75 µs/V, TF 7.96 µs (zeros at 500 Hz, below the LC resonance at 690 Hz, pole at 20 kHz). Crossover 1.5 kHz, phase margin 43° at 1 A and 39° at 2 A, gain margin 17 dB at 1 A and 13 dB at 2 A.",
+        "pt": "PID com filtro no derivativo: KP 0.0114; KI 18.2; KD 1.75 µs/V; TF 7.96 µs (zeros em 500 Hz, abaixo da ressonância LC em 690 Hz, polo em 20 kHz). Cruzamento em 1.5 kHz, margem de fase de 43° com 1 A e 39° com 2 A, margem de ganho de 17 dB com 1 A e 13 dB com 2 A."
       },
       "design": {
         "form": "pid",
@@ -59,13 +60,14 @@
     },
     {
       "id": "pid-velocity",
+      "note": "digital-control/pid-digital",
       "label": {
         "en": "PID, velocity form",
         "pt": "PID, forma de velocidade"
       },
       "about": {
-        "en": "The PID above, run as a 2p2z in velocity form with the same transfer function: b0 0.1091, b1 −0.2115, b2 0.1025, pole 0.443. Same crossover and margins as the PID. The firmware stores the clamped duty, so nothing winds up; but when the derivative kick saturates the duty, the next period's b1 term takes back the whole kick, which was never applied. Simulated only for the reference step from 40 to 48 V.",
-        "pt": "O PID acima, rodando como 2p2z na forma de velocidade, com a mesma função de transferência: b0 0.1091; b1 −0.2115; b2 0.1025; polo em 0.443. Mesmo cruzamento e mesmas margens do PID. O firmware guarda a razão cíclica já grampeada, e nada acumula; mas, quando o chute derivativo satura a razão cíclica, o termo b1 do período seguinte desfaz o chute inteiro, que nunca foi aplicado. Simulado só no degrau de referência de 40 para 48 V."
+        "en": "The PID above, run as a 2p2z in velocity form with the same transfer function: b0 0.1091, b1 −0.2115, b2 0.1025, pole 0.443. Same crossover and margins as the PID. The firmware stores the clamped duty, so nothing winds up; but when the derivative kick saturates the duty, the next period's b1 term takes back the whole kick, which was never applied. Simulated only for the reference step from 40 to 48 V.",
+        "pt": "O PID acima, rodando como 2p2z na forma de velocidade, com a mesma função de transferência: b0 0.1091; b1 −0.2115; b2 0.1025; polo em 0.443. Mesmo cruzamento e mesmas margens do PID. O firmware guarda a razão cíclica já grampeada, e nada acumula; mas, quando o chute derivativo satura a razão cíclica, o termo b1 do período seguinte desfaz o chute inteiro, que nunca foi aplicado. Simulado só no degrau de referência de 40 para 48 V."
       },
       "design": {
         "form": "pid",
@@ -86,13 +88,14 @@
     },
     {
       "id": "2p2z",
+      "note": "converters/boost",
       "label": {
         "en": "2p2z",
         "pt": "2p2z"
       },
       "about": {
-        "en": "The Bode window's default design: crossover 1.5 kHz, two zeros at 500 Hz, below the LC resonance at 690 Hz, pole at 30 kHz, matched to z. Phase margin 46° at 1 A and 41° at 2 A, gain margin 18 dB at 1 A and 14 dB at 2 A. The right-half-plane zero (14 kHz at 1 A, 7 kHz at 2 A) keeps the crossover low.",
-        "pt": "O projeto inicial da janela de Bode: cruzamento em 1.5 kHz, dois zeros em 500 Hz, abaixo da ressonância LC em 690 Hz, polo em 30 kHz, discretizados por casamento de polos e zeros. Margem de fase de 46° com 1 A e 41° com 2 A, margem de ganho de 18 dB com 1 A e 14 dB com 2 A. O zero no semiplano direito (14 kHz com 1 A, 7 kHz com 2 A) mantém o cruzamento baixo."
+        "en": "The Bode window's default design: crossover 1.5 kHz, two zeros at 500 Hz, below the LC resonance at 690 Hz, pole at 30 kHz, matched to z. Phase margin 46° at 1 A and 41° at 2 A, gain margin 18 dB at 1 A and 14 dB at 2 A. The right-half-plane zero (14 kHz at 1 A, 7 kHz at 2 A) keeps the crossover low.",
+        "pt": "O projeto inicial da janela de Bode: cruzamento em 1.5 kHz, dois zeros em 500 Hz, abaixo da ressonância LC em 690 Hz, polo em 30 kHz, discretizados por casamento de polos e zeros. Margem de fase de 46° com 1 A e 41° com 2 A, margem de ganho de 18 dB com 1 A e 14 dB com 2 A. O zero no semiplano direito (14 kHz com 1 A, 7 kHz com 2 A) mantém o cruzamento baixo."
       },
       "design": {
         "form": "2p2z",
@@ -113,13 +116,14 @@
     },
     {
       "id": "aggressive",
+      "note": "converters/boost",
       "label": {
         "en": "Aggressive",
         "pt": "Agressivo"
       },
       "about": {
-        "en": "Zeros at 700 Hz, on the LC resonance, with the crossover pushed to 4 kHz and the pole down to 10 kHz: phase margin 20° at 1 A, but 2.1° at 2 A, where the right-half-plane zero comes down to 7 kHz (gain margin 0.4 dB). Fast on the reference and input steps; the load step rings for milliseconds.",
-        "pt": "Zeros em 700 Hz, sobre a ressonância LC, com o cruzamento levado a 4 kHz e o polo baixado a 10 kHz: margem de fase de 20° com 1 A, mas 2.1° com 2 A, quando o zero no semiplano direito desce a 7 kHz (margem de ganho de 0.4 dB). Rápido nos degraus de referência e de entrada; o degrau de carga oscila por milissegundos."
+        "en": "Zeros at 700 Hz, on the LC resonance, with the crossover pushed to 4 kHz and the pole down to 10 kHz: phase margin 20° at 1 A, but 2.1° at 2 A, where the right-half-plane zero comes down to 7 kHz (gain margin 0.4 dB). Fast on the reference and input steps; the load step rings for milliseconds.",
+        "pt": "Zeros em 700 Hz, sobre a ressonância LC, com o cruzamento levado a 4 kHz e o polo baixado a 10 kHz: margem de fase de 20° com 1 A, mas 2.1° com 2 A, quando o zero no semiplano direito desce a 7 kHz (margem de ganho de 0.4 dB). Rápido nos degraus de referência e de entrada; o degrau de carga oscila por milissegundos."
       },
       "design": {
         "form": "2p2z",
@@ -140,13 +144,14 @@
     },
     {
       "id": "unstable",
+      "note": "converters/boost",
       "label": {
         "en": "Unstable",
         "pt": "Instável"
       },
       "about": {
-        "en": "Crossover 8 kHz, zeros at 500 Hz, pole at 8 kHz: beyond the frequency where the right-half-plane zero and the delay use up the phase: phase margin −17°. The loop oscillates before any step, and the output's average sits below the reference.",
-        "pt": "Cruzamento em 8 kHz, zeros em 500 Hz, polo em 8 kHz: além da frequência em que o zero no semiplano direito e o atraso consomem a fase: margem de fase de −17°. A malha oscila antes de qualquer degrau, e a média da saída fica abaixo da referência."
+        "en": "Crossover 8 kHz, zeros at 500 Hz, pole at 8 kHz: beyond the frequency where the right-half-plane zero and the delay use up the phase. Phase margin −17°. The loop oscillates before any step, and the output's average sits below the reference.",
+        "pt": "Cruzamento em 8 kHz, zeros em 500 Hz, polo em 8 kHz: além da frequência em que o zero no semiplano direito e o atraso consomem a fase. Margem de fase de −17°. A malha oscila antes de qualquer degrau, e a média da saída fica abaixo da referência."
       },
       "design": {
         "form": "2p2z",
@@ -169,57 +174,62 @@
   "events": [
     {
       "id": "vref",
+      "note": "digital-control/soft-start-prebias",
       "label": {
-        "en": "Reference 48 → 40 V",
-        "pt": "Referência 48 → 40 V"
+        "en": "Reference 48 → 40 V",
+        "pt": "Referência 48 → 40 V"
       },
       "about": {
-        "en": "12 V in, 48 Ω, reference slew 10 V/ms.",
-        "pt": "12 V na entrada, 48 Ω, rampa da referência de 10 V/ms."
+        "en": "12 V in, 48 Ω, reference slew 10 V/ms.",
+        "pt": "12 V na entrada, 48 Ω, rampa da referência de 10 V/ms."
       }
     },
     {
       "id": "vin",
+      "note": "digital-control/robust-design-operating-range",
       "label": {
-        "en": "Input 12 → 10 V",
-        "pt": "Entrada 12 → 10 V"
+        "en": "Input 12 → 10 V",
+        "pt": "Entrada 12 → 10 V"
       },
       "about": {
-        "en": "48 V out, 48 Ω, input slew 10 V/ms, like a battery under load.",
-        "pt": "48 V na saída, 48 Ω, rampa da entrada de 10 V/ms, como uma bateria sob carga."
+        "en": "48 V out, 48 Ω, input slew 10 V/ms, like a battery under load.",
+        "pt": "48 V na saída, 48 Ω, rampa da entrada de 10 V/ms, como uma bateria sob carga."
       }
     },
     {
       "id": "load",
+      "note": "converters/boost",
       "label": {
-        "en": "Load 1 → 2 A",
-        "pt": "Carga 1 → 2 A"
+        "en": "Load 1 → 2 A",
+        "pt": "Carga 1 → 2 A"
       },
       "about": {
-        "en": "12 V → 48 V, load 48 → 24 Ω (1 → 2 A).",
-        "pt": "Degrau de carga: 12 V → 48 V, carga de 48 → 24 Ω (1 → 2 A)."
+        "en": "12 V → 48 V, load 48 → 24 Ω (1 → 2 A).",
+        "pt": "Degrau de carga: 12 V → 48 V, carga de 48 → 24 Ω (1 → 2 A)."
       }
     },
     {
       "id": "vref-step",
+      "note": "digital-control/derivative-kick",
       "label": {
-        "en": "Reference 48 → 40 V, no slew",
-        "pt": "Referência 48 → 40 V, sem rampa"
+        "en": "Reference 48 → 40 V, no slew",
+        "pt": "Referência 48 → 40 V, sem rampa"
       },
       "about": {
-        "en": "The reference steps at once: the PID's derivative kick drops the duty to zero for one period, and within five periods it is back near its old value. The inductor current reverses anyway, down to −16 A, and for about 0.25 ms the synchronous rectifier carries it from the output back to the input.",
-        "pt": "A referência muda de uma vez: o chute derivativo do PID leva a razão cíclica a zero por um período, e em cinco períodos ela está de volta perto do valor anterior. Mesmo assim a corrente no indutor se inverte, até −16 A, e por cerca de 0.25 ms o retificador síncrono a conduz da saída de volta para a entrada."
+        "en": "The reference steps at once: the PID's derivative kick drops the duty to zero for one period, and within five periods it is back near its old value. The inductor current reverses anyway, down to −16 A, and for about 0.25 ms the synchronous rectifier carries it from the output back to the input.",
+        "pt": "A referência muda de uma vez: o chute derivativo do PID leva a razão cíclica a zero por um período, e em cinco períodos ela está de volta perto do valor anterior. Mesmo assim a corrente no indutor se inverte, até −16 A, e por cerca de 0.25 ms o retificador síncrono a conduz da saída de volta para a entrada."
       }
     },
     {
       "id": "vref-up-step",
+      "note": "digital-control/anti-windup",
       "label": {
-        "en": "Reference 40 → 48 V, no slew",
-        "pt": "Referência 40 → 48 V, sem rampa"
+        "en": "Reference 40 → 48 V, no slew",
+        "pt": "Referência 40 → 48 V, sem rampa"
       },
       "about": {
-        "en": "12 V in, 48 Ω, and the reference jumps from 40 to 48 V at once; the derivative kick takes the duty to 0.85. With the integrator clamp, the PID stays at 0.85 for four periods and settles in the ±2 % band in 1.0 ms, without overshoot. In velocity form, the duty drops to 0.09 in the next period and stays at zero for two more: the inductor current goes to −34.7 A, the output plunges to 7.7 V, and 3.6 ms after the step it is still at 46.6 V.",
-        "pt": "12 V na entrada, 48 Ω, e a referência salta de 40 para 48 V de uma vez; o chute derivativo leva a razão cíclica a 0.85. Com o grampo do integrador, o PID fica em 0.85 por quatro períodos e entra na faixa de ±2 % em 1.0 ms, sem sobressinal. Na forma de velocidade, a razão cíclica cai para 0.09 no período seguinte e fica em zero por mais dois: a corrente no indutor vai a −34.7 A, a saída despenca até 7.7 V, e 3.6 ms depois do degrau ainda está em 46.6 V."
+        "en": "12 V in, 48 Ω, and the reference jumps from 40 to 48 V at once; the derivative kick takes the duty to 0.85. With the integrator clamp, the PID stays at 0.85 for four periods and settles in the ±2 % band in 1.0 ms, without overshoot. In velocity form, the duty drops to 0.09 in the next period and stays at zero for two more: the inductor current goes to −34.7 A, the output plunges to 7.7 V, and 3.6 ms after the step it is still at 46.6 V.",
+        "pt": "12 V na entrada, 48 Ω, e a referência salta de 40 para 48 V de uma vez; o chute derivativo leva a razão cíclica a 0.85. Com o grampo do integrador, o PID fica em 0.85 por quatro períodos e entra na faixa de ±2 % em 1.0 ms, sem sobressinal. Na forma de velocidade, a razão cíclica cai para 0.09 no período seguinte e fica em zero por mais dois: a corrente no indutor vai a −34.7 A, a saída despenca até 7.7 V, e 3.6 ms depois do degrau ainda está em 46.6 V."
       }
     }
   ],

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M2, sessão 4: uma malha de controle mais lenta que o chaveamento · Roteiros de laboratório</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Na página &quot;O custo do digital&quot;, o C(s) fixo do curso rodado a 100 e 50 kHz enquanto o buck continua chaveando a 200 kHz; o orçamento de fase de uma malha mais lenta, uma malha instável que a simulação no tempo mostra em repouso, e o que o modelo médio não consegue mostrar quando o controle pula períodos de chaveamento.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m2-slower-control-loop/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m2-slower-control-loop/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m2-slower-control-loop/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="m2-slower-control-loop">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/lab-guides/">Roteiros de laboratório</a></nav>
+<nav class="trail-bar" aria-label="Trilha: M2: o custo do digital" data-trail="m2-cost-of-digital" data-trail-title="M2: o custo do digital" data-step="opcional depois do passo 3 de 3"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m2-cost-of-digital/">M2: o custo do digital</a></span><span class="trail-step"><span class="badge-optional">opcional</span> depois do passo 3 de 3</span><span class="trail-nav"><a rel="prev" href="/pt/lab-guides/m2-quantization-limit-cycles/?trail=m2-cost-of-digital" title="M2, sessão 3: o preço da resolução">← anterior<span class="sr-only">: M2, sessão 3: o preço da resolução</span></a><a href="/pt/lab-guides/m2-cost-of-digital/">fim da trilha · voltar à trilha</a></span></nav>
+<h1 id="m2-slower-control-loop">M2, sessão 4: uma malha de controle mais lenta que o chaveamento</h1>
+<p class="summary">Na página &quot;O custo do digital&quot;, o C(s) fixo do curso rodado a 100 e 50 kHz enquanto o <em>buck</em> continua chaveando a 200 kHz; o orçamento de fase de uma malha mais lenta, uma malha instável que a simulação no tempo mostra em repouso, e o que o modelo médio não consegue mostrar quando o controle pula períodos de chaveamento.</p>
+<aside class="prereqs"><b>Antes, veja:</b> <a class="note-link" href="/pt/lab-guides/m2-sampling-and-delay/" data-title="M2, sessão 1: o preço do tempo" data-summary="Na página &quot;O custo do digital&quot;, o 2p2z do curso, fixo, a 200 kHz com um atraso de cálculo de 0, 1 ou 2 amostras, a meia amostra do retentor de ordem zero, a fase que cada amostra custa no cruzamento e por que o degrau de referência esconde quase tudo.">M2, sessão 1: o preço do tempo</a>, <a class="note-link" href="/pt/lab-guides/m2-discretization-comparison/" data-title="M2, sessão 2: o preço da tradução" data-summary="Na página &quot;O custo do digital&quot;, o mesmo C(s) fixo discretizado por cinco métodos em 200, 100, 50 e 20 kHz, com uma amostra de atraso; por que o veredito da malha fechada e o ρ vêm antes das margens, e como o Euler para frente mostra uma margem de fase positiva numa malha instável.">M2, sessão 2: o preço da tradução</a></aside>
+<article class="note-body" data-fragments='{"passo-1-prever":"step-1-predict","passo-2-o-orcamento-de-fase":"step-2-the-phase-budget","passo-3-uma-malha-instavel-em-repouso":"step-3-an-unstable-loop-at-rest","passo-4-um-atraso-mais-curto":"step-4-a-shorter-delay","passo-5-o-que-o-modelo-deixa-de-fora":"step-5-what-the-model-leaves-out","perguntas":"questions","anotar-e-salvar":"record-and-save"}'><p>O <em>firmware</em> do curso roda o controle uma vez por período de chaveamento. Um processador mais lento pode não dar conta. Ele então amostra, calcula e atualiza a razão cíclica uma vez a cada vários períodos, enquanto o conversor continua chaveando a 200 kHz. Em <a href="/control-lab/digital/?lang=pt">O custo do digital</a>, a <code>Taxa de amostragem fs (kHz)</code> é essa taxa de controle. O modelo médio retém a razão cíclica pelo período de controle inteiro, então uma taxa de 50 kHz significa a mesma razão cíclica por quatro períodos de chaveamento. Faça <a class="note-link" href="/pt/lab-guides/m2-sampling-and-delay/" data-title="M2, sessão 1: o preço do tempo" data-summary="Na página &quot;O custo do digital&quot;, o 2p2z do curso, fixo, a 200 kHz com um atraso de cálculo de 0, 1 ou 2 amostras, a meia amostra do retentor de ordem zero, a fase que cada amostra custa no cruzamento e por que o degrau de referência esconde quase tudo.">M2, sessão 1: o preço do tempo</a> e <a class="note-link" href="/pt/lab-guides/m2-discretization-comparison/" data-title="M2, sessão 2: o preço da tradução" data-summary="Na página &quot;O custo do digital&quot;, o mesmo C(s) fixo discretizado por cinco métodos em 200, 100, 50 e 20 kHz, com uma amostra de atraso; por que o veredito da malha fechada e o ρ vêm antes das margens, e como o Euler para frente mostra uma margem de fase positiva numa malha instável.">M2, sessão 2: o preço da tradução</a> primeiro, e abra o seu último arquivo com &quot;Abrir arquivo M2&quot;.</p>
+<aside class="callout warning"><p class="callout-title">O que o modelo médio não consegue mostrar aqui</p>
+<p>O modelo não tem ondulação de chaveamento nem instante de amostragem dentro do período. Quando o controle pula períodos de chaveamento, as duas coisas importam numa placa: em que ponto do período o ADC amostra, e como a ondulação se dobra nas amostras. O passo 5 e o exercício 3 tratam disso só no papel.</p>
+</aside>
+<h2 id="passo-1-prever">Passo 1: prever</h2>
+<p>Em &quot;Suas previsões e justificativa&quot;, escreva a margem de fase que você espera da linha &quot;Visão contínua&quot; a 100 e a 50 kHz, com &quot;Atraso de cálculo (amostras)&quot; em 1. Parta da margem do M1 sem atraso, 63.1° em 8.0 kHz. O retentor e o atraso levam 1.5 amostra.</p>
+<h2 id="passo-2-o-orcamento-de-fase">Passo 2: o orçamento de fase</h2>
+<p>Ponha o atraso em 1 e aperte os atalhos 200, 100 e 50. Leia a linha &quot;Visão contínua&quot; e a linha &quot;Casamento (o do curso)&quot;.</p>
+<p><strong>Espere</strong>:</p>
+<table>
+<thead>
+<tr>
+<th><code>fs</code></th>
+<th>Visão contínua, MF</th>
+<th>Casamento (o do curso)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 kHz</td>
+<td>41.5°</td>
+<td>estável, 39.6°</td>
+</tr>
+<tr>
+<td>100 kHz</td>
+<td>19.9°</td>
+<td>estável, 13.4°</td>
+</tr>
+<tr>
+<td>50 kHz</td>
+<td>−23.3°</td>
+<td>INSTÁVEL</td>
+</tr>
+</tbody>
+</table>
+<p>O orçamento é <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>63.</mn><msup><mn>1</mn><mo>∘</mo></msup><mo>−</mo><mn>1.5</mn><mo>×</mo><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>×</mo><mn>8.0</mn><mtext> kHz</mtext><mi mathvariant="normal">/</mi><msub><mi>f</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">63.1^\circ - 1.5 \times 360^\circ \times 8.0\ \text{kHz}/f_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">63.</span><span class="mord"><span class="mord">1</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8.0</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>: 41.5° a 200 kHz, 19.9° a 100 kHz, −23.3° a 50 kHz. Cortar a taxa pela metade dobra a fase que o tempo leva no mesmo cruzamento. A 50 e a 20 kHz nenhum método mantém a malha estável. Para recuperar a margem, o cruzamento precisa cair com a taxa. Isso é um <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span></span> novo, ou um projeto feito direto em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span></span> (<a class="note-link" href="/pt/digital-control/direct-z-design/" data-title="Projeto direto em z" data-summary="Em vez de discretizar um compensador contínuo, escolhe-se a malha fechada \(G_x(z)\) e resolve-se \(C = G_x/(G_{vd}(1 - G_x))\); a conta divide pela planta, e nem todo zero dela se inverte.">Projeto direto em z</a>), não uma nova discretização.</p>
+<h2 id="passo-3-uma-malha-instavel-em-repouso">Passo 3: uma malha instável em repouso</h2>
+<p>Fique em 50 kHz com &quot;Casamento (o do curso)&quot;. Na seção 2, ponha &quot;ADC (bits, fundo de escala 20 V)&quot; em 12, &quot;DPWM (bits)&quot; em &quot;desligado&quot; e &quot;Referência num código do ADC&quot; ligada, com &quot;Degrau de referência&quot; desligado.</p>
+<p><strong>Espere</strong> &quot;Ciclo-limite: não&quot; e &quot;em repouso&quot;, numa malha que a seção 1 chama de INSTÁVEL.</p>
+<p>Agora ponha &quot;DPWM (bits)&quot; em 12. <strong>Espere</strong> &quot;Inconclusivo&quot; e &quot;saturado&quot;: V(out) dispara e a razão cíclica fica no limite. Ligar &quot;Degrau de referência&quot; com o DPWM desligado faz o mesmo.</p>
+<p>O diagnóstico no tempo julga os quantizadores, não a estabilidade. Leia a seção 1 primeiro.</p>
+<h2 id="passo-4-um-atraso-mais-curto">Passo 4: um atraso mais curto</h2>
+<p>Ainda em 50 kHz, ponha &quot;Atraso de cálculo (amostras)&quot; em 0.</p>
+<p><strong>Espere</strong> quatro dos cinco métodos estáveis; o Euler para frente continua instável. A página só oferece amostras inteiras. Se o cálculo termina dentro do primeiro período de chaveamento depois da amostra e o <em>timer</em> aceita uma razão cíclica nova a cada período, a razão cíclica muda um quarto de amostra de controle depois: entre o 0 e o 1 da página, mais perto do 0. Um cálculo mais longo, ou um <em>timer</em> que só atualiza na taxa de controle, fica mais perto de 1. O retentor ainda custa meia amostra de controle: a 50 kHz, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>×</mo><mn>8.0</mn><mtext> kHz</mtext><mo>×</mo><mn>20</mn><mtext> µs</mtext><mo>=</mo><mn>28.</mn><msup><mn>8</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ \times 8.0\ \text{kHz} \times 20\ \text{µs} = 28.8^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">8.0</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace"> </span><span class="mord text"><span class="mord">µs</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">28.</span><span class="mord"><span class="mord">8</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>.</p>
+<h2 id="passo-5-o-que-o-modelo-deixa-de-fora">Passo 5: o que o modelo deixa de fora</h2>
+<p>Três coisas mudam numa placa, e a página não mostra nenhuma:</p>
+<ul>
+<li><strong>O instante da amostra.</strong> O <em>firmware</em> precisa disparar o ADC sempre no mesmo ponto do período de chaveamento (<a class="note-link" href="/pt/digital-control/sampling-and-zoh/" data-title="Amostragem e retentor de ordem zero (ZOH)" data-summary="O ADC lê a saída uma vez por período, no mesmo ponto do PWM, e a razão cíclica calculada fica retida até a próxima atualização; isso some com a ondulação, cria um *offset* e atrasa a resposta: meio período no modelo do ZOH, \(DT_s\) no PWM de borda de descida deste *site*.">Amostragem e retentor de ordem zero (ZOH)</a>, <a class="note-link" href="/pt/digital-control/adc-trigger-sample-instant/" data-title="Disparo do ADC e instante da amostra" data-summary="Do disparo do *timer* ao instante em que o ADC de fato amostra e onde pôr esse instante no período. O desvio da média, o atraso de \((1 + D - \varphi)\,T_s\) e, como leitura opcional, o termo da ESR na planta do *boost*.">Disparo do ADC e instante da amostra</a>).</li>
+<li><strong>O passo do DPWM.</strong> O <em>timer</em> conta dentro de cada período de chaveamento, então a resolução dele depende da frequência de chaveamento, não da taxa de controle (<a class="note-link" href="/pt/digital-control/dpwm-resolution-limit-cycles/" data-title="Resolução do DPWM e ciclos-limite" data-summary="A razão cíclica também anda em degraus: quando o degrau que ela provoca na saída é maior que o passo do ADC, o laço pode ficar sem ponto de equilíbrio e oscilar num ciclo-limite.">Resolução do DPWM e ciclos-limite</a>). Uma malha mais lenta não ganha bits de DPWM.</li>
+<li><strong>O prazo.</strong> O cálculo ainda precisa terminar antes da atualização a que se destina (<a class="note-link" href="/pt/digital-control/isr-deadline-budget/" data-title="Prazo e orçamento da interrupção" data-summary="A rotina de controle tem de escrever o CCR antes do *update event* que o copia; o orçamento é o período menos o disparo, a conversão, a entrada e o cálculo, e só a medição com pino ou DWT, no código de produção, diz se ele fecha.">Prazo e orçamento da interrupção</a>).</li>
+</ul>
+<p>O módulo M9 leva a malha para um <em>kit</em> físico com um ESP32. A taxa da malha dele será definida com os <em>kits</em>; as perguntas desta sessão voltam lá.</p>
+<h2 id="perguntas">Perguntas</h2>
+<aside class="callout exercise"><p class="callout-title">Exercício 1</p>
+<p>Confira a linha &quot;Visão contínua&quot; a 50 kHz, atraso 1, a partir dos 63.1° do M1.</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>O retentor e o atraso levam <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mo>×</mo><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>×</mo><mn>8.0</mn><mtext> kHz</mtext><mo>×</mo><mn>20</mn><mtext> µs</mtext><mo>=</mo><mn>86.</mn><msup><mn>4</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">1.5 \times 360^\circ \times 8.0\ \text{kHz} \times 20\ \text{µs} = 86.4^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">8.0</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace"> </span><span class="mord text"><span class="mord">µs</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">86.</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>, e <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>63.</mn><msup><mn>1</mn><mo>∘</mo></msup><mo>−</mo><mn>86.</mn><msup><mn>4</mn><mo>∘</mo></msup><mo>=</mo><mo>−</mo><mn>23.</mn><msup><mn>3</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">63.1^\circ - 86.4^\circ = -23.3^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">63.</span><span class="mord"><span class="mord">1</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">86.</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">23.</span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>. A visão contínua já prevê uma malha instável, e o veredito dos cinco métodos concorda.</p>
+</details>
+<aside class="callout exercise"><p class="callout-title">Exercício 2</p>
+<p>No passo 3, por que a simulação fica em repouso numa malha instável?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>A simulação começa no ponto de operação. Com a referência no código 1843 e o ADC lendo esse mesmo código, o erro é exatamente zero, e nada se move. Uma malha instável só diverge quando algo a excita. O DPWM de 12 bits excita: a razão cíclica de operação não é um dos níveis dele, então a primeira razão cíclica aplicada erra por uma fração de nível. O degrau de referência também.</p>
+</details>
+<aside class="callout exercise"><p class="callout-title">Exercício 3</p>
+<p>O controle roda a 50 kHz e o <em>buck</em> chaveia a 200 kHz. O ADC é disparado no mesmo ponto de um a cada quatro períodos. O que as amostras veem da ondulação? E se o controle rodasse a 60 kHz, com a amostra deslizando ao longo do período?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>A 50 kHz toda amostra vê o mesmo ponto da ondulação: a ondulação, em 200 kHz e nos harmônicos, se dobra para a frequência zero e deixa só um <em>offset</em>, como em <a class="note-link" href="/pt/digital-control/sampling-and-zoh/" data-title="Amostragem e retentor de ordem zero (ZOH)" data-summary="O ADC lê a saída uma vez por período, no mesmo ponto do PWM, e a razão cíclica calculada fica retida até a próxima atualização; isso some com a ondulação, cria um *offset* e atrasa a resposta: meio período no modelo do ZOH, \(DT_s\) no PWM de borda de descida deste *site*.">Amostragem e retentor de ordem zero (ZOH)</a>. A 60 kHz, 200 kHz não é múltiplo da taxa de controle. Cada amostra cai num outro ponto do período, e a ondulação se dobra para uma componente abaixo da frequência de Nyquist, 30 kHz: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>−</mo><mn>3</mn><mo>×</mo><mn>60</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">200 - 3 \times 60 = 20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">200</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">60</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span></span> kHz. A malha reage a ela como se fosse real.</p>
+</details>
+<h2 id="anotar-e-salvar">Anotar e salvar</h2>
+<p>Escreva as suas respostas e o que diferiu da previsão. Deixe a página em 50 kHz, atraso 1, ADC e DPWM de 12 bits. Aperte &quot;Salvar o arquivo de entrega do M2&quot;. Se esta é a sua última sessão, envie este arquivo.</p>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trilha: M2: o custo do digital (fim da nota)" data-trail="m2-cost-of-digital"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m2-cost-of-digital/">M2: o custo do digital</a></span><span class="trail-step"><span class="badge-optional">opcional</span> depois do passo 3 de 3</span><span class="trail-nav"><a href="/pt/lab-guides/m2-quantization-limit-cycles/?trail=m2-cost-of-digital" title="M2, sessão 3: o preço da resolução">← anterior<span class="sr-only">: M2, sessão 3: o preço da resolução</span></a><span class="trail-end">fim da trilha</span><a href="/pt/lab-guides/m2-cost-of-digital/">voltar à trilha</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>Veja também</h2><p><a class="note-link" href="/pt/digital-control/sampling-and-zoh/" data-title="Amostragem e retentor de ordem zero (ZOH)" data-summary="O ADC lê a saída uma vez por período, no mesmo ponto do PWM, e a razão cíclica calculada fica retida até a próxima atualização; isso some com a ondulação, cria um *offset* e atrasa a resposta: meio período no modelo do ZOH, \(DT_s\) no PWM de borda de descida deste *site*.">Amostragem e retentor de ordem zero (ZOH)</a> · <a class="note-link" href="/pt/digital-control/adc-trigger-sample-instant/" data-title="Disparo do ADC e instante da amostra" data-summary="Do disparo do *timer* ao instante em que o ADC de fato amostra e onde pôr esse instante no período. O desvio da média, o atraso de \((1 + D - \varphi)\,T_s\) e, como leitura opcional, o termo da ESR na planta do *boost*.">Disparo do ADC e instante da amostra</a> · <a class="note-link" href="/pt/digital-control/isr-deadline-budget/" data-title="Prazo e orçamento da interrupção" data-summary="A rotina de controle tem de escrever o CCR antes do *update event* que o copia; o orçamento é o período menos o disparo, a conversão, a entrada e o cálculo, e só a medição com pino ou DWT, no código de produção, diz se ele fecha.">Prazo e orçamento da interrupção</a> · <a class="note-link" href="/pt/digital-control/direct-z-design/" data-title="Projeto direto em z" data-summary="Em vez de discretizar um compensador contínuo, escolhe-se a malha fechada \(G_x(z)\) e resolve-se \(C = G_x/(G_{vd}(1 - G_x))\); a conta divide pela planta, e nem todo zero dela se inverte.">Projeto direto em z</a></p></section><section class="backlinks"><h2>Nas trilhas</h2><p><a class="note-link" href="/pt/lab-guides/m2-cost-of-digital/" data-title="M2: o custo do digital" data-summary="O módulo M2 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre o caso 0, o *buck* do curso: um controlador contínuo, mantido fixo, rodado com atraso de cálculo, discretizado por cinco métodos em quatro taxas de amostragem e quantizado pelo ADC e pelo DPWM. Cada sessão pede uma previsão escrita antes da medida.">M2: o custo do digital</a></p></section><p class="tags"><span>#lab-guide</span> <span>#amostragem</span> <span>#atraso</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

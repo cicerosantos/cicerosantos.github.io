@@ -20,6 +20,8 @@
 // plus, dotted, the exact sampled-data model of the trailing edge (discrete.js). At D = 0.375 the
 // 2p2z's margins, at its last 0 dB crossing (8 kHz), are 41.3° (41.4° exact), 39.6°, 53.9° and 34.2°.
 // The boost's and buck-boost's plant is not an averaged stage times a pure delay, so they are left out.
+// vin (V), load (Ω), tune=fixed (nominal gain) or retuned (at this point).
+import { atPoint, pointLabel } from "./operating-point.js";
 import { DEFAULT_BODE, frequencies, designController, retune, response, margins, controller } from "../../pcl/loop.js";
 import { cmul, cexpj, cscale } from "/power-labs/complex.js";
 import { loadConverter, pickDesign, num, hz, deg, decade, eng, css, el, canvasPlot, panel, line, hline, vline, tag, legend, slider, choice, frame, CONVERTER_NAMES } from "./common.js";
@@ -43,14 +45,14 @@ const TEXT = {
 export default async function mount(body, options, { lang }) {
   if (options.compare === "conventions") return conventions(body, options, lang);
   const s = TEXT[lang];
-  const info = await loadConverter(options.converter || "buck");
+  const info = atPoint(await loadConverter(options.converter || "buck"), options);
   const { converter: c, op, name, PLANT } = info, T = c.T, cname = CONVERTER_NAMES[name];
   const freqs = frequencies(c.bode || DEFAULT_BODE);
   const { chosen, design } = pickDesign(info, options);
   const base = f => c.plant(f, op);
   let control;
-  if (chosen && chosen.controller) control = chosen.controller;
-  else { design.k = retune(design, T, base); control = designController(design, T); }
+  if (info.fixed && chosen && chosen.controller) control = chosen.controller;
+  else { design.k = retune(design, T, info.tuneAt); control = designController(design, T); }
   const own = 1 + (PLANT?.DELAY ?? 1) * op.duty;  // in periods
   const withDelay = tau => f => cmul(base(f), cexpj(2 * Math.PI * f * (own - tau) * T));
   const loopAt = tau => response(freqs, withDelay(tau), control, T);
@@ -63,6 +65,7 @@ export default async function mount(body, options, { lang }) {
   let tau = own;
 
   const ui = frame(body);
+  if (!info.nominal || !info.fixed) ui.foot.append(el("p", { class: "w-note", text: pointLabel(info, lang) }));
   const row = el("div", { class: "w-plots-row" });
   ui.plots.append(row);
   const left = el("div"), right = el("div");
@@ -164,7 +167,7 @@ const COLORS = { te: "--loop", next: "--alt1", same: "--alt3", twice: "--bad" };
 
 async function conventions(body, options, lang) {
   const s = CONV[lang];
-  const info = await loadConverter(options.converter || "buck");
+  const info = atPoint(await loadConverter(options.converter || "buck"), options);
   if (info.name !== "buck") throw new Error("compare=conventions is for the buck only");
   const { converter: c, op, PLANT } = info, T = c.T;
   const freqs = frequencies(c.bode || DEFAULT_BODE);
@@ -172,8 +175,8 @@ async function conventions(body, options, lang) {
   const own = 1 + (PLANT?.DELAY ?? 1) * op.duty;
   const stage = f => cmul(c.plant(f, op), cexpj(2 * Math.PI * f * own * T));  // the averaged stage, no delay
   let control;
-  if (chosen && chosen.controller) control = chosen.controller;
-  else { design.k = retune(design, T, f => c.plant(f, op)); control = designController(design, T); }
+  if (info.fixed && chosen && chosen.controller) control = chosen.controller;
+  else { design.k = retune(design, T, info.tuneAt); control = designController(design, T); }
   const sinc = f => { const x = Math.PI * f * T; return x ? Math.sin(x) / x : 1; };
   const models = {
     te: D => f => cmul(stage(f), cexpj(-2 * Math.PI * f * (1 + D) * T)),
@@ -206,6 +209,7 @@ async function conventions(body, options, lang) {
 
   let D = op.duty, pick = "te", current = null;
   const ui = frame(body);
+  if (!info.nominal || !info.fixed) ui.foot.append(el("p", { class: "w-note", text: pointLabel(info, lang) }));
   const row = el("div", { class: "w-plots-row" });
   ui.plots.append(row);
   const left = el("div"), right = el("div");

@@ -1,0 +1,1 @@
+{"version":"a0931903c2944547","texts":["\\[G_h(s) = \\frac{1 - e^{-sT_s}}{s}, \\qquad \\frac{G_h(j2\\pi f)}{T_s} = \\frac{\\sin(\\pi f T_s)}{\\pi f T_s}\\, e^{-j\\pi f T_s}\\] \\(T_s\\) is the sampling period and \\(f\\) the frequency in hertz. The magnitude, normalized by \\(T_s\\), is a sinc function, and the phase is \\(-\\pi f T_s\\): half a period of delay."]}

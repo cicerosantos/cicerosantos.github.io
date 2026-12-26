@@ -59,8 +59,18 @@ export function formatValue(value, knob) {
     const [scale, prefix] = PREFIXES.find(([s]) => Math.abs(value) >= s * 0.9995) || PREFIXES[PREFIXES.length - 1];
     return text((value / scale).toPrecision(3)) + " " + prefix + knob.unit;
   }
-  const plain = text(Number(value.toPrecision(3)));
+  // three significant digits, but a whole part of 1000 or more keeps all its digits (1309 is not 1310)
+  const plain = text(Number(value.toPrecision(Math.min(21, Math.max(3, Math.floor(Math.log10(Math.abs(value))) + 1)))));
   return plain + (knob.unit ? " " + knob.unit : "");
+}
+
+// A value rounded to what the knob shows (formatValue): whole for an integer knob, else three significant digits, but a whole part of 1000
+// or more keeps its own digits (a unit with an SI prefix keeps three, as it is shown: 1.23 kHz); kept in the range. This is the number the
+// code is given when a knob turns, and so the one the lab uses.
+export function roundValue(knob, value) {
+  if (knob.integer) return clamp(knob, value);
+  const digits = SI.has(knob.unit) ? 3 : Math.min(21, Math.max(3, Math.floor(Math.log10(Math.abs(value))) + 1));
+  return clamp(knob, value === 0 || !Number.isFinite(value) ? value : Number(value.toPrecision(digits)));
 }
 
 // What a typed text means for a knob: a number, with a decimal point or comma, an SI prefix and the unit if the unit takes one

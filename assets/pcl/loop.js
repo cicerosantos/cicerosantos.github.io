@@ -103,6 +103,13 @@ export function response(freqs, plant, control, T) {
   return { db, phase };
 }
 
+// The design's margins on the frequency grid plus its target crossover, so that the point where
+// retune() put |L| = 1 is a grid point (the drawn curves stay on freqs).
+export function targetMargins(freqs, plant, control, T, fc) {
+  const grid = [...new Set([...freqs, fc])].sort((a, b) => a - b);
+  return margins(response(grid, plant, control, T), grid);
+}
+
 // Phase margin at the highest 0 dB crossing. Gain margin where the phase crosses −180° (mod 360°):
 // the next crossing above, or, when the phase margin is negative, the last one below, where the
 // loop oscillates (the gain margin is then negative).
@@ -110,9 +117,11 @@ export function response(freqs, plant, control, T) {
 export function margins({ db, phase }, freqs) {
   const at = (i, x) => ({ f: freqs[i] * (freqs[i + 1] / freqs[i]) ** x,
                           db: db[i] + x * (db[i + 1] - db[i]), phase: phase[i] + x * (phase[i + 1] - phase[i]) });
+  // The 0 dB tolerance: retune() leaves |L| = 1 at the target only to rounding, so that point counts as >= 0 dB.
+  const up = x => x >= -1e-9;
   let cross = null, i = freqs.length - 2;
   for (; i >= 0; i--)
-    if ((db[i] >= 0) !== (db[i + 1] >= 0)) { cross = at(i, db[i] / (db[i] - db[i + 1])); break; }
+    if (up(db[i]) !== up(db[i + 1])) { cross = at(i, db[i] / (db[i] - db[i + 1])); break; }
   if (!cross) return null;
   let pm = 180 + cross.phase;
   pm -= 360 * Math.round(pm / 360);

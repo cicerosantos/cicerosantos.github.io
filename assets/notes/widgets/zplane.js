@@ -4,12 +4,14 @@
 // Options: converter (buck | boost | buckboost), design (a controller id of scenarios.json, or custom,
 // with fc, fz1, fz2, fp, form).
 //
-// The plant in z is discrete.js's sampled-data model (converter.js PLANT at the operating point of
-// scenarios.json's defaults), the same as converter.js's plant(). Buck: the averaged power stage,
+// The plant in z is discrete.js's sampled-data model (converter.js PLANT at the selected point,
+// nominal by default), the same as converter.js's plant(). Buck: the averaged power stage,
 // sampled exactly, with the duty change acting as an impulse at the PWM's falling edge, (1 + D)·T
 // after its sample. Boost and buck-boost: the switched circuit's model of /assets/pcl/sampled.js,
 // the jump at the falling edge taken at the state there; to first order a delay of (1 + D/2)·T.
 // Its pole at z = 0 is the period of computation latency.
+// vin (V), load (Ω), tune=fixed (nominal gain) or retuned (at this point).
+import { atPoint, pointLabel } from "./operating-point.js";
 import { DEFAULT_BODE, designController, retune } from "../../pcl/loop.js";
 import { sampledPlant, controllerZ, closedLoopPoles } from "./discrete.js";
 import { loadConverter, pickDesign, num, hz, css, el, canvasPlot, legend, slider, choice, frame, CONVERTER_NAMES, rich } from "./common.js";
@@ -33,17 +35,17 @@ const TEXT = {
 
 export default async function mount(body, options, { lang }) {
   const s = TEXT[lang];
-  const info = await loadConverter(options.converter || "buck");
+  const info = atPoint(await loadConverter(options.converter || "buck"), options);
   const { converter: c, op, name, PLANT } = info, T = c.T, cname = CONVERTER_NAMES[name];
   const BODE = c.bode || DEFAULT_BODE;
-  const plantFn = f => c.plant(f, op);
   const { chosen, design } = pickDesign(info, options);
-  design.k = retune(design, T, plantFn);
-  let control = chosen && chosen.controller ? chosen.controller : designController(design, T);
+  design.k = retune(design, T, info.tuneAt);
+  let control = info.fixed && chosen && chosen.controller ? chosen.controller : designController(design, T);
   const zp = sampledPlant(name, PLANT, op, T);
   let view = "whole", data = null;
 
   const ui = frame(body);
+  if (!info.nominal || !info.fixed) ui.foot.append(el("p", { class: "w-note", text: pointLabel(info, lang) }));
   const plot = canvasPlot(ui.plots, { height: 360, className: "square", draw });
   ui.plots.append(legend([["--loop", s.ctlP, "cross"], ["--loop", s.ctlZ, "ring"], ["--plant", s.plantP, "cross"], ["--plant", s.plantZ, "ring"], ["--closed", s.closed, "dot"]]));
   const status = el("p"), table = el("div", { class: "w-table-wrap" }), note = el("p", { class: "w-note" });
@@ -56,7 +58,7 @@ export default async function mount(body, options, { lang }) {
         if (key === "fp") f = Math.max(f, 1.2 * Math.max(design.fz1, design.fz2));
         else if (key !== "fc") f = Math.min(f, design.fp / 1.2);
         design[key] = f;
-        design.k = retune(design, T, plantFn);
+        design.k = retune(design, T, info.tuneAt);
         control = designController(design, T);
         update();
       } });

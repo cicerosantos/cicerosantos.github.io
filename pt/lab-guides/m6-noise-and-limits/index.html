@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M6, sessão 3: ruído, limites e uma base desnivelada · Roteiros de laboratório</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Na página Bola e viga, escolha o filtro de velocidade do PD pelo ruído e pela fase dele, ache o degrau que chega ao limite do comando e depois decida, numa base desnivelada, como atender um limite do erro final.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m6-noise-and-limits/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m6-noise-and-limits/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m6-noise-and-limits/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="m6-noise-and-limits">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/lab-guides/">Roteiros de laboratório</a></nav>
+<nav class="trail-bar" aria-label="Trilha: M6: bola e viga" data-trail="m6-ball-beam" data-trail-title="M6: bola e viga" data-step="passo 4 de 4 · +1 opcional"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m6-ball-beam/">M6: bola e viga</a></span><span class="trail-step">passo 4 de 4 · +1 opcional</span><span class="trail-nav"><a rel="prev" href="/pt/lab-guides/m6-lead-budget/?trail=m6-ball-beam" title="M6, sessão 2: um orçamento de fase para o PD">← anterior<span class="sr-only">: M6, sessão 2: um orçamento de fase para o PD</span></a><a class="trail-optional" href="/pt/lab-guides/m6-measure-in-noise/?trail=m6-ball-beam" title="M6, sessão 4: a escolha da amplitude de uma medição">+ opcional<span class="sr-only">: M6, sessão 4: a escolha da amplitude de uma medição</span></a><a href="/pt/lab-guides/m6-ball-beam/">fim da trilha · voltar à trilha</a></span></nav>
+<h1 id="m6-noise-and-limits">M6, sessão 3: ruído, limites e uma base desnivelada</h1>
+<p class="summary">Na página Bola e viga, escolha o filtro de velocidade do PD pelo ruído e pela fase dele, ache o degrau que chega ao limite do comando e depois decida, numa base desnivelada, como atender um limite do erro final.</p>
+<aside class="prereqs"><b>Antes, veja:</b> <a class="note-link" href="/pt/lab-guides/m6-lead-budget/" data-title="M6, sessão 2: um orçamento de fase para o PD" data-summary="Na página Bola e viga, calcule Kp e Kd a partir de um cruzamento e de um ângulo de avanço, some a margem de fase parcela por parcela para dois cruzamentos, rode os dois projetos e compare um deles com a planta medida.">M6, sessão 2: um orçamento de fase para o PD</a>, <a class="note-link" href="/pt/digital-control/pid-digital/" data-title="O PID digital na forma de velocidade" data-summary="O mesmo PID discreto em duas formas: a de posição, com o integrador num estado próprio, e a de velocidade, que calcula o incremento da razão cíclica. O PI por Tustin, a identidade \(b_0 + b_1 = K_I\,T_s\) e o PID com filtro no derivativo escrito como 2p2z.">O PID digital na forma de velocidade</a>, <a class="note-link" href="/pt/digital-control/controller-in-lua/" data-title="O controlador em Lua: da equação a diferenças ao laboratório" data-summary="O *control(ref)* do laboratório de controle, com *analogRead* e *pwmWrite*, e o *filter(x)* do laboratório de filtros, lidos linha a linha contra o 2p2z e o PID do curso, com as formas de velocidade e de posição, a saturação, a razão cíclica inicial e os botões.">O controlador em Lua: da equação a diferenças ao laboratório</a></aside>
+<article class="note-body" data-fragments='{"preparar":"prepare","passo-1-escolher-o-filtro-no-papel":"step-1-choose-the-filter-on-paper","passo-2-tres-corridas-com-ruido":"step-2-three-runs-with-noise","passo-3-o-degrau-que-satura":"step-3-the-step-that-saturates","encerrar-os-passos":"close-the-steps","transferencia":"transfer"}'><p><strong>Objetivo:</strong> escolher <code>BETA</code> por dois critérios, ruído e fase, e prever o degrau que satura. Depois, usar o módulo inteiro numa tarefa de transferência.</p>
+<p><strong>Tempo:</strong> reserve 75 minutos para os passos 1 a 3 e um bloco separado de 40 minutos para a transferência. São estimativas que nenhuma turma testou ainda.</p>
+<h2 id="preparar">Preparar</h2>
+<ol>
+<li>Revise o filtro derivativo em <a class="note-link" href="/pt/digital-control/pid-digital/" data-title="O PID digital na forma de velocidade" data-summary="O mesmo PID discreto em duas formas: a de posição, com o integrador num estado próprio, e a de velocidade, que calcula o incremento da razão cíclica. O PI por Tustin, a identidade \(b_0 + b_1 = K_I\,T_s\) e o PID com filtro no derivativo escrito como 2p2z.">O PID digital na forma de velocidade</a> e o ruído da derivada em <a class="note-link" href="/pt/digital-control/controller-in-lua/" data-title="O controlador em Lua: da equação a diferenças ao laboratório" data-summary="O *control(ref)* do laboratório de controle, com *analogRead* e *pwmWrite*, e o *filter(x)* do laboratório de filtros, lidos linha a linha contra o 2p2z e o PID do curso, com as formas de velocidade e de posição, a saturação, a razão cíclica inicial e os botões.">O controlador em Lua: da equação a diferenças ao laboratório</a>.</li>
+<li>Abra <a href="/control-lab/ball-beam/?lang=pt">Bola e viga</a> e abra o seu último arquivo <code>m6-case0-</code>.</li>
+<li>Tenha à mão o seu projeto A: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">f_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, <code>Kp</code>, <code>Kd</code> e a margem do orçamento dele.</li>
+</ol>
+<h2 id="passo-1-escolher-o-filtro-no-papel">Passo 1: escolher o filtro no papel</h2>
+<p>O exemplo <code>PD com filtro</code> move a velocidade filtrada, a cada amostra, de uma fração <code>BETA</code> da distância dela até <code>A1</code>. Em baixa frequência, ele age como um filtro passa-baixas de primeira ordem com constante de tempo de cerca de</p>
+<div class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>τ</mi><mi>f</mi></msub><mo>=</mo><msub><mi>T</mi><mi>s</mi></msub><mtext> </mtext><mfrac><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow><mi>β</mi></mfrac></mrow><annotation encoding="application/x-tex">\tau_f = T_s\,\frac{1 - \beta}{\beta}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2519em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>Aqui <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span></span> é <code>BETA</code>, não o desnível. A fase do controlador em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\omega_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> passa a ser</p>
+<div class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>arg</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><msub><mi>K</mi><mi>P</mi></msub><mo>+</mo><mfrac><mrow><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>K</mi><mi>D</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>τ</mi><mi>f</mi></msub></mrow></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\arg\left(K_P + \frac{j\omega_c K_D}{1 + j\omega_c\tau_f}\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4221em;vertical-align:-0.9721em;"></span><span class="mop">ar<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">D</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></div>
+<p>O filtro tira a diferença entre o seu avanço <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow><annotation encoding="application/x-tex">\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">φ</span></span></span></span></span> e essa fase. Um <code>BETA</code> menor significa menos ruído e mais atraso. <strong>Em passos de 0.01, escolha o menor <code>BETA</code> que ainda deixa pelo menos 30° no orçamento do projeto A, sem arredondar o resultado antes.</strong> Use os ganhos das fórmulas da sessão 2 antes de arredondar; as duas casas decimais são para o simulador. Escreva a fase que ele tira em &quot;Fase que o filtro escolhido tira (°, positiva)&quot;.</p>
+<details class="callout tip"><summary>Pista para o filtro</summary>
+<p>Quantos graus o filtro pode tirar antes que o orçamento de A chegue a 30°? A fase acima é <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arctan</mi><mo>⁡</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">(</mo><msub><mi>K</mi><mi>P</mi></msub><msub><mi>τ</mi><mi>f</mi></msub><mo>+</mo><msub><mi>K</mi><mi>D</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msub><mi>K</mi><mi>P</mi></msub><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo>−</mo><mi>arctan</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>τ</mi><mi>f</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\arctan\bigl(\omega_c(K_P\tau_f + K_D)/K_P\bigr) - \arctan(\omega_c\tau_f)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mop">arctan</span><span class="mopen"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">D</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="delimsizing size1">)</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop">arctan</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>. Teste <code>BETA</code> = 0.5 e 0.25 e depois estreite o intervalo.</p>
+</details>
+<h2 id="passo-2-tres-corridas-com-ruido">Passo 2: três corridas com ruído</h2>
+<p>Escolha <code>PD com filtro</code> e digite os ganhos de S2-A. Ponha a referência de 0 a 100 mm, o degrau em 1 s, &quot;Duração (s)&quot; em 10, &quot;Desnível da base, β (°)&quot; em 0 e &quot;Semente do ruído&quot; em 1. Ligue &quot;Ruído do sensor&quot; e deixe as outras chaves como estavam.</p>
+<p>Grave <strong>S3-A</strong> com <code>BETA</code> = 1 (sem filtro), <strong>S3-B</strong> com o seu <code>BETA</code> e <strong>S3-C</strong> com <code>BETA</code> = 0.1. Preveja antes de cada uma:</p>
+<blockquote>
+<p>Com o ruído do sensor ligado, como vai ficar o comando sem filtro, com o seu filtro e com <code>BETA</code> = 0.1? Quanta fase cada filtro custa?</p>
+</blockquote>
+<p>Leia &quot;Desvio padrão do comando, última metade&quot; e &quot;Sobressinal&quot;. Copie para a folha de medidas os desvios de S3-A e S3-B.</p>
+<details class="callout tip"><summary>Pista 1</summary>
+<p>Que termo do comando multiplica a diferença entre duas amostras ruidosas?</p>
+</details>
+<h2 id="passo-3-o-degrau-que-satura">Passo 3: o degrau que satura</h2>
+<p>Desligue &quot;Ruído do sensor&quot;. Mantenha os ganhos e o <code>BETA</code> de S3-B. Use um degrau simétrico, de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">-a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord mathnormal">a</span></span></span></span></span> a <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">+a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord mathnormal">a</span></span></span></span></span>, para as duas pontas ficarem dentro das referências permitidas. Tome <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></span> em milímetros inteiros, o degrau do sensor: ponha &quot;Posição inicial (mm)&quot; e &quot;Referência antes do degrau (mm)&quot; em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">-a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord mathnormal">a</span></span></span></span></span> e &quot;Referência depois do degrau (mm)&quot; em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">+a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord mathnormal">a</span></span></span></span></span>. Sem a posição inicial, a bola não está em repouso no degrau.</p>
+<p>Escreva a previsão de <strong>S3-D</strong> antes de explorar e deixe-a no campo:</p>
+<blockquote>
+<p>Que termo de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span></span> age no instante do degrau? Use-o para calcular, a partir do seu <code>Kp</code>, o menor degrau, a partir do repouso, que chega a <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>u</mi><mi mathvariant="normal">∣</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|u| = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">u</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>.</p>
+</blockquote>
+<p>Comece com <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></span> cerca de 10 mm abaixo da metade do degrau previsto e aumente de 1 em 1 mm. Se essa corrida já saturar, desça. Acompanhe &quot;Amostras com o comando limitado&quot;. Grave como S3-D a primeira corrida em que esse número não for zero. O degrau é <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">2a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal">a</span></span></span></span></span>. Escreva-o na folha de medidas.</p>
+<details class="callout tip"><summary>Pista 2</summary>
+<p>No instante do degrau, a bola está em repouso, então a velocidade é zero. De que tamanho é o erro, e o que o <code>Kp</code> faz com ele?</p>
+</details>
+<h2 id="encerrar-os-passos">Encerrar os passos</h2>
+<p>Na conclusão de S3-B, complete:</p>
+<blockquote>
+<p>Escolho <code>BETA</code> = ___: ele reduz o ruído do comando em ___ e custa ___ graus.</p>
+</blockquote>
+<p>Na conclusão de S3-D, complete:</p>
+<blockquote>
+<p>Previ um degrau de ___ mm e medi ___ mm. A diferença vem de ___.</p>
+</blockquote>
+<details class="callout answer"><summary>Gabarito: abra depois das suas conclusões</summary>
+<p>Para <code>Kp</code> = 3.55, <code>Kd</code> = 1.58, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mn>0.55</mn></mrow><annotation encoding="application/x-tex">f_c = 0.55</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.55</span></span></span></span></span> Hz e um orçamento de 41.3°, o critério dá <code>BETA</code> = 0.21, com <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>f</mi></msub><mo>=</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">\tau_f = 75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">75</span></span></span></span></span> ms:</p>
+<table>
+<thead>
+<tr>
+<th>Corrida</th>
+<th><code>BETA</code></th>
+<th>Desvio do comando</th>
+<th>Fase que o filtro tira</th>
+<th>Orçamento que sobra</th>
+<th>Sobressinal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S3-A</td>
+<td>1</td>
+<td>0.065</td>
+<td>0°</td>
+<td>41.3°</td>
+<td>14.9 %</td>
+</tr>
+<tr>
+<td>S3-B</td>
+<td>0.21</td>
+<td>0.012</td>
+<td>10.6°</td>
+<td>30.6°</td>
+<td>14.3 %</td>
+</tr>
+<tr>
+<td>S3-C</td>
+<td>0.1</td>
+<td>0.009</td>
+<td>23.7°</td>
+<td>17.6°</td>
+<td>24.7 %</td>
+</tr>
+</tbody>
+</table>
+<p>Os desvios valem para a semente 1. Outras sementes dão outras leituras: da semente 0 à 4095, a maior variação foi de cerca de 30 %. S3-B reduz o ruído cinco vezes. S3-C o reduz só um pouco mais e paga outros 13° por isso.</p>
+<p>O orçamento deixa 30.6°, mas a malha amostrada exata tem 28.8° de margem.</p>
+<p>Com outros projetos da faixa, o critério dá um <code>BETA</code> de 0.15 a 0.28.</p>
+<p><strong>S3-D.</strong> Só o termo proporcional age no degrau, então o limite é <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msub><mi>K</mi><mi>P</mi></msub><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>3.55</mn><mo>=</mo><mn>0.282</mn></mrow><annotation encoding="application/x-tex">1/K_P = 1/3.55 = 0.282</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/3.55</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.282</span></span></span></span></span> m. A primeira corrida que satura vai de −141 a 141 mm, um degrau de 282 mm, com 4 amostras limitadas. Aceite 2 mm. Com outros projetos, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msub><mi>K</mi><mi>P</mi></msub></mrow><annotation encoding="application/x-tex">1/K_P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> vai de 225 a 372 mm.</p>
+<p>Se você atribuiu a saturação ao ruído, pergunte-se que chave mudou entre S3-B e S3-D.</p>
+</details>
+<p><strong>Siga para a transferência quando</strong> a sua escolha de <code>BETA</code> citar o ruído e a fase. Aperte &quot;Salvar arquivo do M6&quot;.</p>
+<h2 id="transferencia">Transferência</h2>
+<p>Aqui não há pistas nem gabarito.</p>
+<blockquote>
+<p>A base está desnivelada em 0.5°. A bola tem de se acomodar, com erro final abaixo de 3 mm. Que controlador você entrega, e quanto ele custa?</p>
+</blockquote>
+<p>Escolha <code>Cascata com ação integral</code>. Com o projeto A, ponha <code>Kx</code> = <code>Kp</code>/<code>Kd</code>, <code>Kv</code> = <code>Kd</code> e o <code>BETA</code> de S3-B. Com <code>Ki</code> = 0, é o seu PD, salvo pelo limite de velocidade <code>VMAX</code>. Nas duas corridas, ponha o desnível em 0.5°, a posição inicial em 0, a referência de 0 a 100 mm, o degrau em <strong>10 s</strong> e a duração em 20 s. Deixe o ruído e a zona morta desligados.</p>
+<ol>
+<li>
+<p><strong>T-A</strong>, com <code>Ki</code> = 0. Preveja de que lado da referência a bola para e o tamanho do erro. Grave a corrida. Copie &quot;Referência − posição, média da última metade&quot;, com o sinal, para &quot;Referência − posição final, com o PD (mm)&quot;. Diga em palavras de que lado a bola está.</p>
+</li>
+<li>
+<p>Depois da conclusão de T-A, aperte &quot;Salvar arquivo do M6&quot; antes de sair da página e leia &quot;Um desnível constante&quot; e o exercício 3 em <a class="note-link" href="/pt/digital-control/double-integrator/#um-desnivel-constante" data-title="O duplo integrador" data-summary="Uma planta cujo comando determina uma aceleração, como uma bola sobre uma viga: a fase dela, o que a realimentação proporcional faz com os polos, como somar o orçamento de fase de um PD e como um desnível constante entra na malha.">o duplo integrador</a>.</p>
+</li>
+<li>
+<p><strong>T-B</strong>, com um <code>Ki</code> à sua escolha. No cruzamento, a integral tira <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arctan</mi><mo>⁡</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>K</mi><mi>I</mi></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msub><mi>K</mi><mi>V</mi></msub><mtext> </mtext><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\arctan\bigl(K_I/(K_V\,\omega_c)\bigr)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mop">arctan</span><span class="mopen"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">V</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="delimsizing size1">)</span></span></span></span></span></span>. Preveja:</p>
+<blockquote>
+<p>Com o seu <code>Ki</code>, que erro final e que custo em fase você espera?</p>
+</blockquote>
+<p>Grave a corrida e preencha os dois últimos campos de &quot;Base desnivelada&quot;.</p>
+</li>
+<li>
+<p>Se preferir outro modo de atender o limite, grave-o também, como <strong>T-C</strong>, com a previsão dele.</p>
+</li>
+</ol>
+<p>Em &quot;Sua decisão, e por quê&quot;, escreva a sua escolha e marque as corridas que a sustentam. Uma resposta completa tem:</p>
+<ul>
+<li>o lado e o tamanho do erro com o PD, previstos e depois medidos;</li>
+<li>uma solução que se acomoda e atende os 3 mm, com a corrida que mostra isso;</li>
+<li>quanto a solução custa, em números;</li>
+<li>uma condição que você não testou.</li>
+</ul>
+<p>Aperte &quot;Salvar arquivo do M6&quot;. Ele é a sua entrega, salvo se você fizer a sessão opcional, <a class="note-link" href="/pt/lab-guides/m6-measure-in-noise/" data-title="M6, sessão 4: a escolha da amplitude de uma medição" data-summary="Sessão opcional na página Bola e viga: meça a planta com o ruído do sensor ligado, primeiro com uma amplitude para todas as frequências e depois com uma amplitude para cada uma, e explique cada ponto recusado.">M6, sessão 4: a escolha da amplitude de uma medição</a>.</p>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trilha: M6: bola e viga (fim da nota)" data-trail="m6-ball-beam"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m6-ball-beam/">M6: bola e viga</a></span><span class="trail-step">passo 4 de 4 · +1 opcional</span><span class="trail-nav"><a href="/pt/lab-guides/m6-lead-budget/?trail=m6-ball-beam" title="M6, sessão 2: um orçamento de fase para o PD">← anterior<span class="sr-only">: M6, sessão 2: um orçamento de fase para o PD</span></a><a class="trail-optional" href="/pt/lab-guides/m6-measure-in-noise/?trail=m6-ball-beam" title="M6, sessão 4: a escolha da amplitude de uma medição">opcional: M6, sessão 4: a escolha da amplitude de uma medição</a><span class="trail-end">fim da trilha</span><a href="/pt/lab-guides/m6-ball-beam/">voltar à trilha</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>Veja também</h2><p><a class="note-link" href="/pt/digital-control/derivative-kick/" data-title="Chute derivativo e derivativo na medida" data-summary="Num degrau da referência, o termo derivativo calculado sobre o erro salta num só período e pode saturar a razão cíclica; derivar a medida tira a referência desse termo.">Chute derivativo e derivativo na medida</a> · <a class="note-link" href="/pt/digital-control/anti-windup/" data-title="*Anti-windup* e saturação da razão cíclica" data-summary="Quando a razão cíclica bate no limite, o integrador não pode continuar acumulando erro: grampo do integrador, forma de velocidade do 2p2z e *back-calculation*."><em>Anti-windup</em> e saturação da razão cíclica</a></p></section><section class="backlinks"><h2>Usado em</h2><ul><li><a class="note-link" href="/pt/lab-guides/m6-lead-budget/" data-title="M6, sessão 2: um orçamento de fase para o PD" data-summary="Na página Bola e viga, calcule Kp e Kd a partir de um cruzamento e de um ângulo de avanço, some a margem de fase parcela por parcela para dois cruzamentos, rode os dois projetos e compare um deles com a planta medida.">M6, sessão 2: um orçamento de fase para o PD</a></li><li><a class="note-link" href="/pt/lab-guides/m6-measure-in-noise/" data-title="M6, sessão 4: a escolha da amplitude de uma medição" data-summary="Sessão opcional na página Bola e viga: meça a planta com o ruído do sensor ligado, primeiro com uma amplitude para todas as frequências e depois com uma amplitude para cada uma, e explique cada ponto recusado.">M6, sessão 4: a escolha da amplitude de uma medição</a></li><li><a class="note-link" href="/pt/lab-guides/m7-minimum-gain/" data-title="M7, sessão 1: um PD para um corpo que cai" data-summary="Na página Robô de autoequilíbrio, preveja e meça o efeito de cada ganho na inclinação, projete um PD e depois rode o mesmo PD com a tensão que os motores perdem com a velocidade. Cada corrida gravada parte de uma previsão escrita.">M7, sessão 1: um PD para um corpo que cai</a></li><li><a class="note-link" href="/pt/lab-guides/m8-seesaw-mixing/" data-title="M8, sessão 1: um PD, dois empuxos comuns" data-summary="Na página Drone no plano, projete um PD para uma barra com dois rotores presa por um pivô, rode-o com dois empuxos comuns e depois rode um código que pede um empuxo e um momento. Cada corrida gravada parte de uma previsão escrita.">M8, sessão 1: um PD, dois empuxos comuns</a></li></ul></section><section class="backlinks"><h2>Nas trilhas</h2><p><a class="note-link" href="/pt/lab-guides/m6-ball-beam/" data-title="M6: bola e viga" data-summary="Módulo M6 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre o caso 0, uma bola virtual numa viga inclinada por um servo: malha aberta, controle proporcional, um PD com o seu orçamento de fase, ruído do sensor, os limites do comando e uma base desnivelada. Cada corrida gravada parte de uma previsão escrita.">M6: bola e viga</a></p></section><p class="tags"><span>#lab-guide</span> <span>#bola-e-viga</span> <span>#ruído</span> <span>#pid</span> <span>#saturação</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

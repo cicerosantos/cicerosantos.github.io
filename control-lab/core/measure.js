@@ -64,6 +64,8 @@ export function correlate(x, from, N, f, T, window = "rect") {
   return cx(2 * re / norm, 2 * im / norm);
 }
 
+// The largest |x| from index skip on, by a loop: a spread of a long record (tens of thousands of samples) overflows the call stack, in a worker sooner
+const peakOf = (x, skip) => { let m = 0; for (let k = skip; k < x.length; k++) m = Math.max(m, Math.abs(x[k])); return m; };
 const point = (f, H) => ({ f, H, db: magDb(H), deg: phaseDeg(H) });
 
 // Seconds to wait before the window: the one given, else the plant's settleTime (open loop only).
@@ -81,7 +83,7 @@ export function measureOpenLoop({ plant, Ts, f, amp = 1, periods = 10, wait, win
   // H is the plant's (Y over what it received); delayed is Y over the controller's own output, which
   // carries the computation delay too, as G_zoh·z^−delay
   const Uc = correlate(run.u, skip, s.N, s.f, Ts, window);
-  return { ...point(s.f, cdiv(Y, U)), delayed: point(s.f, cdiv(Y, Uc)), peak: Math.max(...run.ua.slice(skip).map(Math.abs)), run };
+  return { ...point(s.f, cdiv(Y, U)), delayed: point(s.f, cdiv(Y, Uc)), peak: peakOf(run.ua, skip), run };
 }
 
 // Closed loop: the reference amp·sin(2πf·kT) through the controller (a fresh one: it keeps state).
@@ -90,7 +92,7 @@ export function measureClosedLoop({ plant, controller, Ts, f, amp = 1, periods =
   const run = simulate({ plant, controller, ref: k => amp * Math.sin(2 * Math.PI * s.f * k * Ts), Ts, n: skip + s.N, delay, seed });
   const R = correlate(run.ref, skip, s.N, s.f, Ts, window), Y = correlate(run.y, skip, s.N, s.f, Ts, window), U = correlate(run.ua, skip, s.N, s.f, Ts, window);
   return {
-    f: s.f, peak: Math.max(...run.ua.slice(skip).map(Math.abs)), run,
+    f: s.f, peak: peakOf(run.ua, skip), run,
     closed: point(s.f, cdiv(Y, R)), control: point(s.f, cdiv(U, R)), plant: point(s.f, cdiv(Y, U)), loop: point(s.f, cdiv(Y, csub(R, Y))),
   };
 }

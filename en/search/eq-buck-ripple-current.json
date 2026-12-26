@@ -1,0 +1,1 @@
+{"version":"dc8e1ffe9fe0d833","texts":["\\[\\Delta i_L = \\frac{(V_{in} - V_o)\\,D}{L\\,f_s} = \\frac{V_o\\,(1 - D)}{L\\,f_s}\\] \\(\\Delta i_L\\) is the peak-to-peak ripple, \\(L\\) the inductance and \\(f_s = 1/T_s\\) the switching frequency. The first form comes from the interval in which the switch conducts; the second, from the interval in which it is open."]}

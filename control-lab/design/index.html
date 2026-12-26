@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<title data-t="ds.page">Controller design from the model</title>
+<meta name="description" content="Give the buck's parameters, write the controller, and read the loop on the averaged and the exact sampled model: every crossover, the margins, the four corners and the Lua for the simulator." data-t-content="ds.description">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/pcl/traces.css?v=246e68c19d">
+<link rel="stylesheet" href="/assets/notes/widgets/widgets.css?v=df4aad2dbf" data-widgets-css>
+<link rel="stylesheet" href="/control-lab/control-lab.css?v=ada2e37955">
+<link rel="stylesheet" href="/control-lab/analyzer.css?v=35743bc16d">
+<link rel="stylesheet" href="/control-lab/design.css?v=0a184fc4b4">
+<!-- the language, English or Portuguese, chosen before the page is drawn; i18n.js translates it -->
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script src="/assets/site.js?v=f297268e26"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/control-lab/design.js?v=8607bfe2f1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page ctl-page an-page ds-page m1-print-only">
+    <header>
+      <h1 data-t="ds.page">Controller design from the model</h1>
+      <section class="case-banner" id="case" aria-label="Active case" data-t-aria="case.aria"></section>
+      <p data-t="ds.intro" data-case-text>Give the buck's parameters, write the controller (a form, zeros and poles, or an expression in s) and read the loop: the design view on the averaged model with the modulator's delay, the verdict on the exact sampled plant, every crossover with its phase margin, the four corners and the Lua to run in the simulator. The model is checked against the simulator only for the lab's buck.</p>
+      <p><a href="/control-lab/" data-t="ds.back">Back to the simulator</a> · <a href="/control-lab/analyzer/" data-t="ds.analyzer">Measure the plant in the frequency-response analyzer</a></p>
+      <details class="cheat">
+        <summary data-t="ds.cheat">Two views, the discretization, and what to trust</summary>
+        <div class="cheat-body">
+          <p data-t="ds.cheat.views">The design view is T(s) = C(s)·Gvd(s)·e^(−sτ): the controller as you wrote it in s, the averaged power stage and the delay the modulator adds (centred pulse: 1.5·Ts + dt/2 = 7.525 µs; trailing edge: (1 + D)·Ts). It is the curve to design on. The verdict is T(z) = C(z)·G(z): the controller discretized by the method below, on the exact sampled-data plant (one period of latency, the pulse's placement and every replica of the plant at f ± k·fs included). Stability and the closed-loop poles are the verdict's: they are what the firmware does.</p>
+          <p data-t="ds.cheat.disc">Matching (the course's default) sends each root at −ω to e^(−ω·Ts) and keeps the gain at low frequency; Tustin and backward and forward Euler substitute s. Near the crossover they differ by degrees of phase: backward Euler loses margin, and forward Euler seems to gain it (48.1° for the course's 2p2z on case 0's buck), but that is the margin of a C(z) that is not the C(s) you designed: a pole faster than 2/Ts rad/s (63.7 kHz) leaves the unit circle, and the course's 60 kHz pole lands at z = −0.885. The view without the delay is hidden by default because it is a trap: it shows a margin the converter does not have.</p>
+          <p data-t="ds.cheat.trust" data-case-text>The averaged model and the sampled one were checked against the simulator for the lab's buck (24 V to 9 V, 22 µH, 47 µF, 200 kHz). With other parameters the page is a sandbox: the numbers are the model's and have not been checked, and the model assumes the inductor current stays positive (the warning appears when its valley reaches zero: the current then changes sign within the period). The simulator keeps running the lab's buck whatever is written here.</p>
+        </div>
+      </details>
+    </header>
+    <p class="an-status ds-summary" id="summary" role="status" aria-live="polite"></p>
+
+    <section class="filebar" aria-label="Files" data-t-aria="m1.files">
+      <button type="button" id="open-delivery" class="quiet" data-t="m1.open">Open a file</button>
+      <button type="button" id="print" class="quiet" data-t="m1.print">Print</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <p class="verdict" id="verdict" role="status" hidden></p>
+    </section>
+
+    <div class="an-lab ds-lab">
+      <div class="an-side">
+        <section class="an-box" id="plant-box" aria-labelledby="plant-h">
+          <div class="ds-head"><h2 id="plant-h" data-t="ds.h.plant">Plant</h2></div>
+          <details class="cheat ds-help"><summary data-t="ds.help">Help</summary><div class="cheat-body"><p data-t="ds.help.plant">Type a number with a prefix if you like: 22u is 22 µH, 200k is 200 kHz, 30m is 30 mΩ. rl is the inductor's resistance and ron the switch's, in series. Changing a field turns the source to these parameters; the first option puts the lab's values back. With the analyzer's fit as the source the fields give way to the fit.</p></div></details>
+          <div class="an-grid">
+            <div class="an-field an-wide"><label for="source" data-t="ds.source">Source of the plant</label>
+              <select id="source"><option value="lab" data-t="ds.source.lab">The simulator's buck</option><option value="params" data-t="ds.source.params">These parameters</option><option value="fit" data-t="ds.source.fit" disabled>The analyzer's fit</option></select>
+              <p class="an-help" id="fit-hint"><span data-t="ds.fit.none">Measure the plant and fit it in the analyzer, and the fit appears here.</span> <a href="/control-lab/analyzer/" data-t="ds.fit.link">Open the analyzer</a></p></div>
+            <div class="an-field an-wide" id="fit-box" hidden><dl class="ds-dl" id="fit-info"></dl><p class="an-help" id="fit-note"></p></div>
+            <div class="an-field"><label for="p-vin" data-t="ds.f.vin">Input voltage Vin (V)</label><input id="p-vin" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-vout" data-t="ds.f.vout">Output voltage Vout (V)</label><input id="p-vout" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-load" data-t="ds.f.load">Load R (Ω)</label><input id="p-load" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-L" data-t="ds.f.L">Inductance L (H)</label><input id="p-L" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-rl" data-t="ds.f.rl">Inductor resistance rl (Ω)</label><input id="p-rl" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-ron" data-t="ds.f.ron">Switch resistance ron (Ω)</label><input id="p-ron" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-C" data-t="ds.f.C">Capacitance C (F)</label><input id="p-C" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-esr" data-t="ds.f.esr">Capacitor ESR (Ω)</label><input id="p-esr" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-fsw" data-t="ds.f.fsw">Switching frequency fsw (Hz)</label><input id="p-fsw" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="p-dt" data-t="ds.f.dt">Dead time (s)</label><input id="p-dt" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="an-field an-wide"><label for="p-modulator" data-t="ds.f.modulator">Modulator</label>
+              <select id="p-modulator"><option value="centred" data-t="ds.mod.centred">Centred pulse (the lab's)</option><option value="trailing" data-t="ds.mod.trailing">Trailing edge (the power labs')</option></select></div>
+          </div>
+          <p class="an-error" id="plant-error" role="alert" hidden></p>
+          <div class="an-actions"><button type="button" id="reset" class="quiet" data-t="ds.reset">Reset to the lab's values</button></div>
+          <p class="ds-badge" id="badge" role="status"></p>
+          <ul class="ds-warn" id="plant-warn"></ul>
+          <h3 id="gvd-title" data-t="ds.gvd.title">Gvd(s), the averaged model</h3>
+          <p class="an-help ds-formula" id="gvd-formula" data-t="ds.gvd.formula">Gvd(s) = k·(1 + s/ωz) / (1 + s/(Q·ω0) + s²/ω0²)</p>
+          <dl class="ds-dl" id="gvd"></dl>
+        </section>
+
+        <section class="an-box" id="controller-box" aria-labelledby="controller-h">
+          <div class="ds-head"><h2 id="controller-h" data-t="ds.h.controller">Controller</h2></div>
+          <details class="cheat ds-help"><summary data-t="ds.help">Help</summary><div class="cheat-body"><p data-t="ds.help.controller">Forms take the course's frequencies in Hz; the 2p2z gain k is the firmware's b0. Zeros and poles take Hz too: a positive number is a root in the left half-plane, a negative one a root in the right half-plane, and f@ζ is a pair (5k@0.3; a right half-plane pair has a negative ζ, 5k@-0.3). 0 is an integrator only among the poles; among the zeros it is a factor s. The expression is in s, in rad/s, with the constants you define: K*(1+s/wz)^2/(s*(1+s/wp)). The gain button puts the verdict's crossover at fc. On case 0 the PID starts with the course's 2p2z written as KP, KI, KD and TF: the same zeros and pole, hence the same loop (39.5°), and any gain you change leaves it; on the other cases it starts with those zeros and pole and a lower gain; the PI starts from arbitrary values.</p></div></details>
+          <div id="entry-choice"></div>
+          <div class="ds-entry" id="entry-forms">
+            <div class="an-grid">
+              <div class="an-field an-wide"><label for="c-form" data-t="ds.form">Form</label>
+                <select id="c-form"><option value="2p2z" data-t="ds.form.2p2z">2p2z: integrator, two zeros, a pole</option><option value="pi" data-t="ds.form.pi">PI</option><option value="pid" data-t="ds.form.pid">PID</option></select></div>
+              <div class="ds-fields" data-form="2p2z"><div class="an-field"><label for="c-fz1" data-t="ds.c.fz1">Zero 1 (Hz)</label><input id="c-fz1" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="c-fz2" data-t="ds.c.fz2">Zero 2 (Hz)</label><input id="c-fz2" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="c-fp" data-t="ds.c.fp">Pole (Hz)</label><input id="c-fp" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="c-k" data-t="ds.c.k">Gain k (b0 of the firmware)</label><input id="c-k" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div></div>
+              <div class="ds-fields" data-form="pi"><div class="an-field"><label for="c-pi-kp" data-t="ds.c.kp">KP (duty per V)</label><input id="c-pi-kp" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="c-pi-ki" data-t="ds.c.ki">KI (duty per V·s)</label><input id="c-pi-ki" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div></div>
+              <div class="ds-fields" data-form="pid"><div class="an-field"><label for="c-kp" data-t="ds.c.kp">KP (duty per V)</label><input id="c-kp" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="c-ki" data-t="ds.c.ki">KI (duty per V·s)</label><input id="c-ki" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="c-kd" data-t="ds.c.kd">KD (duty·s per V)</label><input id="c-kd" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div><div class="an-field"><label for="c-tf" data-t="ds.c.tf">TF (s)</label><input id="c-tf" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div></div>
+            </div>
+          </div>
+          <div class="ds-entry" id="entry-zpk" hidden>
+            <div class="an-grid">
+              <div class="an-field an-wide"><label for="z-zeros" data-t="ds.z.zeros">Zeros (Hz)</label><input id="z-zeros" type="text" spellcheck="false" autocomplete="off" aria-describedby="z-hint"></div>
+              <div class="an-field an-wide"><label for="z-poles" data-t="ds.z.poles">Poles (Hz)</label><input id="z-poles" type="text" spellcheck="false" autocomplete="off" aria-describedby="z-hint"></div>
+              <div class="an-field"><label for="z-gain" data-t="ds.z.gain">Gain</label><input id="z-gain" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+              <div class="an-field"><label for="z-form" data-t="ds.z.form">The gain multiplies</label><select id="z-form"><option value="normalized" data-t="ds.z.normalized">(1 + s/ω) factors, s for an integrator</option><option value="monic" data-t="ds.z.monic">(s − root) factors</option></select></div>
+              <span class="an-hint an-wide" id="z-hint" data-t="ds.z.hint">Separated by spaces or semicolons. 2k is 2 kHz; 0 is an integrator among the poles and a factor s among the zeros; −1k is a root in the right half-plane; 5k@0.3 is a pair with ζ = 0.3 (5k@-0.3 in the right half-plane).</span>
+            </div>
+          </div>
+          <div class="ds-entry" id="entry-expr" hidden>
+            <div class="an-grid">
+              <div class="an-field an-wide"><label for="e-text" data-t="ds.e.text">C(s), s in rad/s</label><input id="e-text" type="text" class="ds-mono" spellcheck="false" autocomplete="off" aria-describedby="e-hint c-caret"></div>
+              <div class="an-field an-wide"><label for="e-consts" data-t="ds.e.consts">Constants</label><input id="e-consts" type="text" class="ds-mono" spellcheck="false" autocomplete="off" aria-describedby="e-hint"></div>
+              <span class="an-hint an-wide" id="e-hint" data-t="ds.e.hint">Numbers with k, M, u, n; pi; + − * / ^ with whole exponents; parentheses. Constants as K=200 wz=12.5k.</span>
+            </div>
+          </div>
+          <div class="an-grid">
+            <div class="an-field"><label for="method" data-t="ds.method">Discretization</label>
+              <select id="method"><option value="matched" data-t="ds.method.matched">Matching (the course's)</option><option value="tustin" data-t="ds.method.tustin">Tustin</option><option value="backward" data-t="ds.method.backward">Backward Euler</option><option value="forward" data-t="ds.method.forward">Forward Euler</option></select></div>
+            <div class="an-field"><label for="fc" data-t="ds.fc">Crossover fc (Hz)</label><input id="fc" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="an-field"><button type="button" id="set-gain" class="quiet" data-t="ds.fc.set">Set the gain for fc</button></div>
+          </div>
+          <pre class="ds-caret" id="c-caret" hidden></pre>
+          <p class="an-error" id="c-error" role="alert" hidden></p>
+          <p class="an-help" id="c-note" role="status"></p>
+          <ul class="ds-warn" id="c-warn"></ul>
+          <h3 data-t="ds.c.title">The controller</h3>
+          <pre class="ds-math" id="c-text" tabindex="0" aria-live="polite"></pre>
+        </section>
+      </div>
+
+      <div class="an-results ds-results">
+        <section class="an-box" id="bode-box" aria-labelledby="bode-h">
+          <div class="ds-head"><h2 id="bode-h" data-t="ds.h.bode">Loop gain</h2></div>
+          <details class="cheat ds-help"><summary data-t="ds.help">Help</summary><div class="cheat-body"><p data-t="ds.help.bode">Dashed: the plant Gvd (with the analyzer's fit as the source: the fit, and its measured points as dots). Blue: the verdict. Grey: the design view. Violet dotted, when the switch is on: the curve without the delay. Circles mark the 0 dB crossings (filled: the verdict's; hollow: the design view's) and diamonds the verdict's −180° crossings. The pointer reads the curves.</p></div></details>
+          <label class="sw"><input type="checkbox" id="nodelay"><span data-t="ds.nodelay">Show the curve without the delay</span></label>
+          <p class="an-help" id="nodelay-hint" data-t="ds.nodelay.hint" hidden>A trap: without the modulator's delay the loop looks 360°·fc·τ better than it is (22° at 8 kHz with τ = 7.525 µs, but only 2.7° at 1 kHz), and a crossover chosen on it lands with less margin.</p>
+          <div class="w-legend an-legend" id="legend" aria-hidden="true"></div>
+          <div id="bode"></div>
+        </section>
+        <section class="an-box" id="margins-box" aria-labelledby="margins-h">
+          <div class="ds-head"><h2 id="margins-h" data-t="ds.h.margins">Margins and stability</h2></div>
+          <details class="cheat ds-help"><summary data-t="ds.help">Help</summary><div class="cheat-body"><p data-t="ds.help.margins">A loop can cross 0 dB more than once (the LC peak): every crossing is listed and the main one, the highest, is the one the margin of the plot is read at. A crossing whose phase is near 0° reads a phase margin near ±180°. The delay margin is the extra delay the loop tolerates; it counts when the closed loop is stable.</p></div></details>
+          <div id="margins"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="an-box ds-code" id="code-box" aria-labelledby="code-h">
+      <div class="ds-head"><h2 id="code-h" data-t="ds.h.code">Code for the simulator</h2></div>
+      <details class="cheat ds-help"><summary data-t="ds.help">Help</summary><div class="cheat-body"><p data-t="ds.help.code">The Lua follows the simulator's contract (reference(A0), analogRead(A0), pwmWrite). With an integrator it is the position form: the coefficients of C(z), the past outputs starting at D0, the duty of the steady state, and the output clamped to 0 … 0.9. Without an integrator (a lead, a lag, a pure gain) it is the deviation form u = D0 + v: v follows C(z) from rest and is clamped so that u stays in 0 … 0.9, so the duty starts at D0 either way. Opening the simulator stores this as its draft "My controller" in this browser, and the address carries no code. The button “Use this design in the M1 file” is what puts the design in the M1 file: nothing is stored by itself, so press it when the design on screen is the one you deliver. “Open in the simulator” does not store it.</p></div></details>
+      <pre class="ds-lua" id="lua" tabindex="0" aria-label="The generated Lua code, read-only" data-t-aria="ds.code.aria"></pre>
+      <p class="an-help" id="code-note"></p>
+      <p class="an-error" id="code-error" role="alert" hidden></p>
+      <div class="an-actions">
+        <button type="button" id="copy" class="quiet" data-t="ds.code.copy">Copy</button>
+        <button type="button" id="download" class="quiet" data-t="ds.code.download">Download .lua</button>
+        <button type="button" id="open-sim" class="run" data-t="ds.code.open">Open in the simulator</button>
+      </div>
+      <div class="an-actions">
+        <button type="button" id="m1-use" class="run" data-t="ds.use">Use this design in the M1 file</button>
+        <span class="an-help" id="m1-use-note" role="status"></span>
+      </div>
+    </section>
+    <section class="an-box m1" id="m1"></section>
+    <section class="m1-sheet" id="m1-sheet" aria-hidden="true"></section>
+  </main>
+</div>
+</body>
+</html>

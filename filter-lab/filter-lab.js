@@ -6,7 +6,7 @@
 //   (b) a sweep of sines, each one measured on its own: the filter's gain at that frequency and amplitude.
 // They agree for a linear filter; when they differ the filter is not linear at this amplitude (the fixed-point
 // example). A reference, the b and a the student expects, is drawn over them and its largest error shown.
-import { LANG, t } from "/assets/pcl/i18n.js";
+import { LANG, t, int } from "/assets/pcl/i18n.js";
 import { Engine } from "/assets/lua/engine.js";
 import { createCodeEditor } from "/assets/lua/code-editor.js";
 import { download, withNewline, readText, kindOf } from "/assets/lua/lab-files.js";
@@ -19,7 +19,8 @@ import { measureFilter, measureFast, diagnose, MeasureError } from "./measure.js
 import { createMeasurer } from "./measurer.js";
 import { referenceFor } from "./refmatch.js";
 import { renamedMessage, missingFilterMessage } from "./oldnames.js";
-import { parseDeclared, clamp } from "./knobs.js";
+import { parseDeclared, clamp, roundValue } from "./knobs.js";
+import { knobLiterals, formatLiteral, applyFileKnobs } from "/assets/lua/knob-code.js";
 import { createPanel } from "./knob-view.js";
 import { build, parse, parseLua, compare, matchesRun, LAB_VERSION } from "./delivery.js";
 import { EXAMPLES, DEFAULT_EXAMPLE, formatList } from "./examples.js";
@@ -31,7 +32,14 @@ const STORE = "pcl-filter-lab";
 const MAX_SHOWN = 2048;      // samples of a time response, at most
 
 // ---- the Lua engine: a worker the page can kill (assets/lua/engine.js) ----
-const newEngine = () => new Engine("/filter-lab/lua-worker.js", { deps: { prelude: "/filter-lab/prelude.lua" } });
+// engineUp: the worker has answered its init, so a measurement needs no "Loading…" before it
+let engineUp = false;
+const newEngine = () => {
+  const made = new Engine("/filter-lab/lua-worker.js", { deps: { prelude: "/filter-lab/prelude.lua" } });
+  engineUp = false;
+  made.ready.then(reply => { if (reply.ok && made === engine) engineUp = true; });
+  return made;
+};
 
 // ---- the page's state ----
 const S = {
@@ -41,7 +49,7 @@ const S = {
   gain: gainRange([]), verdict: null, why: null, offset: false, dropped: 0, droppedRange: null,
   agree: null, refError: null,                                // what the chips say
   hover: null,                                                // the pointed frequency, snapped to a measured one
-  stale: false,
+  stale: false, none: false, failed: false,                   // the last run failed: the charts are the previous result's, or there is none
   cont: true,                                                 // the phase chart: continuous (true) or wrapped to ±180°
 };
 let engine = newEngine();
@@ -49,25 +57,30 @@ const ALL = [...EXAMPLES, MINE];   // the examples, then "My filter"
 const find = id => ALL.find(e => e.id === id);
 let example = find(DEFAULT_EXAMPLE);
 let refDirty = false;
-// the knobs the code declares ({ name, initial, min, max, unit, scale, integer, value }), and the values the student set, by name
+// the knobs the code declares ({ name, initial, min, max, unit, scale, integer, value }). The code holds their values (the number of knob()'s second
+// argument: turning a knob rewrites it); knobValues is only the reserve of a knob whose call cannot be rewritten (knob-code.js), by name
 let knobList = [], knobValues = new Map();
+// where a knob's initial value is read from: the example's own code (a knob it declares), else the code as it was last typed or opened (snapshot);
+// writing: a knob is writing its value into the editor, which is not the student's edit
+let exampleLits = new Map(), snapshot = new Map(), writing = false;
 
 // ---- the editor ----
 // CodeMirror (assets/lua/code-editor.js): numbers, folding, Lua colours, Tab for two spaces (Esc, then Tab, moves on). A code over the
 // limits is refused whole, never cut or half inserted: a paste, a long run of typing and a drop are stopped before they happen.
-const number = n => n.toLocaleString(LANG === "pt" ? "pt-BR" : "en");
 let limitShown = false;
 const editor = createCodeEditor($("editor"), {
   label: t("filter.editor"), describedBy: "hint error",
   names: ["knob", "fs", "f32", "to_q15", "from_q15", "sat16", "asr"],   // what prelude.lua and core.lua add to the student's environment
   accept: checkCode,
-  onRefuse: (problem, { paste }) => { showMessage(t("filter.limit." + problem.kind, number(problem.limit), paste)); limitShown = true; },
+  onRefuse: (problem, { paste }) => { showMessage(t("filter.limit." + problem.kind, int(problem.limit), paste)); limitShown = true; },
   onRun: () => run(),
+  phrases: t("editor.phrases"),
   fullscreen: { enter: t("filter.fullscreen"), exit: t("filter.fullscreen.exit"), run: t("filter.run") },
   onChange() {
+    if (writing) return;   // a knob wrote its number: knobTurned does the rest
     if (limitShown) { limitShown = false; clearError(); }
     editor.clearError();
-    if (!applying) { lastChange = "code"; measurer.invalidate(); quietNotice(); capture(); }
+    if (!applying) { lastChange = "code"; measurer.invalidate(); quietNotice(); readKnobs(); capture(); if (!S.edited && hasResult()) markEdited(); }   // what is on the charts is not of this code
   },
 });
 const markLine = (n, text) => (n ? editor.markError(n, text) : editor.clearError());   // text: what the full-screen bar says of the error
@@ -79,42 +92,42 @@ document.addEventListener("keydown", event => {
 
 // ---- the status, the error ----
 const status = $("status"), statusText = $("status-text"), runButton = $("run"), runText = $("run-text");
-let lastStatus = ["loading", ""], notice = false, noticeTimer = 0;
+let lastStatus = ["loading", ""], notice = false;
 function setStatus(state, text) {
   lastStatus = [state, text];
   if (!(["running", "loading"].includes(state))) stable = [state, text];
   paintStatus();
 }
-// "Restored · Undo" takes the place of "Ready" for a few seconds after the restore button
+// "Restored" and the Undo button take the place of "Ready" after the restore button, and stay until the student does something else (no time limit:
+// the draft it brings back is what the knobs' values are in)
 function paintStatus() {
   const [state, text] = lastStatus, shown = notice && state === "ready";
   status.dataset.state = state;
   statusText.textContent = shown ? t("filter.restored") : text;
   editor.setStatus(state, statusText.textContent);   // the full-screen bar's
-  $("undo").hidden = !shown;
+  $("undo").hidden = !notice;
 }
 function showNotice() {
   notice = true;
-  clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(quietNotice, 8000);
   paintStatus();
 }
 function quietNotice() {
   if (!notice) return;
   notice = false;
   undoing = null;
-  clearTimeout(noticeTimer);
   paintStatus();
 }
+// Run is aria-disabled while it measures, not disabled: the focus stays on it, and a second press (once it is done) measures again
+const busy = () => runButton.getAttribute("aria-disabled") === "true";
 function setBusy(on, label) {
-  runButton.disabled = on;
+  runButton.setAttribute("aria-disabled", String(on));
   runText.textContent = label || t("filter.run");
   editor.setBusy(on, runText.textContent);
 }
 const seconds = ms => (ms < 1000 ? num((ms / 1000).toFixed(2)) : num((ms / 1000).toFixed(1))) + " s";
 
 // Lua's messages in plain words, when it is a kind this page knows; else the message as it is (assets/lua/explain.js).
-const LABELS = { line: n => t("filter.err.line", n), code: () => t("filter.err.code"), sample: n => t("filter.err.sample", n), lua: () => t("filter.err.lua") };
+const LABELS = { line: n => t("filter.err.line", n), code: () => t("filter.err.code"), sample: n => t("filter.err.sample", n - 1), lua: () => t("filter.err.lua") };
 const explain = raw => explainLua(raw, { lang: LANG, labels: LABELS, special: body => {
   if (body === "@nofunction" || body === "@nofunction:filtro") return missingFilterMessage(body.endsWith(":filtro"), editor.getValue());
   if (body.startsWith("@returned:")) {
@@ -126,8 +139,8 @@ const explain = raw => explainLua(raw, { lang: LANG, labels: LABELS, special: bo
 function showError(info) {
   const box = $("error");
   box.replaceChildren(...[el("p", {}, el("strong", { text: info.where + (info.when ? " " + info.when : "") + ". " }), info.text),
-                          info.original ? el("p", { class: "orig" }, el("code", { text: info.original })) : null].filter(Boolean));
-  box.hidden = false;
+                          info.original ? el("p", { class: "orig", lang: "en" },   // Lua's own message is English: marked, and told apart from our sentence
+                            info.explained ? el("span", { lang: LANG === "pt" ? "pt-BR" : "en", text: t("filter.err.orig") + " " }) : null, el("code", { text: info.original })) : null].filter(Boolean));
   $("hint").hidden = true;
   const said = info.where + (info.when ? " " + info.when : "") + ". " + info.text;
   markLine(info.line, said);   // the editor shows the marked line, unfolding a block that hides it
@@ -136,13 +149,13 @@ function showError(info) {
 function showMessage(text) {   // an error that is not the code's: the engine, the time
   const box = $("error");
   box.replaceChildren(el("p", {}, text));
-  box.hidden = false;
   $("hint").hidden = true;
   markLine(0);
   editor.setMessage(text);
 }
 function clearError() {
-  $("error").hidden = true;
+  $("error").replaceChildren();   // the box stays in the page (a live region that is always there is read when it fills), empty
+
   $("hint").hidden = false;
   markLine(0);
 }
@@ -159,9 +172,11 @@ const measurer = createMeasurer({
   full: async () => {
     fullStarted = performance.now();
     if (engine.dead) engine = newEngine();   // a start that failed is tried again
-    setBusy(true, t("filter.loading.short"));
-    setStatus("loading", t("filter.state.loading"));
-    if (!(await engine.ready).ok) throw new MeasureError("engine", "engine");
+    if (!engineUp) {   // the engine is loading: said once, not at every run
+      setBusy(true, t("filter.loading.short"));
+      setStatus("loading", t("filter.state.loading"));
+      if (!(await engine.ready).ok) throw new MeasureError("engine", "engine");
+    }
     setBusy(true, t("filter.running"));
     setStatus("running", t("filter.state.running"));
     return measure();
@@ -192,16 +207,20 @@ const measurer = createMeasurer({
   },
 });
 let discarded = false, lastChange = "other", shownOnce = false;
-// The code changed while it was being measured (the result was thrown away): the charts, if any, are faded, and the status says why
+// whether the page shows any result of a measurement (a verdict with no curve is one)
+const hasResult = () => !!(S.sweep || S.imp || S.verdict);
+// The code changed after what the charts show (or while it was measured, and that result was thrown away): the charts, if any, are faded, and the status says why
 function markEdited() {
   S.edited = true;
-  S.stale = !!S.sweep;
+  S.stale = hasResult();
   S.adjusting = false;
   setStatus("idle", t("filter.state.edited"));
   chips();
+  labels();
   redraw();
 }
 function run() {
+  clearTimeout(pickTimer);
   const problem = checkCode(editor.getValue());   // defence in depth: the worker is never sent more than the limits
   if (problem) { refuse(problem, false); setStatus("error", t("filter.state.error")); return; }
   measurer.full();
@@ -209,6 +228,7 @@ function run() {
 
 // What a failed measurement says: the code's error, a timeout, an engine that failed; the charts stay, faded
 function report(error) {
+  const turned = S.adjusting;   // a knob was being turned: it must still turn, to go back to a value that worked
   if (!(error instanceof MeasureError)) {   // a failure of the page itself: said, never left as "Measuring…"
     showMessage(t("filter.err.internal", String(error && error.message || error)));
     setStatus("error", t("filter.state.failed"));
@@ -234,11 +254,15 @@ function report(error) {
     showError(explain(error.message));
     setStatus("error", t("filter.state.error"));
   }
+  S.failed = !turned && error instanceof MeasureError && !["engine", "fatal"].includes(error.kind);   // the code is at fault (an error, too slow): its knobs stop turning
   if (expected && (matchesRun(expected, inputs()) || matchesRun(expected, { ...inputs(), knobs: expected.knobs }))) { showVerdict("bad", t("filter.file.error", expected.name)); expected = null; }   // knobs the page could not set too
-  S.stale = !!S.sweep;   // the charts show the last good result, faded, and the strip says there is no new one
-  S.edited = false;      // an error is newer than the edit that preceded it: the strip points at the error
+  S.stale = hasResult();   // the charts show the last result, faded, and the strip says there is no new one (none at all: it says there is no measurement)
+  S.none = !S.stale;
+  S.edited = false;        // an error is newer than the edit that preceded it: the strip points at the error
   S.adjusting = false;
+  knobPanel.freeze(S.failed);
   chips();
+  labels();
   redraw();
 }
 
@@ -246,7 +270,8 @@ function report(error) {
 // ---- the result ----
 function show(result) {
   const { fs, amp } = result, d = diagnose(result);
-  S.fs = fs; S.amp = amp; S.stale = false; S.adjusting = false; S.edited = false; S.impFaded = false; shownOnce = true;
+  S.fs = fs; S.amp = amp; S.stale = false; S.none = false; S.failed = false; S.adjusting = false; S.edited = false; S.impFaded = false; shownOnce = true;
+  knobPanel.freeze(false);
   applyKnobs(result.knobs);
   S.xmin = 10 ** Math.floor(Math.log10(fs / TONE_M));
   S.verdict = d.verdict; S.marginal = !!d.marginal; S.why = d.why; S.offset = d.offset; S.dropped = d.dropped; S.total = d.total; S.droppedRange = d.droppedRange; S.agree = d.compare;
@@ -256,7 +281,8 @@ function show(result) {
   S.step = Float64Array.from(result.raw.step, v => v / amp);
   S.hLen = showLength(S.h, MAX_SHOWN);
   S.stepLen = showLength(S.step, MAX_SHOWN);
-  S.hover = null;
+  S.hover = null;   // the pointed frequency was of the measures that were
+  readoutText();
   analyse();
   last = measured();
   if (expected && matchesRun(expected, last)) verdictOf(expected, last.result);   // the file's own measurement: is its result the file's?
@@ -330,17 +356,51 @@ const contOn = () => S.cont && !S.fallback;
 const degOf = series => (contOn() && series.degU ? series.degU : series.deg);
 
 // ---- the chips above the charts: do the measures agree, how far is the reference ----
-const errorText = v => (v === 0 ? "0" : v < 1e-3 ? num(v.toExponential(1)) : num(v.toFixed(v < 10 ? 3 : 1)));
-function chip(type, text, detail) { return el("p", { class: `chip ${type}`, title: detail }, el("i", { class: "mark", "aria-hidden": "true" }), el("span", { text })); }
+// The short text shows an error under a thousandth as "< 0.001"; the exact value is in the detail
+const errorText = (v, short = false) => (v === 0 ? "0" : v < 1e-3 ? (short ? "< 0.001" : num(v.toExponential(1))) : num(v.toFixed(v < 10 ? 3 : 1)));
+const chip = (type, text, detail) => ({ type, text, detail });
 // Three fixed slots, so nothing moves from one run to the next: the verdict, the reference's error, and a quiet note
-// (the zero-input output, the tones left out; several are joined with "·", the full texts in the title).
+// (the zero-input output, the tones left out; several are joined with "·", the full texts in the title). A chip is a button: its detail
+// opens in the line under the strip, which a touch screen or the keyboard could not read in a tooltip.
+const chipBox = $("chips"), chipDetail = $("chip-detail");
+let chipSlots = [], chipKey = "", chipOpen = -1;   // chipOpen: the slot whose detail is shown, or -1
+// "Sweep × reference": the × is a "versus" for the eye; the screen reader is told so
+function chipText(text) {
+  const at = text.indexOf(" × ");
+  return at < 0 ? [text] : [text.slice(0, at + 1), el("span", { "aria-hidden": "true", text: "×" }), el("span", { class: "sr-only", text: t("filter.vs") }), text.slice(at + 2)];
+}
+function chipView(c, i) {
+  const note = c.type === "note";   // the quiet line of the third slot: no box, no mark
+  return el("p", { class: note ? "note-line" : `chip ${c.type}` }, el("button", { type: "button", class: "chip-btn", "data-slot": i, "aria-expanded": String(i === chipOpen), "aria-controls": "chip-detail", title: c.detail },
+    note ? null : el("i", { class: "mark", "aria-hidden": "true" }), el("span", {}, ...chipText(c.text))));
+}
+function paintChips(slots) {
+  chipBox.setAttribute("aria-busy", String(S.adjusting));   // a knob turning: the strip is not read at every step
+  if (chipOpen >= 0 && !slots[chipOpen]?.detail) chipOpen = -1;
+  const key = JSON.stringify([slots, chipOpen]);
+  if (key === chipKey) return;   // the same words: the screen reader is not told again
+  chipKey = key;
+  chipSlots = slots;
+  const focused = document.activeElement?.closest?.(".chip-btn")?.dataset.slot;
+  chipBox.replaceChildren(...slots.map((c, i) => (c ? chipView(c, i) : el("span", { class: "slot", "aria-hidden": "true" }))));
+  chipDetail.textContent = chipOpen >= 0 ? slots[chipOpen].detail : "";
+  if (focused !== undefined) chipBox.querySelector(`.chip-btn[data-slot="${focused}"]`)?.focus();
+}
+chipBox.addEventListener("click", event => {
+  const button = event.target.closest(".chip-btn");
+  if (!button) return;
+  chipOpen = chipOpen === +button.dataset.slot ? -1 : +button.dataset.slot;
+  for (const b of chipBox.querySelectorAll(".chip-btn")) b.setAttribute("aria-expanded", String(+b.dataset.slot === chipOpen));
+  chipDetail.textContent = chipOpen >= 0 ? chipSlots[chipOpen].detail : "";
+  chipKey = JSON.stringify([chipSlots, chipOpen]);
+});
 function chips() {
   if (typeof paintFiles === "function" && saveDelivery) paintFiles();
-  const box = $("chips"), slots = [null, null, null];
-  const empty = () => el("span", { class: "slot", "aria-hidden": "true" });
-  if (S.edited) { slots[0] = chip("info", t("filter.chip.edited"), t("filter.chip.edited.detail")); box.replaceChildren(...slots.map(s => s || empty())); return; }   // the code changed while it was measured
-  if (S.stale) { slots[0] = chip("info", t("filter.chip.stale"), t("filter.chip.stale.detail")); box.replaceChildren(...slots.map(s => s || empty())); return; }   // never the last result as if it were current
-  if (S.adjusting) { slots[0] = chip("info", t("filter.chip.adjusting"), t(S.fastValid ? "filter.chip.adjusting.detail" : "filter.chip.adjusting.hidden")); box.replaceChildren(...slots.map(s => s || empty())); return; }   // a knob is being turned: no verdict yet
+  const slots = [null, null, null];
+  if (S.edited) { slots[0] = chip("info", t("filter.chip.edited"), t("filter.chip.edited.detail")); paintChips(slots); return; }   // the code changed after what the charts show
+  if (S.stale) { slots[0] = chip("info", t("filter.chip.stale"), t("filter.chip.stale.detail")); paintChips(slots); return; }   // never the last result as if it were current
+  if (S.none) { slots[0] = chip("info", t("filter.chip.none"), t("filter.chip.none.detail")); paintChips(slots); return; }   // an error before any measurement
+  if (S.adjusting) { slots[0] = chip("info", t("filter.chip.adjusting"), t(S.fastValid ? "filter.chip.adjusting.detail" : "filter.chip.adjusting.hidden")); paintChips(slots); return; }   // a knob is being turned: no verdict yet
   const verdict = S.verdict, notes = [];
   const gap = S.agree && (S.agree.db >= AGREE_DB || S.agree.deg >= AGREE_DEG) ? S.agree : null;
   const measured = S.total - S.dropped, mostly = !S.marginal && S.total > 0 && S.dropped > S.total / 2 && !["unstable", "zero", "dead"].includes(verdict);
@@ -356,11 +416,11 @@ function chips() {
     slots[0] = gap ? chip("warn", t("filter.chip.differ", num(gap.db.toFixed(1))), t(S.why === "sweep" ? "filter.chip.differ.detail" : "filter.chip.differ.linearity", num(gap.db.toFixed(1)), hz(gap.f)))
                    : chip("warn", t("filter.chip.nonlinear"), t("filter.chip.nonlinear.detail"));
   } else if (verdict === "short") slots[0] = chip("info", t("filter.chip.short"), t("filter.chip.short.detail"));
-  else if (verdict === "agree" && S.agree) slots[0] = chip("ok", t("filter.chip.agree", errorText(S.agree.db)), t("filter.chip.agree.detail", errorText(S.agree.db), errorText(S.agree.deg)));
+  else if (verdict === "agree" && S.agree) slots[0] = chip("ok", t("filter.chip.agree", errorText(S.agree.db, true)), t("filter.chip.agree.detail", errorText(S.agree.db), errorText(S.agree.deg)));
   if (!S.refApplies && !refDirty) slots[1] = chip("info", t("filter.chip.refna"), t("filter.chip.refna.detail"));
   else if (S.refError?.sweep) {
     const s = S.refError.sweep, i = S.refError.impulse;
-    slots[1] = chip("versus", t("filter.chip.ref", errorText(s.db), errorText(s.deg)),
+    slots[1] = chip("versus", t("filter.chip.ref", errorText(s.db, true), errorText(s.deg, true)),
                     t("filter.chip.ref.detail", errorText(s.db), errorText(s.deg)) + (i ? t("filter.chip.ref.impulse", errorText(i.db), errorText(i.deg)) : ""));
   }
   if (example.minFs && S.fs < example.minFs) notes.push([t("filter.chip.minfs", hz(example.minFs)), t("filter.chip.minfs.detail", hz(example.minFs))]);
@@ -369,8 +429,8 @@ function chips() {
     const [lo, hi] = S.droppedRange;
     notes.push([t("filter.chip.dropped", S.dropped, hz(lo), hz(hi)), t("filter.chip.dropped.detail", S.dropped, hz(lo), hz(hi))]);
   }
-  if (notes.length) slots[2] = el("p", { class: "note-line", title: notes.map(n => n[1]).join(" ") }, notes.map(n => n[0]).join(" · "));
-  box.replaceChildren(...slots.map(s => s || empty()));
+  if (notes.length) slots[2] = chip("note", notes.map(n => n[0]).join(" · "), notes.map(n => n[1]).join(" "));
+  paintChips(slots);
 }
 
 // ---- the charts ----
@@ -378,10 +438,21 @@ const plots = $("plots");
 const legendRow = el("div", { class: "w-legend keys" },
   ...[["--vout", t("filter.key.impulse"), "solid"], ["--trigger", t("filter.key.sweep"), "ring"], ["--text", t("filter.key.ref"), "dashed"]].map(([color, text, style]) =>
     el("span", {}, el("i", { class: "w-key " + style, style: `--c: var(${color})` }), text)));
-const readout = el("p", { class: "readout", "aria-hidden": "true" });
+const readout = el("p", { class: "readout" });
+// what a key press on a chart reads out, said once the cursor has stopped (not at every step of a held arrow)
+const readLive = el("p", { class: "sr-only", "aria-live": "polite" });
+let liveTimer = 0;
+const announce = () => { clearTimeout(liveTimer); liveTimer = setTimeout(() => { readLive.textContent = [...readout.children].map(e => e.textContent.trim()).join(". "); }, 300); };
 const charts = el("div", { class: "charts" });
 const timeRow = el("div", { class: "time-row" });
 $("toolrow").prepend(legendRow);
+// the legend names only the curves that are drawn: no impulse + FFT when the response does not die out, no sweep before the first measurement, no reference when there is none
+const legendKeys = [...legendRow.children];
+const paintLegend = () => {
+  const drawn = [S.imp, S.sweep, S.refCurve];
+  legendKeys.forEach((key, i) => { key.style.display = drawn[i] ? "" : "none"; });
+  legendRow.style.display = drawn.some(Boolean) ? "" : "none";
+};
 // "continuous phase | ±180°": a pair of buttons, the continuous one the default, kept with the page's other preferences
 const phaseButtons = [["cont", t("filter.phase.cont")], ["wrap", t("filter.phase.wrap")]].map(([mode, text]) =>
   el("button", { type: "button", class: "seg", "data-mode": mode, text, onclick: () => setPhaseMode(mode === "cont") }));
@@ -398,7 +469,7 @@ function setPhaseMode(cont) {
   persist();
 }
 paintPhaseSwitch();
-plots.append(readout, charts);
+plots.append(readout, readLive, charts);
 
 const MARGIN = { left: 46, right: 12 };
 const colorOf = { impulse: "--vout", sweep: "--trigger", ref: "--text", step: "--il" };
@@ -427,7 +498,7 @@ function freqChart(kind, height) {
   const plot = canvasPlot(charts, { height, hover: true, draw: (g, w, h) => {
     const bottom = kind === "phase" ? 42 : 8, top = 24;
     g.save();
-    g.globalAlpha = S.stale ? 0.45 : 1;
+    const fade = S.stale ? 0.45 : 1;   // the curves of a result that is out of date; the axes and the texts stay as they are
     const box = { left: MARGIN.left, top, width: w - MARGIN.left - MARGIN.right, height: h - top - bottom };
     const x = { min: S.xmin, max: S.fs / 2, log: true, format: f => decade(f) };
     const y = kind === "gain" ? { min: S.gain.low, max: S.gain.high, ticks: S.gain.ticks, format: v => num(v) }
@@ -447,7 +518,7 @@ function freqChart(kind, height) {
         g.fillText(decade(d), px, top + box.height + 20);
       }
       g.textAlign = "right";
-      g.fillText(`fs/2 = ${hz(S.fs / 2)}`, box.left + box.width, top + box.height + 20);
+      g.fillText(`fs/2 = ${hz(S.fs / 2, undefined, true)}`, box.left + box.width, top + box.height + 20);
       g.textAlign = "center";
       g.fillText(t("filter.axis.freq"), box.left + box.width / 2, h - 3);
       g.textAlign = "left";
@@ -460,9 +531,10 @@ function freqChart(kind, height) {
       else { const [wx, wy] = broken(series.f, ys); line(g, p, wx, wy, style); }
       if (markers) rings(g, p, series.f, ys, colorOf.sweep, style.alpha ?? 1);
     };
-    if (S.imp) draw(S.imp, { color: colorOf.impulse, width: 1.4, alpha: S.adjusting && S.impFaded ? 0.3 : 1 });
-    draw(S.refCurve, { color: colorOf.ref, width: 1.6, dash: [6, 4] });
-    draw(S.sweep, { color: colorOf.sweep, width: 1.7, alpha: S.adjusting ? 0.3 : 1 }, true);
+    if (S.imp) draw(S.imp, { color: colorOf.impulse, width: 1.4, alpha: fade * (S.adjusting && S.impFaded ? 0.3 : 1) });
+    draw(S.refCurve, { color: colorOf.ref, width: 1.6, dash: [6, 4], alpha: fade });
+    draw(S.sweep, { color: colorOf.sweep, width: 1.7, alpha: fade * (S.adjusting ? 0.3 : 1) }, true);
+    if (!S.imp && !S.sweep && S.verdict && !S.stale) tag(g, t(S.verdict === "unstable" ? "filter.nocurve.nonfinite" : "filter.nocurve.other"), box.left + 8, top + 18, "--muted");   // a result with nothing to draw says so on the chart
     if (kind === "phase" && S.cont && S.fallback) tag(g, t("filter.phase.fallback"), box.left + box.width - 6, top + box.height - 6, "--muted", "right");
     if (kind === "gain" && S.gain.cut) tag(g, t("filter.cut", num(S.gain.low)), box.left + 8, top + box.height - 6, "--muted");
     if (S.hover !== null) {
@@ -473,7 +545,7 @@ function freqChart(kind, height) {
         if (Number.isFinite(v) && v >= y.min && v <= y.max) cursorDot(g, px, p.Y(v), color);
       }
     }
-    if (kind === "gain" && S.stale) tag(g, t("filter.stale"), box.left + box.width, top + 16, "--bad", "right");
+    if (kind === "gain" && S.stale) tag(g, t(S.edited ? "filter.stale.edited" : "filter.stale"), box.left + box.width, top - 7, "--bad", "right");   // on the title line, above the plot, where it hides no curve (the axis name has the left)
     g.restore();
   } });
   pointerOn(plot, kind);
@@ -495,6 +567,7 @@ function valueAt(series, f, kind) {
 
 // The pointed frequency snaps to the nearest measured one (the sweep's tones, else the FFT's bins), so the three
 // curves are read at the same frequency. A touch keeps its place after the finger goes.
+let keyCursor = false;   // the cursor was put there by the keys: it goes away when the chart loses the focus
 function pointerOn(plot, kind) {
   const place = event => {
     const list = S.sweep?.f.length ? S.sweep.f : S.imp?.f;
@@ -504,12 +577,35 @@ function pointerOn(plot, kind) {
     if (u < -0.02 || u > 1.02) return;
     const f = S.xmin * (S.fs / 2 / S.xmin) ** Math.min(1, Math.max(0, u));
     S.hover = list[nearest(list, f)];
+    keyCursor = false;
     readoutText();
     redrawFreq();
   };
   plot.canvas.addEventListener("pointermove", place);
   plot.canvas.addEventListener("pointerdown", place);
   plot.canvas.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") { S.hover = null; readoutText(); redrawFreq(); } });
+  // The keyboard: the arrows go from one measured frequency to the next (Shift: five at a time), Home and End to the ends, Esc takes the cursor away;
+  // what the readout says is read out when the cursor stops.
+  plot.canvas.tabIndex = 0;
+  plot.canvas.addEventListener("keydown", event => {
+    const list = S.sweep?.f.length ? S.sweep.f : S.imp?.f;
+    if (!list || event.altKey || event.ctrlKey || event.metaKey) return;
+    const at = S.hover === null ? -1 : nearest(list, S.hover), jump = event.shiftKey ? 5 : 1;
+    let to;
+    if (event.key === "ArrowRight") to = Math.min(list.length - 1, at + jump);
+    else if (event.key === "ArrowLeft") to = at < 0 ? list.length - 1 : Math.max(0, at - jump);
+    else if (event.key === "Home") to = 0;
+    else if (event.key === "End") to = list.length - 1;
+    else if (event.key === "Escape" && S.hover !== null) to = -1;
+    else return;
+    event.preventDefault();
+    S.hover = to < 0 ? null : list[to];
+    keyCursor = to >= 0;
+    readoutText();
+    redrawFreq();
+    if (to >= 0) announce();
+  });
+  plot.canvas.addEventListener("blur", () => { if (keyCursor && S.hover !== null) { S.hover = null; keyCursor = false; readoutText(); redrawFreq(); } });   // the cursor does not stay where the keys left it
 }
 function readoutText() {
   if (S.hover === null) { readout.replaceChildren(t("filter.readout.idle")); return; }
@@ -532,7 +628,7 @@ function timeChart(parent, key, lengthKey, color, height) {
   const plot = canvasPlot(parent, { height, hover: true, draw: (g, w, h) => {
     const y = S[key], n = S[lengthKey], top = 24, bottom = 34;
     g.save();
-    g.globalAlpha = S.stale || (S.adjusting && key === "step") ? 0.45 : 1;
+    const fade = S.stale || (S.adjusting && key === "step") ? 0.45 : 1;   // the data only: the axes and the texts stay as they are
     const box = { left: MARGIN.left, top, width: w - MARGIN.left - MARGIN.right, height: h - top - bottom };
     const shown = y ? y.subarray(0, n) : [];
     let lo = 0, hi = 0;
@@ -545,13 +641,15 @@ function timeChart(parent, key, lengthKey, color, height) {
     if (y) {
       hline(g, p, 0, "--cursor", []);
       if (n <= 100) {
+        g.globalAlpha = fade;
         g.strokeStyle = css(color); g.fillStyle = css(color); g.lineWidth = 1.3;
         p.clip(() => shown.forEach((v, i) => {
           if (!Number.isFinite(v)) return;
           g.beginPath(); g.moveTo(p.X(i), p.Y(0)); g.lineTo(p.X(i), p.Y(v)); g.stroke();
           g.beginPath(); g.arc(p.X(i), p.Y(v), 2.6, 0, 2 * Math.PI); g.fill();
         }));
-      } else line(g, p, Array.from(shown, (_, i) => i), shown, { color, width: 1.5 });
+        g.globalAlpha = 1;
+      } else line(g, p, Array.from(shown, (_, i) => i), shown, { color, width: 1.5, alpha: fade });
       if (hover !== null && hover < n && Number.isFinite(y[hover])) {
         cursorLine(g, p.X(hover), top, top + box.height);
         cursorDot(g, p.X(hover), p.Y(y[hover]), color);
@@ -578,23 +676,25 @@ const gainPlot = freqChart("gain", 230), phasePlot = freqChart("phase", 190);
 const impulsePlot = timeChart(timeRow, "h", "hLen", colorOf.impulse, 170), stepPlot = timeChart(timeRow, "step", "stepLen", colorOf.step, 170);
 charts.append(timeRow);   // after the two frequency charts
 const redrawFreq = () => { gainPlot.render(); phasePlot.render(); };
-function redraw() { redrawFreq(); impulsePlot.render(); stepPlot.render(); }
+function redraw() { paintLegend(); redrawFreq(); impulsePlot.render(); stepPlot.render(); }
 
-// What a screen reader gets in place of each chart.
+// What a screen reader gets in place of each chart; a result that is out of date says so first.
 function labels() {
+  const old = S.stale || S.edited ? t(S.edited ? "filter.stale.edited" : "filter.stale") + ". " : "";
+  const say = (plot, text) => plot.label(old + text);
   if (!S.sweep) {   // no sweep in this result: the charts must not describe the last one
-    gainPlot.label(t("filter.aria.empty")); phasePlot.label(t("filter.aria.empty"));
-    if (S.h) { impulsePlot.label(t("filter.aria.impulse", S.hLen, num(Number(S.h[0].toPrecision(3))))); stepPlot.label(t("filter.aria.step", S.stepLen, num(Number(S.step[S.stepLen - 1].toPrecision(3))))); }
+    say(gainPlot, t("filter.aria.empty")); say(phasePlot, t("filter.aria.empty"));
+    if (S.h) { say(impulsePlot, t("filter.aria.impulse", S.hLen, num(Number(S.h[0].toPrecision(3))))); say(stepPlot, t("filter.aria.step", S.stepLen, num(Number(S.step[S.stepLen - 1].toPrecision(3))))); }
     return;
   }
-  const s = S.sweep, last = s.f.length - 1;
+  const s = S.sweep, last = s.f.length - 1, keys = " " + t("filter.aria.keys");
   let top = 0;
   s.db.forEach((v, i) => { if (v > s.db[top]) top = i; });
-  gainPlot.label(t("filter.aria.gain", num(s.db[0].toFixed(1)), hz(s.f[0]), num(s.db[last].toFixed(1)), hz(s.f[last]), num(s.db[top].toFixed(1)), hz(s.f[top])));
+  say(gainPlot, t("filter.aria.gain", num(s.db[0].toFixed(1)), hz(s.f[0]), num(s.db[last].toFixed(1)), hz(s.f[last]), num(s.db[top].toFixed(1)), hz(s.f[top])) + keys);
   const deg = degOf(s);
-  phasePlot.label(t(contOn() ? "filter.aria.phase.cont" : "filter.aria.phase", num(deg[0].toFixed(0)), hz(s.f[0]), num(deg[last].toFixed(0)), hz(s.f[last])) + (S.cont && S.fallback ? " " + t("filter.phase.fallback.long") : ""));
-  impulsePlot.label(t("filter.aria.impulse", S.hLen, num(Number(S.h[0].toPrecision(3)))));
-  stepPlot.label(t("filter.aria.step", S.stepLen, num(Number(S.step[S.stepLen - 1].toPrecision(3)))));
+  say(phasePlot, t(contOn() ? "filter.aria.phase.cont" : "filter.aria.phase", num(deg[0].toFixed(0)), hz(s.f[0]), num(deg[last].toFixed(0)), hz(s.f[last])) + (S.cont && S.fallback ? " " + t("filter.phase.fallback.long") : "") + keys);
+  say(impulsePlot, t("filter.aria.impulse", S.hLen, num(Number(S.h[0].toPrecision(3)))));
+  say(stepPlot, t("filter.aria.step", S.stepLen, num(Number(S.step[S.stepLen - 1].toPrecision(3)))));
 }
 gainPlot.label(t("filter.aria.empty")); phasePlot.label(t("filter.aria.empty"));
 impulsePlot.label(t("filter.aria.empty")); stepPlot.label(t("filter.aria.empty"));
@@ -607,15 +707,21 @@ function readFs() {
   return Number.isFinite(v) && v >= FS_MIN && v <= FS_MAX ? v : S.fs;
 }
 const fsText = v => String(v);
-function writeFs(v) { fsBox.value = fsText(v); fsBox.removeAttribute("aria-invalid"); }
+const fsNote = $("fs-note");
+function writeFs(v, keepNote = false) { fsBox.value = fsText(v); fsBox.removeAttribute("aria-invalid"); if (!keepNote) fsNote.textContent = ""; }
 const amplitude = slider($("amp"), { label: t("filter.amp"), min: 0.001, max: 1, value: S.amp, log: true,
   format: v => String(Number(v.toPrecision(2))), oninput: v => { S.amp = v; lastChange = "other"; measurer.invalidate(); schedule(); persist(); } });
+amplitude.output.addEventListener("blur", () => { if (amplitude.output.hasAttribute("aria-invalid")) amplitude.set(amplitude.get()); });   // a text that is no number does not stay
 
 fsBox.maxLength = MAX_FS_TEXT;
 refB.maxLength = refA.maxLength = MAX_COEFFS_TEXT;
 fsBox.addEventListener("change", () => {
   const v = parseTyped(fsBox.value);
-  if (!(Number.isFinite(v) && v >= FS_MIN && v <= FS_MAX)) { fsBox.setAttribute("aria-invalid", "true"); return; }
+  if (!(Number.isFinite(v) && v >= FS_MIN && v <= FS_MAX)) {   // the charts stay as they are; the box says why, and goes back to the rate in use when it is left
+    fsBox.setAttribute("aria-invalid", "true");
+    fsNote.textContent = t("filter.fs.err", int(S.fs));
+    return;
+  }
   writeFs(v);
   lastChange = "other";
   measurer.invalidate();
@@ -624,19 +730,28 @@ fsBox.addEventListener("change", () => {
   capture();
   run();
 });
-fsBox.addEventListener("keydown", event => { if (event.key === "Enter") { fsBox.dispatchEvent(new Event("change")); } });
+fsBox.addEventListener("keydown", event => { if (event.key === "Enter") fsBox.dispatchEvent(new Event("change")); else if (event.key === "Escape") writeFs(S.fs); });
+fsBox.addEventListener("input", () => { fsNote.textContent = ""; });   // the next edit of the field: the old reason is gone
+fsBox.addEventListener("blur", () => { if (fsBox.hasAttribute("aria-invalid")) writeFs(S.fs, true); });   // the rate goes back, the reason stays until the next edit
 
 let refSections = null, refGain = 1, refShown = { b: "", a: "" };   // the example's reference as a cascade, if it is one: its phase is summed section by section (while the boxes hold the example's)
-// the reference as typed, or null for none (or for a text that is not numbers: the boxes say so)
+// the reference as typed, or null for none (or for a text that is not numbers: the note under the boxes says which)
+const refNote = $("ref-note"), refFold = document.querySelector("details.ref");
 function readReference() {
-  let bad = false;
   const b = refB.value.trim() ? parseCoefficients(refB.value) : null, a = refA.value.trim() ? parseCoefficients(refA.value) : { values: [1] };
-  for (const [box, parsed] of [[refB, b], [refA, refA.value.trim() ? a : null]]) {
-    const wrong = parsed && parsed.error;
-    box.toggleAttribute("aria-invalid", !!wrong);
-    if (wrong) bad = true;
-  }
-  if (!b || bad || b.error || a.error) return null;
+  // what is wrong in a box: a text that is no number, too many numbers, a first coefficient of the denominator that is zero
+  const fault = (box, name, parsed) => {
+    const why = parsed?.error === "number" ? t("filter.ref.err.number", name, parsed.at + 1, parsed.text) : parsed?.error === "count" ? t("filter.ref.err.count", name)
+              : name === "a" && parsed?.values?.[0] === 0 ? t("filter.ref.err.a0") : "";
+    why ? box.setAttribute("aria-invalid", "true") : box.removeAttribute("aria-invalid");
+    return why;
+  };
+  const faults = [fault(refB, "b", b), fault(refA, "a", refA.value.trim() ? a : null)].filter(Boolean);
+  const said = faults.length ? faults.join(" ") : t("filter.refHint");
+  if (faults.length && !refNote.classList.contains("bad")) refFold.open = true;   // a draft with a wrong box opens it: the reason is there
+  refNote.classList.toggle("bad", faults.length > 0);
+  if (refNote.textContent !== said) refNote.textContent = said;
+  if (!b || faults.length || b.error || a.error) return null;
   // the example's cascade stays while the numbers are the example's (a space typed in a box changes none)
   const same = (x, y) => !!x && x.length === y.length && x.every((v, i) => v === y[i]);
   return refSections && same(parseCoefficients(refShown.b).values, b.values) && same(parseCoefficients(refShown.a).values, a.values) ? { b: b.values, a: a.values, sections: refSections, gain: refGain } : { b: b.values, a: a.values };
@@ -677,7 +792,7 @@ let drafts = {}, undoing = null;
 function marks() {
   for (const option of select.options) {
     const e = find(option.value), changed = !!drafts[e.id];
-    option.text = (changed ? "• " : "") + titleOf(e);
+    option.text = changed ? `• ${t("filter.changed")} · ${titleOf(e)}` : titleOf(e);
     option.title = changed ? t("filter.changed") : "";
     changed ? option.setAttribute("aria-label", `${titleOf(e)}: ${t("filter.changed")}`) : option.removeAttribute("aria-label");
   }
@@ -707,6 +822,8 @@ function put(ex, draft, first = false) {
   paintNote(ex);
   const d = draft || { code: ex.code, fs: ex.fs, b: "", a: "", refEdited: false, knobs: {} };
   setCode(d.code, !first);
+  exampleLits = ex.id === MINE.id ? new Map() : knobLiterals(ex.code);   // "My filter" has no initial values of its own: the code as typed or opened
+  snapshot = knobLiterals(d.code);
   writeFs(d.fs);
   lastChange = "other";
   measurer.invalidate();   // a measurement of the example that was is out of date
@@ -720,13 +837,16 @@ function put(ex, draft, first = false) {
   applying = false;
   marks();
 }
+// The arrow keys on the closed menu change the example at every press: the code and the knobs follow at once, the measurement when they stop
+let pickTimer = 0;
 select.addEventListener("change", () => {
   capture();   // the draft of the example being left
   quietNotice();
   const ex = find(select.value);
   put(ex, drafts[ex.id]);
   persist();
-  run();
+  clearTimeout(pickTimer);
+  pickTimer = setTimeout(run, 400);
 });
 restoreButton.addEventListener("click", () => {
   if (!drafts[example.id]) return;
@@ -736,6 +856,7 @@ restoreButton.addEventListener("click", () => {
   persist();
   run();
   showNotice();
+  $("undo").focus();   // the restore button is off now (nothing to restore): the focus goes to what undoes it
 });
 $("undo").addEventListener("click", () => {
   if (!undoing || undoing.id !== example.id) return;
@@ -745,6 +866,7 @@ $("undo").addEventListener("click", () => {
   put(example, draft);
   persist();
   run();
+  restoreButton.focus();   // the undo button is gone
 });
 
 // The drafts and the sampling amplitude, to localStorage: nothing is written over MAX_STORED, and a store that cannot
@@ -785,7 +907,11 @@ function restore() {
   const fallback = Object.fromEntries(ALL.map(e => [e.id, e.fs]));
   const kept = text ? parseStore(text, ALL.map(e => e.id), fallback) : { current: null, amp: null, phase: null, drafts: {} };
   drafts = {};
-  for (const [id, draft] of Object.entries(kept.drafts)) if (isAltered(draft, baseFor(find(id)))) drafts[id] = draft;
+  for (const [id, stored] of Object.entries(kept.drafts)) {
+    // a draft of before keeps the knobs apart from its code: their values go into the code, and only a knob that cannot be rewritten stays apart
+    const moved = applyFileKnobs(stored.code, stored.knobs), draft = { ...stored, code: moved.code, knobs: moved.rest };
+    if (isAltered(draft, baseFor(find(id)))) drafts[id] = draft;
+  }
   if (kept.amp !== null) { S.amp = kept.amp; amplitude.set(kept.amp); }
   if (kept.phase !== null) { S.cont = kept.phase === "cont"; paintPhaseSwitch(); }
   // the address may pick one of the examples (?preset=notch), as the control lab's; an unknown id is ignored, and the address is cleaned so that
@@ -805,15 +931,19 @@ let hintSeen = false;
 try { hintSeen = localStorage.getItem("pcl-filter-knob-hint") === "1"; } catch (error) { /* storage blocked */ }
 const showHint = () => { $("knob-hint").hidden = hintSeen || !knobList.length; };
 let commitTimer = 0, declaredKnown = false;
-// The knobs the code declares (names, ranges, initial values and scales: from the code, by running it). The values are the page's
-// own, kept by name in knobValues, which no measurement writes: a declaration only brings them into the new ranges. A value the student
-// set stays if its knob is still there, else it is dropped.
+// The knobs the code declares (names, ranges, initial values and scales: from the code, by running it). A value is the number the code holds, so
+// the page keeps one apart (knobValues) only for a knob whose call cannot be rewritten: a declaration brings it into the new range, and it
+// is dropped with its knob. The initial value, which a double click or Delete goes back to, is the example's own when it declares the knob.
+const baseLiteral = name => exampleLits.get(name) ?? snapshot.get(name);
+const initialOf = k => { const base = baseLiteral(k.name); return base ? clamp(k, base.value) : k.coded; };
 function applyKnobs(text) {
-  const list = parseDeclared(text);
+  const list = parseDeclared(text), own = knobLiterals(editor.getValue());
   for (const k of list) {
-    const value = knobValues.has(k.name) ? clamp(k, knobValues.get(k.name)) : k.initial;
-    k.value = value;
-    value === k.initial ? knobValues.delete(k.name) : knobValues.set(k.name, value);
+    k.coded = k.initial;
+    k.initial = initialOf(k);
+    if (own.has(k.name)) { knobValues.delete(k.name); continue; }
+    if (knobValues.has(k.name)) k.value = clamp(k, knobValues.get(k.name));
+    k.value === k.initial ? knobValues.delete(k.name) : knobValues.set(k.name, k.value);
   }
   const names = new Set(list.map(k => k.name));
   for (const name of [...knobValues.keys()]) if (!names.has(name)) knobValues.delete(name);
@@ -821,7 +951,37 @@ function applyKnobs(text) {
   declaredKnown = true;
   knobPanel.set(list);
   showHint();
+  // a stored value at its knob's initial (or out of its range) was brought back above: the draft follows, so an example that is not changed is not marked so
+  const d = drafts[example.id], now = Object.fromEntries(knobValues), held = d && d.knobs || {};
+  if (d && (Object.keys(held).length !== Object.keys(now).length || Object.keys(now).some(k => held[k] !== now[k]))) { d.knobs = now; if (!isAltered(d, baseFor(example))) delete drafts[example.id]; marks(); persist(); }
   if (!refDirty) fillReference();
+}
+// The student typed (or undid): the numbers in the code are the knobs' values now, and a number typed moves its knob. What is said of a knob that
+// this code no longer has stays until the code is run.
+function readKnobs() {
+  const lits = knobLiterals(editor.getValue());
+  snapshot = lits;
+  let moved = false;
+  for (const k of knobList) {
+    const lit = lits.get(k.name);
+    k.initial = initialOf(k);
+    if (!lit) continue;
+    knobValues.delete(k.name);
+    if (lit.value !== k.value) { k.value = lit.value; moved = true; }
+  }
+  if (knobList.length) knobPanel.set(knobList);
+  if (moved && !refDirty) fillReference();
+}
+// A knob's number into the code: the same literal when it is the initial value again (the example's own text), the notation of the literal it replaces otherwise
+function writeKnob(knob, value) {
+  const code = editor.getValue(), lit = knobLiterals(code).get(knob.name);
+  if (!lit) return false;
+  const text = formatLiteral(value, lit.text, baseLiteral(knob.name)?.text);
+  if (text !== lit.text) {
+    writing = true;
+    try { editor.replaceRange(lit.from, lit.to, text); } finally { writing = false; }
+  }
+  return true;
 }
 function knobTurned(name, value, live) {
   try {
@@ -830,8 +990,9 @@ function knobTurned(name, value, live) {
     if (!hintSeen) { hintSeen = true; showHint(); try { localStorage.setItem("pcl-filter-knob-hint", "1"); } catch (error) { /* storage blocked */ } }
     lastChange = "other";
     measurer.invalidateValues();   // a complete measurement in flight is of the value before; a quick one is only a little behind
+    value = value === knob.initial ? value : roundValue(knob, value);   // the number written is the one used
     knob.value = value;
-    value === knob.initial ? knobValues.delete(name) : knobValues.set(name, value);
+    if (!writeKnob(knob, value)) value === knob.initial ? knobValues.delete(name) : knobValues.set(name, value);
     if (!refDirty) fillReference();
     S.adjusting = true;
     quietNotice();
@@ -849,7 +1010,8 @@ function knobDone() {
 // A quick result (the knob is still turning): the impulse's FFT only if it is the filter's; else the curves stay as they were, faded.
 function applyFast(r) {
   if (!r) return;
-  S.stale = false;
+  S.stale = false; S.none = false; S.failed = false;
+  knobPanel.freeze(false);
   // a preview of the code as it is: it is not "changed while measured" any more
   if (S.edited) { S.edited = false; if (lastStatus[0] === "idle" && stable[0] !== "loading") setStatus(...stable); }
   // the spectrum if it is the filter's; else what was drawn stays, faded, until the knob is let go
@@ -875,7 +1037,12 @@ let expected = null;   // an opened delivery file (its fields and its name): sai
 let opening = false;   // a file is being put on the page: what this changes is not the student's
 const saveDelivery = $("save-delivery"), verdictBox = $("verdict");
 const fresh = () => !!last && !S.stale && !S.edited && !S.adjusting && matchesRun(last, inputs());   // the shown measurement is of what is on the page
-function paintFiles() { saveDelivery.disabled = !fresh(); }
+function paintFiles() {
+  saveDelivery.disabled = !fresh();
+  const why = t(saveDelivery.disabled ? "filter.delivery.off" : "filter.delivery.on");   // what the button does, or why it does not
+  saveDelivery.title = why;
+  $("delivery-desc").textContent = why;
+}
 function showVerdict(kind, text) { verdictBox.className = "verdict " + kind; verdictBox.textContent = text; verdictBox.hidden = false; }
 function forgetFile() { expected = null; verdictBox.hidden = true; paintFiles(); }
 function verdictOf(want, got) {
@@ -911,20 +1078,20 @@ $("file").addEventListener("change", async event => {
   try {
     capture();   // the draft of what was on the page
     quietNotice();
-    const keep = { b: refB.value, a: refA.value, refEdited: refDirty };
     if (kindOf(file.name, read.text) === "lua") {
       const r = parseLua(read.text);
       if (!r.ok) { refuse(r.why); return; }
-      put(example, { code: r.code, fs: readFs(), ...keep, knobs: {} });   // only the code: the rate, the amplitude and the reference stay
+      put(MINE, { code: r.code, fs: readFs(), b: "", a: "", refEdited: false, knobs: {} });   // only the code, in My filter: no example's reference, no draft of an example touched; the rate and the amplitude stay
       expected = null;
       showVerdict("", t("filter.file.opened.lua", file.name));
     } else {
       const r = parse(read.text);
       if (!r.ok) { refuse(r.why); return; }
       const f = r.file, list = v => v.map(String).join(", ");
-      put(example, { code: f.code, fs: f.fs, b: f.reference ? list(f.reference.b) : "", a: f.reference ? list(f.reference.a) : "", refEdited: true, knobs: f.knobs });
+      const written = applyFileKnobs(f.code, f.knobs);   // the file's values go into the code's numbers; the measurement is of that code
+      put(MINE, { code: written.code, fs: f.fs, b: f.reference ? list(f.reference.b) : "", a: f.reference ? list(f.reference.a) : "", refEdited: true, knobs: written.rest });   // the file carries no example id: in My filter, like a .lua, so no example's draft is overwritten
       S.amp = f.amp; amplitude.set(f.amp);
-      expected = { ...f, name: file.name };
+      expected = { ...f, code: written.code, name: file.name };
       verdictBox.hidden = true;
     }
     capture();
@@ -933,7 +1100,7 @@ $("file").addEventListener("change", async event => {
 });
 
 // ---- start ----
-runButton.addEventListener("click", run);
+runButton.addEventListener("click", () => { if (!busy()) run(); });
 restore();
 S.fs = readFs();
 readoutText();

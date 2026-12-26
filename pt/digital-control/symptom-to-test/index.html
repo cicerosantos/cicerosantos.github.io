@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>Do sintoma ao teste · Controle digital</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="A saída oscila, mas o sintoma não revela a causa. Escreva duas hipóteses, preveja um número para cada uma e escolha a leitura capaz de refutar uma delas. Pratique com uma gravação e três versões do firmware com erros.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/digital-control/symptom-to-test/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/digital-control/symptom-to-test/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/digital-control/symptom-to-test/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="symptom-to-test">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/digital-control/">Controle digital</a></nav>
+<nav class="trail-bar" aria-label="Trilha: Do modelo à placa" data-trail="model-to-board" data-trail-title="Do modelo à placa" data-step="passo 2 de 3 · +4 opcionais"><span class="trail-title"><a class="trail-name" href="/pt/digital-control/model-to-board/">Do modelo à placa</a></span><span class="trail-step">passo 2 de 3 · +4 opcionais</span><span class="trail-nav"><a rel="prev" href="/pt/digital-control/design-sheet/?trail=model-to-board" title="Ficha integrada de projeto">← anterior<span class="sr-only">: Ficha integrada de projeto</span></a><a rel="next" href="/pt/digital-control/sim-to-board/?trail=model-to-board" title="Da simulação à placa">próxima →<span class="sr-only">: Da simulação à placa</span></a></span></nav>
+<h1 id="symptom-to-test">Do sintoma ao teste</h1>
+<p class="summary">A saída oscila, mas o sintoma não revela a causa. Escreva duas hipóteses, preveja um número para cada uma e escolha a leitura capaz de refutar uma delas. Pratique com uma gravação e três versões do <em>firmware</em> com erros.</p>
+<aside class="prereqs"><b>Antes, veja:</b> <a class="note-link" href="/pt/digital-control/loop-gain-measurement/" data-title="Medição do ganho de malha por injeção na razão cíclica" data-summary="Uma senoide somada à razão cíclica no *firmware* dá o ganho de malha como \(-C/U\); a amplitude precisa crescer com a frequência para mover a amostra do ADC vários códigos, e uma segunda medida com metade da amplitude mostra se o ponto é linear.">Medição do ganho de malha por injeção na razão cíclica</a>, <a class="note-link" href="/pt/digital-control/firmware-checklist/" data-title="Lista de verificação do *firmware* do *buck*" data-summary="Na revisão do *firmware* do *buck*, cada afirmação exige evidência e cada evidência tem um limite. Leia uma recorrência em C, obtenha \(H(z)\), encontre os defeitos de uma rotina de controle e decida se pode liberá-la.">Lista de verificação do <em>firmware</em> do <em>buck</em></a></aside>
+<article class="note-body" data-fragments='{"quatro-linhas-antes-de-mexer-em-qualquer-coisa":"four-lines-before-touching-anything","um-exemplo-com-gravacao":"an-example-with-a-recording","tres-versoes-e-um-sintoma":"three-builds-one-symptom","outros-sintomas":"other-symptoms","nos-conversores":"in-the-converters"}'><p>A saída oscila depois de um degrau de carga. Alguém diz &quot;é o filtro&quot;, baixa o ganho e a oscilação diminui. Era o filtro? Ninguém sabe. A mudança pode ter ajudado por outro motivo. O sintoma ainda não revela a causa.</p>
+<p>Tudo aqui vem de gravações e simulações, sem medições em placa.</p>
+<h2 id="quatro-linhas-antes-de-mexer-em-qualquer-coisa">Quatro linhas antes de mexer em qualquer coisa</h2>
+<ol>
+<li><strong>Sintoma.</strong> O que você vê, com números, e quando começou.</li>
+<li><strong>Hipóteses.</strong> Pelo menos duas causas que produziriam o sintoma.</li>
+<li><strong>Previsão.</strong> Para cada causa, um número que você ainda não consultou.</li>
+<li><strong>Teste.</strong> A leitura em que as previsões mais diferem.</li>
+</ol>
+<p>Uma hipótese só serve se algum resultado puder <strong>refutá-la</strong>. &quot;A temporização está errada&quot; sobrevive a qualquer resultado. Já &quot;toda escrita perde o prazo de carga&quot; prevê um período a mais de atraso.</p>
+<h2 id="um-exemplo-com-gravacao">Um exemplo com gravação</h2>
+<p><strong>Sintoma.</strong> Com o projeto agressivo, o <em>buck</em> oscila depois que a carga passa de 1 para 2 A.</p>
+<ul>
+<li><strong>A. O filtro LC oscila sozinho</strong> e o laço não atua. Espera-se a ressonância de 4.96 kHz, ou 202 µs entre cristas.</li>
+<li><strong>B. O laço tem pouca margem.</strong> Espera-se uma oscilação perto do cruzamento, em 18 kHz, ou cerca de 56 µs.</li>
+</ul>
+<p>Escolha uma hipótese. Depois meça.</p>
+<p class="scenario-link"><a href="/power-labs/scope.html?c=buck&amp;s=aggressive-load&amp;lang=pt" data-converter="buck" data-scenario="aggressive-load"><span class="scenario-icon" aria-hidden="true">∿</span><span>Abrir no osciloscópio: <b>Projeto agressivo, degrau de carga de 1 para 2 A. Meça o tempo entre cristas.</b></span></a></p>
+<p>A média por período tem cristas cerca de 40, 90, 135 e 185 µs depois do degrau. O espaçamento médio é de 48 µs, ou 21 kHz. Isso refuta A. B sobrevive, mas falta comprová-la, e a gravação não diz <strong>por que</strong> a margem é baixa.</p>
+<h2 id="tres-versoes-e-um-sintoma">Três versões e um sintoma</h2>
+<p>Um <em>firmware</em> que funcionava passou por três recompilações, cada uma com um erro. As três versões oscilam mais que a referência.</p>
+<ul>
+<li><strong>H1.</strong> O <em>timer</em> agora opera a 100 kHz com os coeficientes projetados para 200 kHz.</li>
+<li><strong>H2.</strong> Toda escrita perde o prazo de carga, então cada razão cíclica atua um período depois do previsto.</li>
+<li><strong>H3.</strong> O ganho é 3.64 vezes o de projeto.</li>
+</ul>
+<p>O modelo linear dá os valores da tabela.</p>
+<table>
+<thead>
+<tr>
+<th>Hipótese</th>
+<th><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">f_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></th>
+<th>Margem de fase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>11.1 kHz</td>
+<td>4.4°</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>8.0 kHz</td>
+<td>26.9°</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>18.0 kHz</td>
+<td>15.5°</td>
+</tr>
+</tbody>
+</table>
+<p>Em H1, as raízes ficam fixas em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span></span> e suas frequências caem pela metade, com zeros em 1 kHz e polo em 30 kHz. O atraso dobra. H1 supõe chaves bidirecionais. Antes do degrau, o vale calculado chega a cerca de −0.30 A. Nenhuma verificação no QSPICE cobre este caso de 100 kHz.</p>
+<aside class="callout exercise"><p class="callout-title">Exercício 1. Faça a previsão primeiro</p>
+<p>Para cada hipótese, preveja a ondulação de corrente do indutor e o tempo aproximado entre cristas. Que leitura, feita <strong>antes</strong> do degrau de carga, já separa uma hipótese das outras?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>A ondulação é proporcional a <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, com 2.56 A para H1 e 1.28 A para H2 e H3. O intervalo entre cristas é da ordem de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msub><mi>f</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">1/f_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, ou seja, 90, 125 e 56 µs. A ondulação ou o próprio período dos pulsos identifica H1 sem precisar do degrau de carga.</p>
+</details>
+<p>Os registros da tabela são virtuais. Quem os gerou foi o <em>script</em> abaixo. As cristas são as da média por período, com o tempo contado desde o degrau até o início de cada período.</p>
+<table>
+<thead>
+<tr>
+<th>Versão</th>
+<th>Período dos pulsos</th>
+<th>Ondulação</th>
+<th>Cristas (µs, V)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Referência</td>
+<td>5 µs</td>
+<td>1.28 A</td>
+<td>95: 9.140 V, 240: 9.025 V, 350: 9.011 V</td>
+</tr>
+<tr>
+<td>X</td>
+<td>5 µs</td>
+<td>1.28 A</td>
+<td>90: 9.214 V, 215: 9.054 V, 345: 9.020 V</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>5 µs</td>
+<td>1.28 A</td>
+<td>40: 9.081 V, 90: 9.053 V, 140: 9.033 V</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>10 µs</td>
+<td>2.57 A</td>
+<td>70: 9.255 V, 160: 9.208 V, 240: 9.155 V</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout exercise"><p class="callout-title">Exercício 2. Faça o diagnóstico</p>
+<p>Associe X, Y e Z às hipóteses. Para cada uma, indique a leitura que refuta as outras duas. Depois escolha um teste que ainda poderia mostrar que você errou em X.</p>
+</aside>
+<details class="callout tip"><summary>Uma pista</summary>
+<p>Comece pelas colunas que independem do laço.</p>
+</details>
+<details class="callout answer"><summary>Resposta</summary>
+<ul>
+<li><strong>Z é H1.</strong> Os pulsos têm período de 10 µs e a ondulação dobrou. H2 e H3 mantêm os dois valores.</li>
+<li><strong>X é H2.</strong> Os intervalos entre cristas são de 125 e 130 µs. H3 prevê cerca de 56 µs e H1 exige período de 10 µs.</li>
+<li><strong>Y é H3.</strong> As cristas ficam a 50 µs uma da outra.</li>
+</ul>
+<p>O diagnóstico de X é o mais fraco. Qualquer outra causa de atraso constante de um período dá o mesmo registro. Para tentar refutar H2, leia o contador do <em>timer</em> no início da rotina e logo após a escrita (<a class="note-link" href="/pt/digital-control/isr-deadline-budget/" data-title="Prazo e orçamento da interrupção" data-summary="A rotina de controle tem de escrever o CCR antes do *update event* que o copia; o orçamento é o período menos o disparo, a conversão, a entrada e o cálculo, e só a medição com pino ou DWT, no código de produção, diz se ele fecha.">Prazo e orçamento da interrupção</a>). Se a escrita sempre antecede a carga, H2 está errada, seja qual for a oscilação.</p>
+</details>
+<pre><code class="language-python">VIN, VREF, L, C, ESR, RS = 24.0, 9.0, 22e-6, 47e-6, 5e-3, 40e-3   # RS: inductor and switch
+Q = 20.0 / 4095                                                   # one ADC code, V
+B, P = (0.23114164, -0.43413087, 0.20384645), 0.15183580          # the 2p2z at 200 kHz
+
+def simulate(fs=200e3, gain=1.0, late=0, n=400, k0=40, M=100):
+    &quot;&quot;&quot;Ideal switched buck, 1 A to 2 A at period k0. Per period: average output, ripple of iL.&quot;&quot;&quot;
+    T = 1 / fs
+    i, vc, d = 1.0 - VREF * (1 - VREF / VIN) * T / (2 * L), VREF, (VREF + RS) / VIN
+    u1, u2, e1, e2, queue, rows = d, d, 0.0, 0.0, [d] * (1 + late), []
+    for k in range(n):
+        R = 9.0 if k &lt; k0 else 4.5
+        vo = lambda i, vc: (vc + ESR * i) * R / (R + ESR)
+        e = VREF - round(vo(i, vc) / Q) * Q
+        u = u1 + P * (u1 - u2) + gain * (B[0] * e + B[1] * e1 + B[2] * e2)
+        u = min(0.9, max(0.0, u))
+        u2, u1, e2, e1 = u1, u, e1, e
+        queue.append(u)
+        d = queue.pop(0)                                          # one period later; two if late
+        currents, area = [i], 0.0
+        for node, h in ((VIN, d * T / M), (0.0, (1 - d) * T / M)):
+            for _ in range(M):                                    # midpoint rule
+                v = vo(i, vc)
+                im, vm = i + h / 2 * (node - RS * i - v) / L, vc + h / 2 * (i - v / R) / C
+                v = vo(im, vm)
+                i, vc = i + h * (node - RS * im - v) / L, vc + h * (im - v / R) / C
+                area += v * h
+                currents.append(i)
+        rows.append((area / T, max(currents) - min(currents)))
+    return rows
+
+for name, build in ((&quot;reference&quot;, {}), (&quot;X&quot;, dict(late=1)), (&quot;Y&quot;, dict(gain=3.6393)), (&quot;Z&quot;, dict(fs=100e3))):
+    rows, T = simulate(**build), 1 / build.get(&quot;fs&quot;, 200e3)
+    v = [r[0] for r in rows]
+    crests = [k for k in range(41, 399) if v[k - 1] &lt; v[k] &gt; v[k + 1]][:3]
+    print(name, f&quot;{rows[20][1]:.2f} A&quot;, [(round((k - 40) * T * 1e6), round(v[k], 3)) for k in crests])
+</code></pre>
+<p>O <em>script</em> usa chaves ideais e nenhum tempo morto. Compare os <strong>mínimos das médias por período</strong>. Para a referência, o <em>script</em> dá 8.619 V contra 8.604 V na gravação <code>2p2z-load</code> do QSPICE. Para Y, dá 8.736 V contra 8.737 V em <code>aggressive-load</code>. As duas diferenças ficam abaixo de 0.02 V. X e Z não têm gravações.</p>
+<h2 id="outros-sintomas">Outros sintomas</h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Duas hipóteses</th>
+<th>O que as separa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saída DC errada</td>
+<td>escala errada do ADC ou perda do integrador</td>
+<td>erro em regime no <em>firmware</em>, se saturação e quantização forem desprezíveis. Erro nulo sugere escala errada. Erro persistente sugere perda da ação integral</td>
+</tr>
+<tr>
+<td>Oscilação pequena que nunca acaba</td>
+<td>ciclo-limite ou margem muito baixa</td>
+<td>se a amplitude acompanha o passo do PWM</td>
+</tr>
+<tr>
+<td>Falha de sobretensão com traço normal</td>
+<td>pico real curto ou código de limiar errado</td>
+<td>comparação do código salvo com a tensão no instante da amostra</td>
+</tr>
+<tr>
+<td>Saída do <em>boost</em> afunda quando a razão cíclica sobe</td>
+<td>zero no semiplano direito ou sinal errado</td>
+<td>na simulação em malha aberta, mantenha a nova razão cíclica. Só o afundamento devido ao zero se inverte</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nos-conversores">Nos conversores</h2>
+<p><strong><em>Buck</em>.</strong> O tempo morto imita uma resistência. Ambos aumentam a razão cíclica.</p>
+<aside class="callout exercise"><p class="callout-title">Exercício 3</p>
+<p>Em <code>2p2z-load</code>, divida a largura de cada pulso do <em>gate</em> da chave superior pelo período. A média vale 0.377 nos 40 pulsos antes do degrau (1 A) e 0.380 nos últimos 40 pulsos (2 A). Suponha atraso de 50 ns em cada borda de subida. Deduza os comandos médios. Só uma resistência série constante explica o excesso sobre o valor ideal de 0.375?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>Some <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mtext> ns</mtext><mi mathvariant="normal">/</mi><mn>5</mn><mtext> µs</mtext><mo>=</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">50\ \text{ns}/5\ \text{µs} = 0.010</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">50</span><span class="mspace"> </span><span class="mord text"><span class="mord">ns</span></span><span class="mord">/5</span><span class="mspace"> </span><span class="mord text"><span class="mord">µs</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.010</span></span></span></span></span> a cada média. Isso dá 0.387 e 0.390. A gravação não traz os valores dos registradores. Com 1 A, o excesso é de cerca de 0.012. Uma explicação só pela resistência exigiria <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.012</mn><mo>×</mo><mn>24</mn><mi mathvariant="normal">/</mi><mn>1</mn><mo>=</mo><mn>0.29</mn></mrow><annotation encoding="application/x-tex">0.012 \times 24/1 = 0.29</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.012</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">24/1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.29</span></span></span></span></span> Ω e daria o <strong>dobro</strong> do excesso com 2 A, ou seja, 0.024, com comando de 0.399. O valor inferido de 0.390 refuta essa previsão. Somar o tempo morto e as quedas nos 40 mΩ do modelo dá cerca de 0.387 e 0.388. O teste não explica a diferença restante.</p>
+</details>
+<p><strong><em>Boost</em>.</strong> O projeto agressivo oscila perto de 4.3 kHz após o degrau para 2 A. A ressonância fica perto de 690 Hz e o cruzamento, em 4.2 kHz. De novo, o filtro sozinho não explica a oscilação.</p>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trilha: Do modelo à placa (fim da nota)" data-trail="model-to-board"><span class="trail-title"><a class="trail-name" href="/pt/digital-control/model-to-board/">Do modelo à placa</a></span><span class="trail-step">passo 2 de 3 · +4 opcionais</span><span class="trail-nav"><a href="/pt/digital-control/design-sheet/?trail=model-to-board" title="Ficha integrada de projeto">← anterior<span class="sr-only">: Ficha integrada de projeto</span></a><a href="/pt/digital-control/sim-to-board/?trail=model-to-board" title="Da simulação à placa">próxima: Da simulação à placa →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>Veja também</h2><p><a class="note-link" href="/pt/digital-control/control-period-timeline/" data-title="Cronologia do período de controle" data-summary="A figura acompanha uma escrita por três períodos enquanto você muda o instante da amostra. Dois registros comparam uma escrita atrasada isolada com uma escrita que atrasa em todos os períodos.">Cronologia do período de controle</a> · <a class="note-link" href="/pt/digital-control/isr-deadline-budget/" data-title="Prazo e orçamento da interrupção" data-summary="A rotina de controle tem de escrever o CCR antes do *update event* que o copia; o orçamento é o período menos o disparo, a conversão, a entrada e o cálculo, e só a medição com pino ou DWT, no código de produção, diz se ele fecha.">Prazo e orçamento da interrupção</a> · <a class="note-link" href="/pt/converters/dead-time-and-switching/" data-title="Tempo morto e comutação no *buck* síncrono" data-summary="O que acontece no nó de comutação durante o tempo morto, por que a chave superior comuta com perda e a inferior não, e como escolher o tempo morto entre o curto-circuito e a perda no diodo de corpo.">Tempo morto e comutação no <em>buck</em> síncrono</a> · <a class="note-link" href="/pt/digital-control/design-sheet/" data-title="Ficha integrada de projeto" data-summary="Uma página reúne os valores do projeto, suas origens e o que deixam de fora. A ficha do *buck* já vem preenchida. Você a atualiza para outra tensão de entrada e preenche a do *boost*.">Ficha integrada de projeto</a></p></section><section class="backlinks"><h2>Usado em</h2><ul><li><a class="note-link" href="/pt/digital-control/sim-to-board/" data-title="Da simulação à placa" data-summary="O que as evidências do curso permitem afirmar sobre um conversor real. Uma matriz separa o modelo, a simulação chaveada e o que falta testar. Uma conta mostra o que medir primeiro e uma decisão encerra a trilha.">Da simulação à placa</a></li></ul></section><section class="backlinks"><h2>Nas trilhas</h2><p><a class="note-link" href="/pt/digital-control/model-to-board/" data-title="Do modelo à placa" data-summary="O que as evidências do curso permitem afirmar sobre um conversor real. No papel e na simulação, preencha a ficha de projeto, faça o diagnóstico de um sintoma e liste o que ninguém testou.">Do modelo à placa</a></p></section><p class="tags"><span>#teste</span> <span>#firmware</span> <span>#margens</span> <span>#buck</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

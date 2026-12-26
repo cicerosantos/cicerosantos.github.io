@@ -3,7 +3,7 @@
 // Each figure is a module next to this one whose default export is mount(body, options, { lang, typeset }).
 // The charts are drawn as the oscilloscope's, with its own pieces (assets/pcl/plot.js).
 import { FONT, css, localNumber, niceStep, timeLabel, reading, detailRange, autoRange, sizeCanvas, timeGrid, valueAxis,
-         triggerMarker, trace, cursorLine, cursorDot, cursorTime, legendItem } from "../../pcl/plot.js";
+         triggerMarker, trace, cursorLine, cursorDot, cursorTime, cursorSpan, timeDivision, trimZeros, legendItem } from "../../pcl/plot.js";
 
 // The figures' stylesheets, traces.css and widgets.css. tools/build_notes.py links them, versioned
 // (?v=), in the head of every page with a figure; a page without them gets them here, unversioned.
@@ -56,8 +56,10 @@ export function num(v, digits, lang) {
   return text.replace(/^-/, "−");
 }
 export function sig(v, digits, lang) { return num(Number(v.toPrecision(digits)), undefined, lang); }
-export function hz(f, lang) {
-  return f >= 1e6 ? num(f / 1e6, 2, lang) + "\u00a0MHz" : f >= 1e3 ? num(f / 1e3, f < 1e4 ? 2 : 1, lang) + "\u00a0kHz" : num(f, 0, lang) + "\u00a0Hz";
+// A frequency for a reading; trim drops the zeros at the end ("24.0 kHz" -> "24 kHz"), for the labels of an axis.
+export function hz(f, lang, trim = false) {
+  const text = (v, digits) => num(trim ? trimZeros(v.toFixed(digits)) : v, trim ? undefined : digits, lang);
+  return f >= 1e6 ? text(f / 1e6, 2) + "\u00a0MHz" : f >= 1e3 ? text(f / 1e3, f < 1e4 ? 2 : 1) + "\u00a0kHz" : text(f, 0) + "\u00a0Hz";
 }
 export function eng(v, unit, lang, digits = 3) {
   if (v === 0) return "0 " + unit;
@@ -346,7 +348,9 @@ export function scopeCharts(parent, { x, charts, lang }) {
     const m = state.margin = { left: 50, right: 14, top: Math.max(COARSE.matches && !spec.range ? 46 : 34, state.legendHeight + 16 || 0), bottom: last ? 22 : 12 };
     const pw = w - m.left - m.right, ph = h - m.top - m.bottom;
     const X = v => m.left + (v - x.min) / (x.max - x.min) * pw;
-    timeGrid(g, { from: x.min, to: x.max, step: x.step, x: X, top: m.top, bottom: h - m.bottom, h, label: last ? x.label : null });
+    const show = pointerX !== null;
+    const avoid = show && last ? cursorSpan(g, x.cursor(pointerX), X(pointerX), m.left, w - m.right) : null;  // the cursor's time box covers the axis labels under it
+    timeGrid(g, { from: x.min, to: x.max, step: x.step, x: X, top: m.top, bottom: h - m.bottom, h, label: last ? x.label : null, avoid });
     const data = spec.series.map(s => s.data(x.min, x.max, pw));
     let min = Math.min(...data.map(d => d.min)), max = Math.max(...data.map(d => d.max));
     if (!Number.isFinite(min) || !Number.isFinite(max)) { min = 0; max = 1; }
@@ -356,7 +360,6 @@ export function scopeCharts(parent, { x, charts, lang }) {
     spec.series.map((s, i) => [s, data[i]]).sort((a, b) => (a[0].style?.order || 0) - (b[0].style?.order || 0))
       .forEach(([s, d]) => trace(g, { left: m.left, width: pw, height: h, color: s.color, style: s.style || {}, points: d.points, buckets: d.buckets, x: X, y }));
     if (x.trigger !== null && x.trigger !== undefined && x.trigger >= x.min && x.trigger <= x.max) triggerMarker(g, X(x.trigger), m.top, h - m.bottom);
-    const show = pointerX !== null;
     if (show) {
       const px = X(pointerX);
       cursorLine(g, px, m.top, h - m.bottom);
@@ -373,14 +376,15 @@ const Y_WORDS = {
   en: { auto: "Y auto", detail: "Y detail", title: "Vertical scale: auto (round divisions, as an oscilloscope's V/div) or detail (fits the data tightly)" },
   pt: { auto: "Y auto", detail: "Y detalhe", title: "Escala vertical: auto (divisões redondas, como o V/div de um osciloscópio) ou detalhe (ajustada aos dados)" },
 };
-export { timeLabel, reading, niceStep, localNumber };
+export { timeLabel, timeDivision, reading, niceStep, localNumber };
 
 // ---- controls ----
 // A labelled range input in a grid of sliders, as the Bode window's: label, track, value. log: the
 // slider moves the value geometrically between min and max. The value is also a text box: typing
 // "1k", "1 kHz", "0,707" or "2.2e-3" and pressing Enter (or leaving the box) sets it exactly, clamped
-// to [min, max]. Returns { input, output, set(value), get() }; output is the text box.
-export function slider(parent, { label, min, max, value, log = false, step, format, oninput }) {
+// to [min, max]. A custom parse returns a value in the slider's units or NaN for invalid input.
+// Returns { input, output, set(value), get() }; output is the text box.
+export function slider(parent, { label, min, max, value, log = false, step, format, parse = parseTyped, oninput }) {
   const id = uid("w-slider");
   const steps = 1000;
   const input = el("input", { type: "range", id, min: log ? 0 : min, max: log ? steps : max, step: log ? 1 : step ?? (max - min) / steps });
@@ -396,7 +400,7 @@ export function slider(parent, { label, min, max, value, log = false, step, form
   };
   input.addEventListener("input", () => { current = toValue(); show(current); oninput(current); });
   const typed = () => {
-    let v = parseTyped(output.value);
+    let v = parse(output.value);
     if (!Number.isFinite(v)) { output.setAttribute("aria-invalid", "true"); return; }
     if (!log && step) v = min + Math.round((v - min) / step) * step;
     v = Math.min(Math.max(v, min), max);

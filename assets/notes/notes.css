@@ -2,15 +2,17 @@
    and interactive figures. Colours come from the site's tokens in site.css. */
 :root { --code-bg: #f1f3f6; --callout-note: #2563eb; --callout-tip: #0f766e; --callout-warning: #c2410c;
         --callout-example: #7c3aed; --callout-exercise: #15803d; --hl-keyword: #7c3aed; --hl-string: #0f766e;
-        --hl-number: #c2410c; --hl-comment: #6b7280; --hl-title: #2563eb; }
+        --hl-number: #c2410c; --hl-comment: #636b78; --hl-title: #2563eb; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --code-bg: #10141b; --callout-note: #60a5fa; --callout-tip: #2dd4bf; --callout-warning: #fb923c;
     --callout-example: #a78bfa; --callout-exercise: #4ade80; --hl-keyword: #c4b5fd; --hl-string: #5eead4;
-    --hl-number: #fdba74; --hl-comment: #8b95a5; --hl-title: #93c5fd; }
+    --hl-number: #fdba74; --hl-comment: #8b95a5; --hl-title: #93c5fd;
+    --trail-start-text: var(--bg); }
 }
 :root[data-theme="dark"] { --code-bg: #10141b; --callout-note: #60a5fa; --callout-tip: #2dd4bf; --callout-warning: #fb923c;
   --callout-example: #a78bfa; --callout-exercise: #4ade80; --hl-keyword: #c4b5fd; --hl-string: #5eead4;
-  --hl-number: #fdba74; --hl-comment: #8b95a5; --hl-title: #93c5fd; }
+  --hl-number: #fdba74; --hl-comment: #8b95a5; --hl-title: #93c5fd;
+  --trail-start-text: var(--bg); }
 
 .page.note { max-width: 820px; font-size: 16px; line-height: 1.65; }
 .note h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 8px; font-weight: 680; }
@@ -34,8 +36,9 @@ a.note-link:hover { border-bottom-style: solid; }
              border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 14px; }
 .trail-bar .trail-name { font-weight: 600; text-decoration: none; }
 .trail-bar .trail-step { color: var(--muted); font-variant-numeric: tabular-nums; }
-.trail-bar .trail-nav { margin-left: auto; display: flex; gap: 14px; }
+.trail-bar .trail-nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .trail-bar .trail-nav a { text-decoration: none; font-weight: 600; }
+.trail-bar .trail-nav a[rel] { white-space: nowrap; }
 .trail-bar-end { margin: 28px 0 14px; }
 .trail-bar-end .trail-nav { flex-wrap: wrap; row-gap: 6px; }
 .trail-bar .trail-title { color: var(--muted); }
@@ -56,7 +59,7 @@ li.step-optional::marker { color: var(--muted); }
 .note-foot ul { margin: 0; padding-left: 18px; }
 .tags span { display: inline-block; font-size: 12.5px; padding: 1px 8px; margin: 0 4px 4px 0; border-radius: 999px;
              background: var(--selected-bg); color: var(--selected-text); }
-.trail-start .button { display: inline-block; padding: 8px 16px; border-radius: 8px; background: var(--accent); color: #fff;
+.trail-start .button { display: inline-block; padding: 8px 16px; border-radius: 8px; background: var(--accent); color: var(--trail-start-text, #fff);
                        text-decoration: none; font-weight: 600; }
 
 /* ---- equations ---- */
@@ -73,8 +76,20 @@ li.step-optional::marker { color: var(--muted); }
 .note .eq .eq-src { flex: none; padding: 0 4px; text-decoration: none; color: var(--muted); font-size: 18px; }
 .note .eq .eq-src:hover { color: var(--accent); }
 .note .math.display { position: relative; overflow-x: auto; overflow-y: hidden; margin: 12px 0; }
+/* math in the text with a piece wider than its line (notes.js marks it): a scroll box of its own,
+   positioned for the same hidden MathML, with room below for the subscripts of a denominator */
+.note :not(.eq) > .math:not(.display)[data-scrollable] { display: block; position: relative; overflow-x: auto; overflow-y: hidden; padding: 2px 0 5px; }
+.note .scroll-hint { display: block; width: fit-content; margin: -7px 0 14px; color: var(--muted); font-size: .82em; }
+.note .math:not(.display) + .scroll-hint { margin: 5px 0 0; }  /* below the focus outline */
+.note .scroll-hint[hidden] { display: none; }
+.note [data-scrollable]:focus-visible { outline: 2px solid var(--selected-text); outline-offset: 3px; }
 .note .eq:target { background: var(--selected-bg); border-radius: 8px; }
 a.eqref { text-decoration: none; white-space: nowrap; }
+.note-tex-toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; min-height: 24px; }
+.note-tex-toggle input { margin: 0; width: 16px; height: 16px; flex: none; cursor: pointer; accent-color: var(--accent); }
+.note-tex { color: var(--muted); font-weight: normal; font-style: normal; }
+@media screen { .note :is(th,td) .note-tex { display: block; margin: 4px 0; } }
+.note-tex-source { color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; hyphens: none; user-select: text; }
 
 /* ---- callouts: > [!note], > [!tip], > [!warning], > [!example], > [!exercise], > [!answer]- ---- */
 .callout { --c: var(--callout-note); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px;
@@ -120,6 +135,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
 .note-search { margin: 8px 0 18px; }
 .note-search input { width: 100%; max-width: 480px; font: inherit; padding: 8px 12px; border: 1px solid var(--field-border);
                      border-radius: 8px; background: var(--panel); color: var(--text); }
+.note-search .search-hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .note-search .search-status { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 .note-search .search-status:empty { display: none; }
 .note-search .results { list-style: none; padding: 0; margin: 8px 0 0; }
@@ -167,13 +183,25 @@ details.callout[open] > summary { margin-bottom: 6px; }
   .note h1 { font-size: 25px; }
   .trail-bar .trail-nav { margin-left: 0; }
   .trail-bar-end .trail-nav { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .note .note-body :is(th,td) { padding: 5px 6px; }
+  .note .note-body :is(th,td):not(.widget *) { hyphens: auto; }
 }
 @media print {
-  .side, .trail-bar, .note-search, .note-tip, .w-controls { display: none !important; }
+  .side, .trail-bar, .note-search, .note-tip, .w-controls, .note .scroll-hint { display: none !important; }
   .layout { display: block; }
+  .note :not(.eq) > .math:not(.display)[data-scrollable] { display: inline; overflow: visible; padding: 0; }
   /* the light tokens, whatever the theme on screen (site.css resets its own) */
   :root, :root[data-theme], :root:not([data-theme="light"]) {
     --code-bg: #f1f3f6; --callout-note: #2563eb; --callout-tip: #0f766e; --callout-warning: #c2410c;
     --callout-example: #7c3aed; --callout-exercise: #15803d; --hl-keyword: #7c3aed; --hl-string: #0f766e;
-    --hl-number: #c2410c; --hl-comment: #6b7280; --hl-title: #2563eb; }
+    --hl-number: #c2410c; --hl-comment: #636b78; --hl-title: #2563eb; }
 }
+
+.note-tools { display: flex; align-items: start; justify-content: space-between; gap: 12px 24px;
+              flex-wrap: wrap; padding: 12px 0; margin: 20px 0; border-block: 1px solid var(--line); font-size: 14px; }
+.note-tools details { min-width: 0; flex: 1 1 160px; }
+.note-tools summary, .note-tools > a { font-weight: 600; color: var(--selected-text); cursor: pointer; }
+.note-tools summary:hover { text-decoration: underline; }
+.note-tools ol { margin-bottom: 0; padding-left: 24px; overflow-wrap: anywhere; }
+.note-tools li + li { margin-top: 6px; }
+@media print { .note-tools, .note-tex { display: none; } }

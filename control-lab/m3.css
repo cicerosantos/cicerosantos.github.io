@@ -1,0 +1,94 @@
+/* The page of M3, /control-lab/motor/, on top of control-lab.css and widgets.css.
+   Uses only site CSS variables; responsive down to 390 px and supports light/dark themes and printing. */
+.m3-page { max-width: 1120px; }
+.m3-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m3-box h2, .m3-box h3 { margin: 0; }
+.m3-box h3 { font-size: 14px; }
+.m3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; align-items: end; }
+.m3-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.m3-field[hidden] { display: none; }
+.m3-field label:not(.sw) { color: var(--muted); font-size: 12.5px; }
+.m3-field input[type="text"], .m3-field select { width: 100%; box-sizing: border-box; }
+.m3-field textarea { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); resize: vertical; }
+.m3-field textarea:hover { border-color: var(--accent); }
+.m3-field textarea.m3-code { font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; white-space: pre; overflow-x: auto; }
+.m3-hint { font-size: 12px; line-height: 16px; color: var(--muted); }
+.m3-help { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.m3-status { margin: 0; min-height: 1.4em; font-size: 14px; }
+.m3-error { margin: 0; padding-left: 8px; border-left: 3px solid var(--bad); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.m3-error[hidden] { display: none; }
+
+/* dynamic Lua knob() sliders */
+.m3-knobs { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+.m3-knobs[hidden] { display: none; }
+.m3-knobs-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; }
+.m3-knobs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 14px; }
+.m3-knob { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.m3-knob-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.m3-knob-top label { color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m3-knob-top input[type="text"] { width: 6.5rem; min-height: 32px; padding: 2px 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.m3-knob input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+
+/* plant nonlinearity switches */
+.m3-switches { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.m3-switches legend { font-size: 12.5px; color: var(--muted); padding: 0; margin-bottom: 2px; }
+.m3-switches .sw { font-size: 13px; min-height: 36px; }
+
+/* charts and metrics */
+#sim-results { display: flex; flex-direction: column; gap: 10px; }
+#sim-results[hidden] { display: none; }
+#sim-charts { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#f2-bode { min-width: 0; }
+.m3-readout { min-height: 32px; font-variant-numeric: tabular-nums; }
+
+.m3-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); align-items: center; }
+.m3-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.m3-line { display: inline-block; width: 18px; border-top: 2.5px solid; }
+.m3-line-model { border-top-color: var(--plant); }
+.m3-line-clean { border-top-color: var(--running); border-top-style: dashed; }
+.m3-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.m3-dot-ok { background: var(--loop); }
+.m3-dot-bad { border: 2px solid var(--bad); box-sizing: border-box; }
+
+.m3-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.m3-dl dt { color: var(--muted); }
+.m3-dl dd { margin: 0; overflow-wrap: anywhere; }
+
+/* F2 points table */
+.m3-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.m3-table caption { text-align: left; color: var(--muted); padding: 4px 2px; }
+.m3-table th, .m3-table td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.m3-table thead th { color: var(--muted); font-weight: 600; }
+.m3-table th:first-child, .m3-table td:last-child, .m3-table th:last-child { text-align: left; }
+.m3-table tr.refused td.m3-st { color: var(--bad); font-weight: 600; }
+.m3-table tr.accepted td.m3-st { color: var(--plant); font-weight: 600; }
+
+.m3-box .filebar { flex-wrap: wrap; }
+.verdict:empty { display: none; }
+.verdict p, .verdict ul { margin: 0; }
+.verdict ul { padding-left: 18px; overflow-wrap: anywhere; }
+.m3-sheet { display: none; }
+
+@media (max-width: 640px) {
+  .m3-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .m3-table, .m3-table tbody, .m3-table caption { display: block; }
+  .m3-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .m3-table th, .m3-table td, .m3-table td:last-child { display: block; border: 0; padding: 2px 4px; text-align: left; }
+  .m3-table tbody th { grid-column: 1 / -1; font-size: 13px; }
+  .m3-table td::before { content: attr(data-label) ": "; color: var(--muted); display: inline-block; margin-right: 4px; font-weight: 400; }
+  .m3-table td.m3-st { grid-column: 1 / -1; }
+  .m3-dl { grid-template-columns: minmax(0, 1fr); }
+  .m3-dl dd { margin-bottom: 6px; }
+}
+@media (max-width: 760px) { .m3-box .filebar .run { flex: 1 1 100%; } }
+
+@media print {
+  .side, .page > header > :not(h1), .m3-status, .bar, .m3-grid, .m3-switches, .runbar, .m3-knobs, .m3-readout, #delivery-box, .w-ymode, #code, #code-hint, label[for="code"] { display: none !important; }
+  .layout { display: block; }
+  .m3-page { max-width: none; padding: 0; margin: 0; }
+  .m3-box { border: 0; padding: 0; background: none; }
+  .m3-sheet { display: block; margin-top: 12px; }
+  .m3-sheet h2 { margin: 10px 0 4px; }
+  .m3-sheet pre { margin: 0; font: 12px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .m3-table tr, #f2-bode, #sim-charts .w-chart { break-inside: avoid; }
+}

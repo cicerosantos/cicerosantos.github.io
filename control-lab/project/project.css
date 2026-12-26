@@ -1,0 +1,84 @@
+.page { max-width: 1152px; padding: 30px 4% 56px; }
+.page [hidden] { display: none; }
+.page :is(h1, h2, h3, p) { margin: 0; }
+.page :is(h1, h2) { line-height: 1.18; text-wrap: balance; }
+.page h1 { margin: 8px 0; font-size: clamp(1.85rem, 3vw, 2.45rem); letter-spacing: -.035em; }
+.page h2 { font-size: clamp(1.3rem, 2.1vw, 1.65rem); letter-spacing: -.025em; }
+.page header { margin: 0 0 22px; }
+.eyebrow, #step { color: var(--il); font-weight: 700; font-size: .8rem; letter-spacing: .055em; text-transform: uppercase; }
+#intro, #saved, #version, #warnings, .hint { color: var(--muted); }
+#intro { max-width: 65ch; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.98fr) minmax(245px, 1fr); align-items: start; gap: 22px; }
+#task, #reference, #blocked { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+#task, #blocked { padding: clamp(18px, 2.5vw, 32px); }
+.step-head, .actions, #parts li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+#saved { font-size: .8rem; }
+#track { display: flex; gap: 5px; margin: 10px 0 24px; }
+#track span { height: 5px; flex: 1; border-radius: 3px; background: var(--line); }
+#track .done { background: var(--il); }
+#track .now { background: var(--vout); }
+#instruction { margin-top: 12px; line-height: 1.62; }
+#rubric, #record:not(:empty), #storage { background: var(--bg); border-left: 3px solid var(--il); margin: 16px 0; padding: 10px 14px; font-size: .91rem; }
+#storage { background: var(--panel); }
+#bench, #review { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+#bench { margin: 14px 0 16px; }
+#review { margin-top: 14px; }
+#bench .hint { width: 100%; }
+.page a { color: var(--selected-text); font-weight: 550; text-underline-offset: 3px; }
+#bench a, #review a, #defense-guide { display: inline-flex; align-items: center; min-height: 40px; }
+#bench a::after, #review a::after, #defense-guide::after { content: "↗"; margin-left: .35em; }
+#bench :is(#lab, #design):first-child { border-radius: 7px; background: var(--selected-bg); padding: 9px 14px; text-decoration: none; }
+#bench :is(#lab, #design):first-child:hover { text-decoration: underline; }
+.hint, #review, #defense-guide { font-size: .875rem; }
+.page label, .page legend { display: block; font-weight: 600; }
+.page :is(textarea,select) { display: block; width: 100%; margin: 7px 0 16px; font: inherit; font-size: 1rem; color: inherit; border: 1px solid var(--field-border); background: var(--panel); padding: 10px 12px; border-radius: 7px; }
+.page textarea { resize: vertical; min-height: 88px; }
+.page textarea[readonly], .page fieldset:disabled { background: var(--bg); }
+.page fieldset { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 0; border: 0; margin: 0 0 8px; }
+.page fieldset label { padding: 10px 20px 10px 12px; border-radius: 6px; background: var(--bg); }
+.page fieldset label:has(:checked) { color: var(--selected-text); background: var(--selected-bg); }
+.page input { width: 18px; height: 18px; margin: 0 10px 0 0; vertical-align: -.18em; accent-color: var(--accent); }
+.actions { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 20px; align-items: center; }
+.page button { min-height: 44px; font: inherit; font-weight: 600; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); padding: 9px 15px; cursor: pointer; }
+.page button:hover { border-color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.page .primary { background: var(--text); border-color: var(--text); color: var(--panel); margin-left: auto; }
+#reference, #sheet, #record, #blocked { overflow-wrap: anywhere; }
+#reference { padding: 18px; font-size: .875rem; }
+#reference h2, #sheet h3 { font-size: 1rem; letter-spacing: -.01em; }
+#circuit svg { display: block; width: 100%; margin: 10px auto; max-width: 340px; }
+#parameters { color: var(--il); font-variant-numeric: tabular-nums; font-weight: 600; }
+#delivery, #defense-guide { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+#defense-guide { width: 100%; }
+#version { font-size: .81rem; margin-top: 4px; }
+#parts { list-style: none; padding: 0; margin: 12px 0; }
+#parts li { padding: 6px 0; gap: 2px 8px; }
+#parts span { color: var(--muted); }
+#parts li.present b::before { content: "✓ "; color: var(--il); }
+#warnings { font-size: .83rem; }
+#warnings p + p, #record p + p, #blocked p, #sheet p { margin: 8px 0; }
+#sheet { margin-top: 24px; }
+#sheet p, #record p { white-space: pre-wrap; }
+#sheet h3 { margin-top: 20px; }
+@media (max-width: 1070px) {
+  .columns { grid-template-columns: minmax(0,1fr); }
+  #reference { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 18px; }
+  #delivery, #defense-guide { border: 0; padding: 0; margin: 0; align-self: start; }
+}
+@media (max-width: 760px) {
+  .page { padding: 20px 14px 40px; }
+  .page header { margin-bottom: 16px; }
+  #track { margin-bottom: 18px; }
+  #bench { gap: 4px 12px; }
+  .actions { gap: 10px; }
+}
+@media print {
+  .layout { display: block; }
+  .page { max-width: none; padding: 0; }
+  #workspace, #intro { display: none; }
+  #sheet p { break-inside: avoid; }
+  #sheet h3, #sheet b { break-after: avoid; }
+}
+#binding { color: var(--il); font-weight: 600; margin-bottom: 8px; }
+.page #m1-reference { width: 12ch; height: 44px; font: 1rem monospace; color: inherit; margin: 6px 0 0; padding: 8px;
+  background: var(--panel); border: 1px solid var(--field-border); border-radius: 7px; }
+#record summary { cursor: pointer; font-weight: 600; }

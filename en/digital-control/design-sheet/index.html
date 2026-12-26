@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>Integrated design sheet · Digital control</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="One page that gathers a design: each value, where it comes from and what it leaves out. The buck&#x27;s sheet is filled in; you update it for another input voltage and fill in the boost&#x27;s.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/digital-control/design-sheet/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/digital-control/design-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/digital-control/design-sheet/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<link rel="stylesheet" href="/assets/pcl/traces.css?v=246e68c19d">
+<link rel="stylesheet" href="/assets/notes/widgets/widgets.css?v=df4aad2dbf" data-widgets-css>
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="en" data-slug="design-sheet">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Course</a> › <a href="/en/digital-control/">Digital control</a></nav>
+<nav class="trail-bar" aria-label="Trail: From the model to the board" data-trail="model-to-board" data-trail-title="From the model to the board" data-step="step 1 of 3 · +4 optional"><span class="trail-title"><a class="trail-name" href="/en/digital-control/model-to-board/">From the model to the board</a></span><span class="trail-step">step 1 of 3 · +4 optional</span><span class="trail-nav"><a class="trail-optional" href="/en/digital-control/prbs-identification/?trail=model-to-board" title="PRBS identification">+ optional<span class="sr-only">: PRBS identification</span></a><a rel="next" href="/en/digital-control/symptom-to-test/?trail=model-to-board" title="From symptom to test">next →<span class="sr-only">: From symptom to test</span></a></span></nav>
+<h1 id="design-sheet">Integrated design sheet</h1>
+<p class="summary">One page that gathers a design: each value, where it comes from and what it leaves out. The buck&#x27;s sheet is filled in; you update it for another input voltage and fill in the boost&#x27;s.</p>
+<aside class="prereqs"><b>First, see:</b> <a class="note-link" href="/en/digital-control/2p2z-compensator/" data-title="The 2p2z compensator" data-summary="The two-pole, two-zero compensator, a digital relative of the type III, designed by its poles and zeros, and its relation with the PID; with the buck&#x27;s default design.">The 2p2z compensator</a>, <a class="note-link" href="/en/digital-control/loop-gain-measurement/" data-title="Measuring the loop gain by injecting into the duty" data-summary="A sine added to the duty in the firmware gives the loop gain as \(-C/U\); the amplitude has to grow with frequency so the ADC sample moves several codes, and a second measurement at half the amplitude shows whether the point is linear.">Measuring the loop gain by injecting into the duty</a></aside>
+<article class="note-body" data-fragments='{"the-label-matters-as-much-as-the-value":"o-rotulo-importa-tanto-quanto-o-valor","the-buck-s-sheet":"a-ficha-do-buck","a-change-makes-rows-stale":"uma-mudanca-desatualiza-outras-linhas","your-turn-the-boost":"sua-vez-com-o-boost","in-the-converters":"nos-conversores"}'><p>A design leaves pieces in many places: a formula, a list of coefficients, a recording. The <strong>design sheet</strong> puts them on one page, so that someone else can check the design without asking you. Here is the buck's. Then it is your turn, with the boost.</p>
+<h2 id="the-label-matters-as-much-as-the-value">The label matters as much as the value</h2>
+<p>Give each row one of these labels:</p>
+<ul>
+<li><strong>given</strong>: a requirement or a design choice;</li>
+<li><strong>calculated</strong>: from a formula or from the linear model;</li>
+<li><strong>simulated</strong>: read from a recording of the switched circuit;</li>
+<li><strong>measured</strong>: read on a real board.</li>
+</ul>
+<p>No row below is &quot;measured&quot;, and the sheet says so.</p>
+<h2 id="the-buck-s-sheet">The buck's sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Value</th>
+<th>Label</th>
+<th>What it leaves out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversion</td>
+<td>24 V to 9 V, 1 to 2 A</td>
+<td>given</td>
+<td>other inputs</td>
+</tr>
+<tr>
+<td>Switching</td>
+<td>200 kHz, trailing edge, 2000 counts and one sample per period</td>
+<td>given</td>
+<td>a centered pulse</td>
+</tr>
+<tr>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span></span>, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span></span></td>
+<td>22 µH, 47 µF</td>
+<td>given</td>
+<td>tolerance</td>
+</tr>
+<tr>
+<td>Duty ratio <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span></span></span></span></span></td>
+<td>0.375</td>
+<td>calculated</td>
+<td>losses, dead time</td>
+</tr>
+<tr>
+<td>Current ripple at 2 A</td>
+<td>1.28 A</td>
+<td>calculated</td>
+<td>dead time</td>
+</tr>
+<tr>
+<td>Ripple in the last 40 periods at 2 A</td>
+<td>1.28 A mean peak to peak</td>
+<td>simulated</td>
+<td>transient</td>
+</tr>
+<tr>
+<td>Current peak at 2 A</td>
+<td>2.64 A</td>
+<td>calculated</td>
+<td>transients</td>
+</tr>
+<tr>
+<td>Delay <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>D</mi><mo stretchy="false">)</mo><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">(1+D)\,T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></td>
+<td>6.875 µs</td>
+<td>calculated</td>
+<td>a late write</td>
+</tr>
+<tr>
+<td>2p2z</td>
+<td>two zeros at 2 kHz, pole at 60 kHz</td>
+<td>given</td>
+<td>tuning at other points</td>
+</tr>
+<tr>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">f_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> and margins, 1 A</td>
+<td>8.0 kHz, 41.3°, 13.9 dB</td>
+<td>calculated</td>
+<td>see below</td>
+</tr>
+<tr>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">f_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> and margins, 2 A</td>
+<td>8.0 kHz, 45.7°, 14.1 dB</td>
+<td>calculated</td>
+<td>see below</td>
+</tr>
+<tr>
+<td>ADC step; reference</td>
+<td>4.884 mV; code 1843</td>
+<td>calculated</td>
+<td>the real gain and offset</td>
+</tr>
+<tr>
+<td>PWM step at the output</td>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mtext> V</mtext><mi mathvariant="normal">/</mi><mn>2000</mn><mo>=</mo><mn>12.0</mn></mrow><annotation encoding="application/x-tex">24\ \text{V}/2000 = 12.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">24</span><span class="mspace"> </span><span class="mord text"><span class="mord">V</span></span><span class="mord">/2000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12.0</span></span></span></span></span> mV</td>
+<td>calculated</td>
+<td>not in the recordings</td>
+</tr>
+<tr>
+<td>Dip, 1 to 2 A</td>
+<td>0.42 V</td>
+<td>calculated</td>
+<td>ripple</td>
+</tr>
+<tr>
+<td>Minimum after the step</td>
+<td>8.59 V instantaneous</td>
+<td>simulated</td>
+<td>part tolerances</td>
+</tr>
+<tr>
+<td>Write before the load</td>
+<td></td>
+<td><strong>not measured</strong></td>
+<td>the whole row</td>
+</tr>
+</tbody>
+</table>
+<p>Two rows need a sentence:</p>
+<ul>
+<li><strong>Margins.</strong> At 1 A, the model was checked by injection in QSPICE from 500 Hz to 15 kHz (<a class="note-link" href="/en/digital-control/loop-gain-measurement/" data-title="Measuring the loop gain by injecting into the duty" data-summary="A sine added to the duty in the firmware gives the loop gain as \(-C/U\); the amplitude has to grow with frequency so the ADC sample moves several codes, and a second measurement at half the amplitude shows whether the point is linear.">Measuring the loop gain by injecting into the duty</a>). The phase margin is read at 8 kHz, inside that band. The gain margin is read at 23 kHz, outside it.</li>
+<li><strong>PWM step.</strong> It is larger than the ADC step, so there is a risk of a limit cycle (<a class="note-link" href="/en/digital-control/dpwm-resolution-limit-cycles/" data-title="DPWM resolution and limit cycles" data-summary="The duty also moves in steps: when the step it causes at the output is larger than the ADC step, the loop may have nowhere to settle and can oscillate in a limit cycle.">DPWM resolution and limit cycles</a>). The recordings cannot show it: their firmware does not quantize the duty ratio.</li>
+</ul>
+<figure class="widget" data-widget="bode" data-converter="buck" data-design="2p2z"><div class="widget-body"><p class="widget-loading">loading the figure…</p></div><figcaption>The two rows of the loop at 1 A: crossover at 8.0 kHz, phase margin of 41.3° and gain margin of 13.9 dB.</figcaption></figure>
+<p class="scenario-link"><a href="/power-labs/scope.html?c=buck&amp;s=2p2z-load&amp;lang=en" data-converter="buck" data-scenario="2p2z-load"><span class="scenario-icon" aria-hidden="true">∿</span><span>Open in the oscilloscope: <b>The evidence for the dip: load step from 1 to 2 A</b></span></a></p>
+<h2 id="a-change-makes-rows-stale">A change makes rows stale</h2>
+<p>When one row changes, first mark every row that uses it as <strong>stale</strong>. Only then recalculate.</p>
+<aside class="callout exercise"><p class="callout-title">Exercise 1: predict, then recalculate</p>
+<p>The buck must now also run from 18 V, with the same firmware. Before calculating, mark each row: same or stale. Then find the new <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span></span></span></span></span>, ripple, delay and PWM step. Does the crossover go up or down?</p>
+</aside>
+<details class="callout tip"><summary>One clue</summary>
+<p>The plant's gain follows <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{in}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">in</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>. The coefficients do not know that the input changed.</p>
+</details>
+<details class="callout answer"><summary>Answer</summary>
+<p><strong>Keep</strong> the switching settings, timer counts, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span></span>, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span></span>, coefficients, ADC step and reference code. <strong>Update</strong> the input specification and every row that depends on <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{in}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">in</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> or <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span></span></span></span></span>. The write deadline is still unmeasured.</p>
+<ul>
+<li><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>9</mn><mi mathvariant="normal">/</mi><mn>18</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">D = 9/18 = 0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">9/18</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span></span>.</li>
+<li>Ripple: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>0.5</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>22</mn><mtext> µH</mtext><mo>×</mo><mn>200</mn><mtext> kHz</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>1.02</mn></mrow><annotation encoding="application/x-tex">9 \times 0.5/(22\ \text{µH} \times 200\ \text{kHz}) = 1.02</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.5/</span><span class="mopen">(</span><span class="mord">22</span><span class="mspace"> </span><span class="mord text"><span class="mord">µH</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">200</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.02</span></span></span></span></span> A.</li>
+<li>Delay: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>7.5</mn></mrow><annotation encoding="application/x-tex">1.5\,T_s = 7.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.5</span></span></span></span></span> µs.</li>
+<li>PWM step: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mtext> V</mtext><mi mathvariant="normal">/</mi><mn>2000</mn><mo>=</mo><mn>9.0</mn></mrow><annotation encoding="application/x-tex">18\ \text{V}/2000 = 9.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">18</span><span class="mspace"> </span><span class="mord text"><span class="mord">V</span></span><span class="mord">/2000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9.0</span></span></span></span></span> mV.</li>
+<li>The plant loses <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mo stretchy="false">(</mo><mn>18</mn><mi mathvariant="normal">/</mi><mn>24</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">20\log_{10}(18/24) = -2.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">18/24</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.5</span></span></span></span></span> dB, so the crossover goes <strong>down</strong>. At 1 A, the model gives 7.2 kHz, 42.1° and 15.7 dB.</li>
+<li>Dip: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo>×</mo><mn>7.16</mn><mtext> kHz</mtext><mo>×</mo><mn>47</mn><mtext> µF</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>0.47</mn></mrow><annotation encoding="application/x-tex">1/(2\pi \times 7.16\ \text{kHz} \times 47\ \text{µF}) = 0.47</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">7.16</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">47</span><span class="mspace"> </span><span class="mord text"><span class="mord">µF</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.47</span></span></span></span></span> V.</li>
+</ul>
+<p>The injection check was made at 24 V, not at 18 V. Write that in the last column.</p>
+</details>
+<h2 id="your-turn-the-boost">Your turn: the boost</h2>
+<p>This part assumes the <a class="note-link" href="/en/digital-control/boost-digital-loop/" data-title="From the boost to the digital loop" data-summary="What changes in the digital loop with a right-half-plane zero: from the boost&#x27;s averaged model to the four-switch buck-boost and the design for the whole range.">From the boost to the digital loop</a> trail. The data: 12 V to 48 V, 1 to 2 A, 100 kHz, 33 µH, 100 µF, a 12-bit ADC with 60 V full scale, and 4000 timer counts per period. The 2p2z is the published one: two zeros at 500 Hz, a pole at 30 kHz and a 1.5 kHz crossover at 1 A.</p>
+<aside class="callout exercise"><p class="callout-title">Exercise 2</p>
+<p>Use the same labels for the corresponding quantities. Compare the simulated and calculated dip. Add <strong>one</strong> row that the buck did not need. Take the margins from the table in <a class="note-link" href="/en/digital-control/robust-design-operating-range/" data-title="Robust design across the operating range" data-summary="One fixed compensator for a plant that changes with the input and the load: the corners of the range, the crossover between about 1/5 and 1/3 of the right-half-plane zero in the worst case, and the margins checked at every point.">Robust design across the operating range</a>, and say which point decides.</p>
+</aside>
+<details class="callout tip"><summary>One clue</summary>
+<p>The boost's inductor does not carry the load current. And something other than the delay limits its crossover.</p>
+</details>
+<details class="callout answer"><summary>Answer</summary>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Value</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversion</td>
+<td>12 V to 48 V, 1 to 2 A</td>
+<td>given</td>
+</tr>
+<tr>
+<td>Switching</td>
+<td>100 kHz, trailing edge, 4000 counts</td>
+<td>given</td>
+</tr>
+<tr>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span></span>, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span></span></td>
+<td>33 µH, 100 µF</td>
+<td>given</td>
+</tr>
+<tr>
+<td>2p2z</td>
+<td>two zeros at 500 Hz, pole at 30 kHz</td>
+<td>given</td>
+</tr>
+<tr>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span></span></span></span></span></td>
+<td>0.75 ideal, 0.752 and 0.754 with losses at 1 and 2 A</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Average <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">i_L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8095em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></td>
+<td>4.03 A at 1 A, 8.14 A at 2 A</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Ripple <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mi>D</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>L</mi><msub><mi>f</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\approx V_{in}D/(L f_s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">in</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></td>
+<td>2.73 A at 1 A, 2.74 A at 2 A using <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span></span></span></span></span> with losses</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Peak at 2 A</td>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.14</mn><mo>+</mo><mn>2.74</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>9.51</mn></mrow><annotation encoding="application/x-tex">8.14 + 2.74/2 = 9.51</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8.14</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2.74/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9.51</span></span></span></span></span> A</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td><strong>New row</strong> for the right-half-plane zero</td>
+<td>14.1 kHz at 1 A, 6.9 kHz at 2 A</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Delay with ideal duty</td>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.75</mn><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>17.5</mn></mrow><annotation encoding="application/x-tex">1.75\,T_s = 17.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">17.5</span></span></span></span></span> µs</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Margins, 1 A</td>
+<td>1.50 kHz, 46.2°, 17.9 dB</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Margins, 2 A</td>
+<td>1.49 kHz, 41.5°, 13.7 dB</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>ADC step and reference</td>
+<td>14.65 mV, code 3276</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>PWM step at 1 A</td>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>190.2</mn><mi mathvariant="normal">/</mi><mn>4000</mn><mo>≈</mo><mn>0.0476</mn></mrow><annotation encoding="application/x-tex">190.2/4000 \approx 0.0476</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">190.2/4000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0476</span></span></span></span></span> V</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Dip, 1 to 2 A</td>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo>×</mo><mn>1.5</mn><mtext> kHz</mtext><mo>×</mo><mn>100</mn><mtext> µF</mtext><mo stretchy="false">)</mo><mo>≈</mo><mn>1.06</mn></mrow><annotation encoding="application/x-tex">1/(2\pi \times 1.5\ \text{kHz} \times 100\ \text{µF}) \approx 1.06</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace"> </span><span class="mord text"><span class="mord">kHz</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">100</span><span class="mspace"> </span><span class="mord text"><span class="mord">µF</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.06</span></span></span></span></span> V</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Load step</td>
+<td>47.952 V average before the step, 46.889 V instantaneous minimum</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Write before the load</td>
+<td>unknown</td>
+<td><strong>not measured</strong></td>
+</tr>
+</tbody>
+</table>
+<p>At 12 V, the 2 A point decides: its zero is the lowest. If the input can fall to 10 V, 2 A there is worse: 35.5° and 12.7 dB. All the margins are calculated.</p>
+<p>If you wrote 1 A for the inductor current, or used <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mi mathvariant="normal">/</mi><mn>4000</mn></mrow><annotation encoding="application/x-tex">V_{in}/4000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">in</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/4000</span></span></span></span></span> for the PWM step, you copied a buck formula. Return to <a class="note-link" href="/en/converters/boost/" data-title="Synchronous boost 12 V → 48 V: worked example" data-summary="The lab&#x27;s boost, from the specifications to the firmware, with the numbers of every step, the right-half-plane zero that holds the crossover at 1.5 kHz and the fifteen scenarios simulated in QSPICE.">Synchronous boost 12 V → 48 V: worked example</a>.</p>
+</details>
+<h2 id="in-the-converters">In the converters</h2>
+<p><strong>Buck.</strong> One point nearly describes the loop: from 1 to 2 A, the margin moves from 41.3° to 45.7°.</p>
+<p><strong>Boost and buck-boost.</strong> The sheet needs one margin row per corner. In the buck-boost's table, the smallest phase margin is at 9 V and 3 A (39.1°), but the smallest gain margin is at 15 V and 3 A (11.7 dB).</p>
+<aside class="callout exercise"><p class="callout-title">Exercise 3: check the label</p>
+<p>A colleague's boost sheet says: &quot;Phase margin at 2 A: 41.5°, simulated. Evidence: the load-step recording.&quot; What is wrong?</p>
+</aside>
+<details class="callout answer"><summary>Answer</summary>
+<p>The label. The value came from the model, so it is <strong>calculated</strong>. The recording shows a dip and a recovery, not a margin. The injection in QSPICE supports the model at 2 A, within 1.4° from 300 Hz to 7 kHz: cite that check instead. The recording belongs in the dip's row.</p>
+</details>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trail: From the model to the board (end of the note)" data-trail="model-to-board"><span class="trail-title"><a class="trail-name" href="/en/digital-control/model-to-board/">From the model to the board</a></span><span class="trail-step">step 1 of 3 · +4 optional</span><span class="trail-nav"><a class="trail-optional" href="/en/digital-control/prbs-identification/?trail=model-to-board" title="PRBS identification">optional: PRBS identification</a><a href="/en/digital-control/symptom-to-test/?trail=model-to-board" title="From symptom to test">next: From symptom to test →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>See also</h2><p><a class="note-link" href="/en/converters/buck/" data-title="Synchronous buck 24 V → 9 V: worked example" data-summary="The lab&#x27;s buck, from the specifications to the firmware, with the numbers of every step of the trail and the four controllers simulated in QSPICE.">Synchronous buck 24 V → 9 V: worked example</a> · <a class="note-link" href="/en/converters/boost/" data-title="Synchronous boost 12 V → 48 V: worked example" data-summary="The lab&#x27;s boost, from the specifications to the firmware, with the numbers of every step, the right-half-plane zero that holds the crossover at 1.5 kHz and the fifteen scenarios simulated in QSPICE.">Synchronous boost 12 V → 48 V: worked example</a> · <a class="note-link" href="/en/digital-control/robust-design-operating-range/" data-title="Robust design across the operating range" data-summary="One fixed compensator for a plant that changes with the input and the load: the corners of the range, the crossover between about 1/5 and 1/3 of the right-half-plane zero in the worst case, and the margins checked at every point.">Robust design across the operating range</a> · <a class="note-link" href="/en/digital-control/firmware-checklist/" data-title="Firmware checklist for the buck" data-summary="The *buck*&#x27;s firmware goes to review: each claim needs evidence, and each piece of evidence has a limit. Read a recurrence in C and find its \(H(z)\), find the defects in a control routine, and decide whether to release it.">Firmware checklist for the buck</a></p></section><section class="backlinks"><h2>Used in</h2><ul><li><a class="note-link" href="/en/digital-control/sim-to-board/" data-title="From simulation to board" data-summary="What the evidence of this course allows you to claim about a real converter. A matrix separates model, switched simulation and not tested; a calculation shows which unknown to measure first; and a decision closes the trail.">From simulation to board</a></li></ul></section><section class="backlinks"><h2>In the trails</h2><p><a class="note-link" href="/en/digital-control/model-to-board/" data-title="From the model to the board" data-summary="What the evidence of this course lets you claim about a real converter: the design sheet, the diagnosis of a symptom and a list of what nobody has tested, on paper and in simulation.">From the model to the board</a></p></section><p class="tags"><span>#design</span> <span>#margins</span> <span>#buck</span> <span>#boost</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

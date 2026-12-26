@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M1: escolher e defender o 2p2z · Roteiros de laboratório</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Dois momentos da bancada no caso 0 do buck. No passo 2, você escolhe entre dois projetos 2p2z por uma especificação de transitório que você mesmo escreve. No passo 6, depois da medida e do ajuste, você defende a escolha num degrau de entrada, com a previsão escrita antes da execução.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m1-design-defense/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m1-design-defense/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m1-design-defense/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="m1-design-defense">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/lab-guides/">Roteiros de laboratório</a></nav>
+<nav class="trail-bar" aria-label="Trilha: M1: o buck, do modelo ao controlador" data-trail="m1-buck-test-to-controller" data-trail-title="M1: o buck, do modelo ao controlador" data-step="opcional depois do passo 3 de 3"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m1-buck-test-to-controller/">M1: o <em>buck</em>, do modelo ao controlador</a></span><span class="trail-step"><span class="badge-optional">opcional</span> depois do passo 3 de 3</span><span class="trail-nav"><a rel="prev" href="/pt/lab-guides/m1-closed-loop-preview/?trail=m1-buck-test-to-controller" title="M1, sessão 4 (opcional): a mesma medida em malha fechada">← anterior<span class="sr-only">: M1, sessão 4 (opcional): a mesma medida em malha fechada</span></a><a href="/pt/lab-guides/m1-buck-test-to-controller/">fim da trilha · voltar à trilha</a></span></nav>
+<h1 id="m1-design-defense">M1: escolher e defender o 2p2z</h1>
+<p class="summary">Dois momentos da bancada no caso 0 do <em>buck</em>. No passo 2, você escolhe entre dois projetos 2p2z por uma especificação de transitório que você mesmo escreve. No passo 6, depois da medida e do ajuste, você defende a escolha num degrau de entrada, com a previsão escrita antes da execução.</p>
+<aside class="prereqs"><b>Antes, veja:</b> <a class="note-link" href="/pt/lab-guides/m1-design-from-the-model/" data-title="M1, sessão 1: um controlador projetado no modelo" data-summary="Na página de projeto do laboratório de controle, o modelo do *buck* a partir dos componentes, o 2p2z do curso nele em duas visões, o que a curva sem o atraso esconde, os quatro métodos de discretização, o ganho contra as margens e os polos, e os degraus do código gerado no simulador.">M1, sessão 1: um controlador projetado no modelo</a></aside>
+<article class="note-body" data-fragments='{"passo-2-da-bancada-escolha-um-projeto":"bench-step-2-choose-a-design","a-sua-especificacao":"your-specification","dois-candidatos":"two-candidates","justifique-a-escolha":"justify-the-choice","passo-6-da-bancada-defenda-o-projeto":"bench-step-6-defend-the-design","antes-da-execucao-limite-e-previsao":"before-the-run-limit-and-prediction","a-execucao-evidencias":"the-run-evidence","depois-da-execucao-justificativa":"after-the-run-justification","para-revisar":"for-review"}'><p>Você usa este roteiro duas vezes no caso 0, o <em>buck</em> do curso: 24 V para 9 V em 9 Ω. No passo 2 do <a href="/control-lab/project/?lang=pt">projeto guiado</a>, você escolhe um 2p2z. No passo 6, depois da medida e do ajuste, você o defende. A defesa é um registro seu e não muda as três partes do arquivo do M1. A página de projeto escreve o código, então <a class="note-link" href="/pt/digital-control/controller-in-lua/" data-title="O controlador em Lua: da equação a diferenças ao laboratório" data-summary="O *control(ref)* do laboratório de controle, com *analogRead* e *pwmWrite*, e o *filter(x)* do laboratório de filtros, lidos linha a linha contra o 2p2z e o PID do curso, com as formas de velocidade e de posição, a saturação, a razão cíclica inicial e os botões.">O controlador em Lua: da equação a diferenças ao laboratório</a> e <a class="note-link" href="/pt/digital-control/hrtim-centred-pulse/" data-title="PWM simétrico no H7: o caso B" data-summary="Pulso centrado com dois comparadores do contador crescente, amostra no *reset* e carga no *reset* seguinte: o atraso até o centro do pulso é \(1.5\,T_s\), qualquer que seja \(D\).">PWM simétrico no H7: o caso B</a> servem só de consulta.</p>
+<p>Neste roteiro, não aperte &quot;Usar este projeto no arquivo do M1&quot; nem &quot;Ajustar o ganho para fc&quot;. Digite cada ganho em &quot;Ganho k (b0 do <em>firmware</em>)&quot;. O projeto que você escolher só entra no arquivo do M1 nos passos 3 e 5 do projeto guiado, no caso 0.</p>
+<h2 id="passo-2-da-bancada-escolha-um-projeto">Passo 2 da bancada: escolha um projeto</h2>
+<h3 id="a-sua-especificacao">A sua especificação</h3>
+<p>Antes de montar qualquer coisa, escreva a sua especificação de transitório:</p>
+<ul>
+<li>o ensaio: &quot;Degrau de referência&quot; ou &quot;Degrau de carga&quot;;</li>
+<li>a leitura: &quot;Sobressinal&quot;, &quot;Tempo de acomodação (2 %)&quot;, &quot;Desvio máximo&quot; ou &quot;Tempo de recuperação (2 %)&quot;;</li>
+<li>a faixa que você aceita para essa leitura;</li>
+<li>a regra que escolhe um projeto quando os dois caem dentro da faixa.</li>
+</ul>
+<p>O caso acrescenta os seus próprios limites. A malha precisa ser estável, com o cruzamento principal em 8000 ± 100 Hz, margem de fase de pelo menos 35° e margem de ganho de pelo menos 8 dB. A página não mostra esses limites, então confira você mesmo os números do veredito contra eles.</p>
+<h3 id="dois-candidatos">Dois candidatos</h3>
+<p>Abra a <a href="/control-lab/design/?lang=pt">página de projeto</a>. Mantenha &quot;O <em>buck</em> do simulador&quot; em &quot;Fonte da planta&quot;, &quot;Pulso centrado (o do laboratório)&quot; em &quot;Modulador&quot; e &quot;Casamento (o do curso)&quot; em &quot;Discretização&quot;. Monte dois candidatos mexendo em &quot;Zero 1 (Hz)&quot;, &quot;Zero 2 (Hz)&quot;, &quot;Polo (Hz)&quot; ou no ganho. Use <a class="note-link" href="/pt/control-basics/pi-lead-type3/" data-title="PI, avanço de fase e o tipo III" data-summary="O integrador zera o erro em regime e custa 90° de fase; o avanço de fase devolve fase no cruzamento; o tipo III é um integrador com dois avanços, e o 2p2z é o seu parente digital.">PI, avanço de fase e o tipo III</a> para o papel de cada bloco, não para os números.</p>
+<p>Para cada candidato, anote do veredito todos os cruzamentos de 0 dB, as margens de fase e de ganho e os &quot;Polos de malha fechada do veredito&quot;. Depois aperte &quot;Abrir no simulador&quot; e aceite se a página perguntar se deve substituir o rascunho. O candidato abre como &quot;Meu controlador&quot;. Faça o ensaio da sua especificação como no passo 6 de <a class="note-link" href="/pt/lab-guides/m1-design-from-the-model/" data-title="M1, sessão 1: um controlador projetado no modelo" data-summary="Na página de projeto do laboratório de controle, o modelo do *buck* a partir dos componentes, o 2p2z do curso nele em duas visões, o que a curva sem o atraso esconde, os quatro métodos de discretização, o ganho contra as margens e os polos, e os degraus do código gerado no simulador.">M1, sessão 1: um controlador projetado no modelo</a> e tire a sua leitura.</p>
+<h3 id="justifique-a-escolha">Justifique a escolha</h3>
+<p>Escolha um candidato e escreva:</p>
+<ul>
+<li>por que cada zero, o polo e o ganho estão onde estão;</li>
+<li>para cada cruzamento, os blocos que levam <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>T</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|T|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mord">∣</span></span></span></span></span> a 0 dB ali, e por que a margem se lê no cruzamento marcado &quot;principal&quot;;</li>
+<li>que polos de malha fechada o transitório segue;</li>
+<li>a restrição que decidiu, e onde o outro candidato falhou ou ficou com menos folga.</li>
+</ul>
+<aside class="callout note"><p class="callout-title">O que cada ferramenta diz</p>
+<p>A página de projeto é o modelo: o <em>buck</em> médio com o atraso, num só ponto de operação. Com os parâmetros do <em>buck</em>, o veredito dela amostra esse modelo médio de forma exata, com o atraso incluído. Em &quot;O ajuste do analisador&quot;, ela usa o ajuste e não mostra polos de malha fechada. Onde aparecem, os polos de malha fechada do veredito dizem se a malha é estável naquele ponto. As margens dizem o quanto ela está longe da instabilidade. O simulador roda o circuito chaveado, com os tempos mortos, os diodos e o ADC de 12 bits. As leituras dele descrevem um transitório. Não deduza uma margem a partir de um degrau: um degrau limpo não prova uma margem, e uma margem não dá um tempo de recuperação (<a class="note-link" href="/pt/control-basics/margin-and-damping/" data-title="Da margem ao amortecimento: a regra ζ ≈ MF/100 e onde ela falha" data-summary="Como a margem de fase vira amortecimento e sobressinal, em que faixa vale a regra ζ ≈ MF/100 e por que ela erra no *buck* com o 2p2z.">Da margem ao amortecimento: a regra ζ ≈ MF/100 e onde ela falha</a>).</p>
+</aside>
+<h2 id="passo-6-da-bancada-defenda-o-projeto">Passo 6 da bancada: defenda o projeto</h2>
+<p>Este passo vem depois da medida (<a class="note-link" href="/pt/lab-guides/m1-open-loop-test/" data-title="M1, sessão 2: o *buck* em malha aberta" data-summary="Com o analisador do laboratório de controle, a resposta em frequência do *buck* ponto a ponto, para conferir o modelo da sessão 1: os padrões da página, a curva do modelo amostrado, os pontos que a página rejeita e a razão cíclica sobre a qual a fase é medida.">M1, sessão 2: o <em>buck</em> em malha aberta</a>) e do ajuste (<a class="note-link" href="/pt/lab-guides/m1-model-fit/" data-title="M1, sessão 3: um modelo ajustado aos pontos" data-summary="No analisador, um par de polos e um atraso ajustados aos pontos medidos do *buck*, o veredito e os erros padrão lidos, a estrutura mudada para ver o ajuste falhar, e depois o ajuste como planta da página de projeto, com o 2p2z do curso sobre ele.">M1, sessão 3: um modelo ajustado aos pontos</a>). Traga o veredito do seu projeto sobre &quot;O ajuste do analisador&quot;.</p>
+<p>Primeiro, aperte &quot;Salvar o arquivo de entrega do M1&quot; e confirme quando a página avisar que o caso 0 não é uma entrega, para que o arquivo salvo guarde as três partes. A execução abaixo substitui a parte do simulador guardada neste navegador, então não salve depois dela. Se precisar salvar o arquivo do M1 de novo mais tarde, abra antes o seu arquivo <code>m1-</code> salvo com &quot;Abrir um arquivo&quot;.</p>
+<p>O ensaio é a alavanca &quot;Degrau de entrada&quot;, uma rampa de 0.3 ms de 24 V para 18 V.</p>
+<h3 id="antes-da-execucao-limite-e-previsao">Antes da execução: limite e previsão</h3>
+<p>Escreva estes quatro itens, com a hora em que os escreveu:</p>
+<ol>
+<li>o limite: o resultado que faria você revisar o projeto;</li>
+<li>a sua previsão do cruzamento principal em 18 V;</li>
+<li>a sua previsão da margem de fase em 18 V;</li>
+<li>o que você espera no ensaio: o sinal e o tamanho do desvio máximo, se V(out) oscila e se a razão cíclica chega a 0.9, o topo da faixa dela. Para cada expectativa, diga de que resultado do modelo ela vem.</li>
+</ol>
+<p>Para os itens 2 e 3, escolha &quot;Estes parâmetros&quot; em &quot;Fonte da planta&quot; e mantenha os componentes do <em>buck</em>. Ponha Vin em 18 V, mantenha &quot;Pulso centrado (o do laboratório)&quot; e digite o seu ganho. Antes, confira que grandezas em &quot;Gvd(s), o modelo médio&quot; dependem de Vin. Este roteiro não dá valores em 18 V, então a previsão é sua.</p>
+<aside class="callout note"><p class="callout-title">O modelo em 18 V</p>
+<p>Este ainda é o modelo médio, agora linearizado num novo ponto de operação. Durante a rampa o ponto de operação se move, então nenhum dos dois modelos descreve o transitório inteiro.</p>
+</aside>
+<h3 id="a-execucao-evidencias">A execução: evidências</h3>
+<p>De volta à página de projeto, escolha outra vez &quot;O <em>buck</em> do simulador&quot;. O código gerado tira a razão cíclica de repouso dos parâmetros da página, então volte à planta nominal antes de abrir o simulador. Aperte &quot;Abrir no simulador&quot;, e o seu projeto abre como &quot;Meu controlador&quot;. Não carregue o exemplo do curso por um <em>link</em>. Arraste o cursor de tempo até 1 ms, vire &quot;Degrau de entrada&quot;, depois aperte &quot;Reproduzir&quot; e deixe o registro correr até o fim. Leia &quot;Desvio máximo&quot; e &quot;Tempo de recuperação (2 %)&quot; e olhe a razão cíclica. Se V(out) oscilar, estime a frequência da oscilação. Guarde os gráficos.</p>
+<h3 id="depois-da-execucao-justificativa">Depois da execução: justificativa</h3>
+<p>Compare as evidências com a sua previsão e o seu limite. Diga que resultados o modelo explica e quais não explica. Lembre que o simulador simula o circuito chaveado; ele não mede <em>hardware</em>. Não leia uma margem nos gráficos, porque as margens em 18 V vêm só do modelo. Decida se mantém o projeto ou se o revisa, e ligue cada motivo a um dos seus gráficos. Uma previsão alterada depois da execução deixa de ser previsão. Escreva qualquer correção abaixo da antiga e mantenha as duas.</p>
+<h2 id="para-revisar">Para revisar</h2>
+<ul>
+<li><a class="note-link" href="/pt/lab-guides/m1-design-from-the-model/" data-title="M1, sessão 1: um controlador projetado no modelo" data-summary="Na página de projeto do laboratório de controle, o modelo do *buck* a partir dos componentes, o 2p2z do curso nele em duas visões, o que a curva sem o atraso esconde, os quatro métodos de discretização, o ganho contra as margens e os polos, e os degraus do código gerado no simulador.">M1, sessão 1: um controlador projetado no modelo</a>: margens, polos e degraus no modelo;</li>
+<li><a class="note-link" href="/pt/control-basics/feedback-and-margins/" data-title="Realimentação e margens" data-summary="Como o laço fecha, o que a sensibilidade 1/(1 + T) diz e por que as margens de fase e de ganho limitam o pico de |S|.">Realimentação e margens</a> e <a class="note-link" href="/pt/control-basics/margin-and-damping/" data-title="Da margem ao amortecimento: a regra ζ ≈ MF/100 e onde ela falha" data-summary="Como a margem de fase vira amortecimento e sobressinal, em que faixa vale a regra ζ ≈ MF/100 e por que ela erra no *buck* com o 2p2z.">Da margem ao amortecimento: a regra ζ ≈ MF/100 e onde ela falha</a>: o que uma margem mede;</li>
+<li><a class="note-link" href="/pt/digital-control/robust-design-operating-range/" data-title="Projeto robusto na faixa de operação" data-summary="Um compensador fixo para uma planta que muda com a entrada e a carga: os cantos da faixa, o cruzamento entre cerca de 1/5 e 1/3 do zero no semiplano direito no pior caso e as margens conferidas em cada ponto.">Projeto robusto na faixa de operação</a>: um projeto fixo numa faixa de pontos de operação;</li>
+<li><a class="note-link" href="/pt/control-basics/laplace-to-bode/" data-title="Do Laplace ao Bode" data-summary="A unidade 1 do controle clássico: da expressão de Laplace ao Bode assintótico e de volta, das formas de primeira ordem às de segunda, aos filtros e a duas listas de exercícios.">Do Laplace ao Bode</a>: os fundamentos.</li>
+</ul>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trilha: M1: o buck, do modelo ao controlador (fim da nota)" data-trail="m1-buck-test-to-controller"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m1-buck-test-to-controller/">M1: o <em>buck</em>, do modelo ao controlador</a></span><span class="trail-step"><span class="badge-optional">opcional</span> depois do passo 3 de 3</span><span class="trail-nav"><a href="/pt/lab-guides/m1-closed-loop-preview/?trail=m1-buck-test-to-controller" title="M1, sessão 4 (opcional): a mesma medida em malha fechada">← anterior<span class="sr-only">: M1, sessão 4 (opcional): a mesma medida em malha fechada</span></a><span class="trail-end">fim da trilha</span><a href="/pt/lab-guides/m1-buck-test-to-controller/">voltar à trilha</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>Veja também</h2><p><a class="note-link" href="/pt/lab-guides/m1-model-fit/" data-title="M1, sessão 3: um modelo ajustado aos pontos" data-summary="No analisador, um par de polos e um atraso ajustados aos pontos medidos do *buck*, o veredito e os erros padrão lidos, a estrutura mudada para ver o ajuste falhar, e depois o ajuste como planta da página de projeto, com o 2p2z do curso sobre ele.">M1, sessão 3: um modelo ajustado aos pontos</a> · <a class="note-link" href="/pt/control-basics/pi-lead-type3/" data-title="PI, avanço de fase e o tipo III" data-summary="O integrador zera o erro em regime e custa 90° de fase; o avanço de fase devolve fase no cruzamento; o tipo III é um integrador com dois avanços, e o 2p2z é o seu parente digital.">PI, avanço de fase e o tipo III</a> · <a class="note-link" href="/pt/control-basics/margin-and-damping/" data-title="Da margem ao amortecimento: a regra ζ ≈ MF/100 e onde ela falha" data-summary="Como a margem de fase vira amortecimento e sobressinal, em que faixa vale a regra ζ ≈ MF/100 e por que ela erra no *buck* com o 2p2z.">Da margem ao amortecimento: a regra ζ ≈ MF/100 e onde ela falha</a> · <a class="note-link" href="/pt/digital-control/robust-design-operating-range/" data-title="Projeto robusto na faixa de operação" data-summary="Um compensador fixo para uma planta que muda com a entrada e a carga: os cantos da faixa, o cruzamento entre cerca de 1/5 e 1/3 do zero no semiplano direito no pior caso e as margens conferidas em cada ponto.">Projeto robusto na faixa de operação</a></p></section><section class="backlinks"><h2>Nas trilhas</h2><p><a class="note-link" href="/pt/lab-guides/m1-buck-test-to-controller/" data-title="M1: o *buck*, do modelo ao controlador" data-summary="O módulo M1 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre o *buck* do curso como exemplo resolvido e depois sobre o seu caso: projetar o 2p2z no modelo montado a partir dos componentes, rodá-lo no simulador, depois medir a planta com o analisador, ajustar um modelo aos pontos e conferir o projeto nele.">M1: o <em>buck</em>, do modelo ao controlador</a></p></section><p class="tags"><span>#lab-guide</span> <span>#2p2z</span> <span>#margens</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

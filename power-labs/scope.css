@@ -4,7 +4,7 @@
    colours and the charts' grid and cursor are in traces.css, shared with the notes' figures and linked
    by scope.html before this sheet (not @imported, so that the build's ?v= versioning reaches it). */
 :root {
-  --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6779; --line: #e3e6eb; --field-border: #98a2b3;
+  --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6779; --line: #e3e6eb; --field-border: #7c8699;
   --accent: #2563eb; --selected-bg: #e8effd; --selected-text: #1d4ed8;
   --armed: #f59e0b;
   --shadow: rgba(16, 24, 40, .18); color-scheme: light;
@@ -12,14 +12,14 @@
 /* Dark when the system asks for it, unless the page's theme button says otherwise. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #11141a; --panel: #191d25; --text: #e6e9ef; --muted: #a3acbb; --line: #2a303b; --field-border: #4b5563;
-    --accent: #2563eb; --selected-bg: #1e2a44; --selected-text: #93c5fd;
+    --bg: #11141a; --panel: #191d25; --text: #e6e9ef; --muted: #a3acbb; --line: #2a303b; --field-border: #737d8c;
+    --accent: #3b82f6; --selected-bg: #1e2a44; --selected-text: #93c5fd;
     --shadow: rgba(0, 0, 0, .5); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-    --bg: #11141a; --panel: #191d25; --text: #e6e9ef; --muted: #a3acbb; --line: #2a303b; --field-border: #4b5563;
-    --accent: #2563eb; --selected-bg: #1e2a44; --selected-text: #93c5fd;
+    --bg: #11141a; --panel: #191d25; --text: #e6e9ef; --muted: #a3acbb; --line: #2a303b; --field-border: #737d8c;
+    --accent: #3b82f6; --selected-bg: #1e2a44; --selected-text: #93c5fd;
     --shadow: rgba(0, 0, 0, .5); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -33,12 +33,17 @@ h1 { font-size: 18px; margin: 0; font-weight: 600; }
 .readout span span { color: var(--muted); margin-right: 4px; }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: 272px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
        gap: 14px; padding: 6px 20px 16px; }
+/* The oscilloscope comes first in the page, so the focus reaches it before the controllers on a phone; wide, the controllers stay on the left. */
+.controls { grid-column: 1; grid-row: 1; }
+.scope { grid-column: 2; grid-row: 1; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-.controls { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.controls { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
 .group h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
             margin: 0 0 6px; font-weight: 600; }
 .group h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.buttons button { min-width: 32px; }  /* the four view buttons share one row beside a mouse; a finger gets 44 px below */
+@media (pointer: coarse) { .buttons button { min-width: 44px; min-height: 40px; } }
 button { font: inherit; border: 1px solid var(--field-border); background: var(--bg); color: var(--text);
          border-radius: 7px; padding: 5px 9px; cursor: pointer; min-width: 44px; min-height: 30px; }
 button:hover:not(:disabled) { border-color: var(--accent); }
@@ -54,49 +59,76 @@ button.on { background: var(--selected-bg); border-color: var(--accent); color: 
 .note { color: var(--muted); font-size: 12px; margin: 0; }
 /* Oscilloscope: the charts share the height left by the toolbar and the measurement table. */
 .scope { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
-.toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; color: var(--muted); min-height: 30px;
-           font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.toolbar .tools { display: flex; flex: none; align-items: center; gap: 6px; }
+/* With the table open the charts keep a floor and the section scrolls, rather than squeeze the traces and their labels. */
+.scope.measuring { overflow-y: auto; }
+.scope.measuring .chart { min-height: 110px; }
+.scope.measuring .chart.digital { min-height: 80px; }
+.scope:focus-visible { outline-offset: -2px; }
+.toolbar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); min-height: 30px;
+           font-size: 12px; font-variant-numeric: tabular-nums; }
+.toolbar .tools { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 4px 6px; white-space: nowrap; }
 .toolbar button { font-size: 12px; padding: 2px 8px; min-width: 0; min-height: 26px; }
 .toolbar label { display: inline-flex; align-items: center; gap: 4px; }
 /* Touch screens: targets of at least 44 px for the finger. */
 @media (pointer: coarse) {
-  .ymode { min-height: 36px; padding: 4px 12px; font-size: 12px; }
   .toolbar button { min-height: 40px; }
   .toolbar label { min-height: 44px; }
   .toolbar input[type="checkbox"] { width: 22px; height: 22px; }
 }
-#frame-info, #view-info { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* The two lines of the bar wrap rather than end in an ellipsis: ΔT and the frame's events are read in full. */
+#frame-info, #view-info { min-width: 0; }
 #frame-info { flex: 1 1 auto; }
+#frame-info.failed { color: var(--bad); }
+#frame-info a { color: var(--accent); }
+#frame-info .retry { font-size: 12px; padding: 1px 8px; min-height: 24px; margin-left: 4px; }
 #view-info { flex: 0 1 auto; }
+.hint { flex: none; margin: -2px 0 0; }
 .chart { position: relative; flex: 1 1 0; min-height: 66px; padding: 0; overflow: hidden; touch-action: none; }
 .chart.tall { flex-grow: 1.3; min-height: 84px; }
-.chart.digital { flex-grow: .7; min-height: 64px; }
+.chart.digital { flex-grow: .7; min-height: 80px; }
+/* A finger's vertical swipe over a chart scrolls the page; a sideways one zooms (scope.js). */
+@media (pointer: coarse) { .chart { touch-action: pan-y; } }
+/* Loading: the old charts stay, dimmed, under a "loading…"; a failed load leaves them dimmed too. */
+.chart canvas { transition: opacity .15s; }
+.scope.stale .chart canvas { opacity: .4; }
+.measure { transition: opacity .15s; }
+.scope.stale .measure { opacity: .4; }
+.chart-status { display: none; position: absolute; inset: 0; z-index: 1; align-items: center; justify-content: center;
+                color: var(--muted); font-size: 13px; pointer-events: none; }
+.chart-status span { padding: 2px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.scope.busy .chart-status { display: flex; }
+@media (prefers-reduced-motion: reduce) { .chart canvas, .measure { transition: none; } }
 .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .chart canvas.overlay { cursor: crosshair; }
 .chart.dragging canvas.overlay { cursor: grabbing; }
 .chart.near-cursor canvas.overlay { cursor: ew-resize; }
 .ymode { position: absolute; top: 4px; left: 6px; z-index: 1; font-size: 11px; padding: 1px 7px; min-width: 0; min-height: 24px;
          color: var(--text); background: var(--panel); }
+/* A finger gets 36 px here: the rule comes after the base one, which it would lose to if it came first. */
+@media (pointer: coarse) { .ymode { min-height: 36px; padding: 4px 12px; font-size: 12px; } }
 .ymode.manual { border-color: var(--armed); background: color-mix(in srgb, var(--armed) 22%, var(--panel)); }
-.legend { position: absolute; top: 6px; right: 10px; display: flex; gap: 12px; font-size: 12px;
+.legend { position: absolute; top: 6px; right: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; font-size: 12px;
           color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }
 .legend i { display: inline-block; width: 14px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 4px; }
 .legend b { display: inline-block; min-width: 7.5ch; text-align: right; font-weight: 400; color: var(--text); }
 .legend b.state { min-width: 3ch; text-align: left; }
 /* Measurements: a table of the visible window or of the span between cursors A and B. */
-.measure { flex: none; max-height: 30vh; padding: 6px 10px; overflow: auto; }
+.measure { flex: none; max-height: 20vh; padding: 6px 10px; overflow: auto; }
 .measure table { border-collapse: separate; border-spacing: 0 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .measure th, .measure td { text-align: right; padding: 2px 14px; white-space: nowrap; }
-.measure td:first-child { border-left: 4px solid var(--c); font-weight: 600; padding-left: 8px; }
+.measure tbody th { border-left: 4px solid var(--c); font-weight: 600; padding-left: 8px; color: var(--text); position: sticky; left: 0;
+                    background: color-mix(in srgb, var(--c) 8%, var(--panel)); }
 .measure tbody tr { background: color-mix(in srgb, var(--c) 8%, transparent); }
 .measure tbody tr:hover { background: color-mix(in srgb, var(--c) 24%, transparent); }
-.measure th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); }
+.measure tbody tr:hover th { background: color-mix(in srgb, var(--c) 24%, var(--panel)); }
+.measure thead th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); }
 .measure th:first-child, .measure td:first-child { text-align: left; }
-.measure .gate { color: var(--muted); font-size: 12px; margin-bottom: 3px; white-space: normal; }
+.measure thead th:first-child { left: 0; z-index: 1; }
+.measure.scrolled tbody th { box-shadow: 4px 0 6px -3px var(--shadow); }
+.measure .gate { color: var(--muted); font-size: 12px; margin-bottom: 3px; white-space: normal; text-align: left; caption-side: top; }
 /* Bode window: floating, dragged by its title bar, resized from its corner. */
 .bode { position: fixed; z-index: 10; top: 110px; right: 20px; width: 560px; height: min(720px, calc(100vh - 126px));
-        min-width: 340px; min-height: 400px; max-width: calc(100vw - 32px); max-height: calc(100vh - 16px);
+        min-width: 340px; min-height: min(400px, calc(100vh - 16px)); max-width: calc(100vw - 32px); max-height: calc(100vh - 16px);
         display: flex; flex-direction: column; padding: 0; overflow: hidden; resize: both;
         box-shadow: 0 12px 32px var(--shadow); }
 .bode[hidden] { display: none; }
@@ -115,8 +147,9 @@ button.on { background: var(--selected-bg); border-color: var(--accent); color: 
 .grid-table { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 2px 12px; }
 .grid-table span:nth-child(-n+4) { color: var(--muted); }
 .grid-table .bad { color: var(--bad); font-weight: 600; }
-.sliders { display: grid; grid-template-columns: auto 1fr 64px; gap: 3px 10px; align-items: center; }
-.sliders input { width: 100%; margin: 0; accent-color: var(--accent); }
+.sliders { display: grid; grid-template-columns: auto 1fr 64px; gap: 6px 10px; align-items: center; }
+.sliders input { width: 100%; margin: 0; min-height: 24px; accent-color: var(--accent); }
+@media (pointer: coarse) { .sliders input { min-height: 40px; } }
 .sliders output { text-align: right; }
 .bode details summary { cursor: pointer; color: var(--muted); }
 .pid { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 2px 16px; margin-top: 6px; }
@@ -125,37 +158,91 @@ button.on { background: var(--selected-bg); border-color: var(--accent); color: 
 .form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .form-row > span { color: var(--muted); }
 .formula { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; white-space: pre-wrap; margin-top: 6px; }
-.bode-actions { display: flex; gap: 6px; }
+.bode-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.bode-body .note { margin: 0; }
+button.more { border: 0; background: none; color: var(--accent); padding: 0; min-height: 0; min-width: 0; margin-top: 2px;
+              font-size: 12px; text-decoration: underline; }
+/* A long description keeps to three lines; the "more" button opens the rest. */
+#controller-about:not(.open), #event-about:not(.open):not(.load-step) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (pointer: coarse) { button.more { min-height: 32px; padding: 0 6px; } }
+/* The link to the course note after a description: a block of its own, so it never joins the text's clamp. */
+a.detail-link { display: block; width: fit-content; margin-top: 4px; font-size: 12px; }
+a.detail-link[hidden] { display: none; }
+@media (pointer: coarse) { a.detail-link { padding: 8px 0; margin-top: 0; } }
 /* Narrow screens: the oscilloscope first, everything in the page's flow. */
 @media (max-width: 800px) {
   html, body { height: auto; }
   body { display: block; }
   main { display: flex; flex-direction: column; padding: 6px 16px 16px; }
-  .scope { order: -1; }
   .controls { overflow: visible; }
-  .chart { flex: none; height: 150px; }
-  .chart.tall { height: 180px; }
+  header .spacer { display: none; }
+  .chart { flex: none; height: 210px; }
+  .chart.tall { height: 240px; }
   .chart.digital { height: 100px; }
   .measure { max-height: none; }
-  .toolbar { flex-wrap: wrap; white-space: normal; }
-  .bode { left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; height: 78vh; min-width: 0; resize: none; }
+  .measure .gate { position: sticky; left: 0; max-width: calc(100vw - 62px); }  /* the sentence stays in view as the table scrolls */
+  /* The legend takes its own lines under the Y button, over the plot's top margin (scope.js). */
+  .chart:not(.digital) .legend { top: 32px; left: 6px; right: 6px; justify-content: flex-start; row-gap: 0; }
+  @media (pointer: coarse) { .chart:not(.digital) .legend { top: 44px; } }  /* under the finger-sized Y button */
+  /* The window is a sheet at the bottom, as high as the screen allows and scrolling inside, its title bar kept on top. */
+  .bode { left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; height: 78vh; min-width: 0; min-height: 0;
+          max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); resize: none; overflow-y: auto; }
+  .bode-head { position: sticky; top: 0; z-index: 2; background: var(--panel); }
+  .bode-plot { flex: none; height: 240px; min-height: 0; }
+  .bode-body { flex: none; overflow: visible; }
 }
+@media (min-width: 801px) { header .change, #controller-label { display: none; } }
+header .back, header .course { display: inline-flex; align-items: center; min-height: 34px; }  /* a target as tall as .top-button */
 header .back { color: var(--accent); text-decoration: none; font-size: 13px; }
 header .back:hover { text-decoration: underline; }
 header .spacer { margin-left: auto; }
 header .corner { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+header .course { color: var(--accent); text-decoration: none; font-size: 13px; margin-right: 6px; white-space: nowrap; }
+header .course:hover { text-decoration: underline; }
+header .change { font-size: 13px; min-height: 32px; padding: 0 10px; }
+/* The converter is not found: only the message and the way back. */
+.not-found main { grid-template-columns: minmax(0, 1fr); }
+.not-found .controls, .not-found .tools, .not-found #view-info, .not-found #scope-hint, .not-found #scenario-change { display: none; }
+.not-found .scope { grid-column: 1; }
 .scenario { color: var(--muted); }
 /* Scenarios: one list of controllers, one of events; a pair without a simulation is disabled. */
-.choices { display: flex; flex-direction: column; gap: 4px; }
-.choices button { text-align: left; width: 100%; }
+.choices { display: flex; flex-direction: column; gap: 3px; }
+.choices button { text-align: left; width: 100%; font-size: 13px; min-height: 28px; padding: 4px 9px; }
+@media (pointer: coarse) { .choices button { min-height: 40px; } }
+/* On phones the same buttons form a row by the traces. Long names may wrap. */
+.scope #controllers { flex-flow: row wrap; }
+.scope #controllers button { flex: 1 1 auto; width: auto; min-width: min-content; padding: 5px; text-align: center; }
+@media (max-width: 360px) {
+  .scope #controllers button { flex-basis: min-content; padding-inline: 3px; }
+}
+@media (pointer: coarse) {
+  .scope #controllers button, header .change { min-height: 44px; }
+}
 .group .note { margin-top: 6px; }
 .loading { color: var(--muted); }
 /* The language link (filled by /assets/lang.js) and the theme button, at the header's right end, as on
    the site's other pages (site.css). */
-.top-button { display: inline-flex; align-items: center; justify-content: center; height: 32px; min-width: 32px; min-height: 0;
-              padding: 0 9px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel);
-              color: var(--text); font: 600 12.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-decoration: none; }
+.top-button { display: inline-flex; align-items: center; justify-content: center; height: 34px; min-width: 34px; min-height: 0;
+              padding: 0; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel);
+              color: var(--text); font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-decoration: none; }
 .top-button:hover { border-color: var(--accent); color: var(--accent); }
-button.top-button { padding: 0; }
-.top-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 800px) { .top-button { height: 40px; min-width: 40px; } }  /* phones: bigger touch targets */
+.top-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 800px) { .top-button { height: 40px; min-width: 40px; } header .back, header .course { min-height: 40px; } }  /* phones: bigger touch targets */
+
+/* Forced colours: the selected choice by an outline, the legend's lines in their own colours. */
+@media (forced-colors: active) {
+  button.on { outline: 2px solid Highlight; outline-offset: -2px; }
+  .legend i, .bode-legend i { forced-color-adjust: none; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+header #lesson-return[hidden] { display: none; }
+header #lesson-return { background: var(--selected-bg); color: var(--selected-text);
+                        padding: 6px 10px; border-radius: 7px; font-weight: 600; }
+#event-about a { color: var(--selected-text); }
+
+/* Preserve plot geometry until the new recording is checked and painted. */
+.awaiting-frame .hint, .awaiting-frame .chart, .awaiting-frame #measure, .awaiting-frame #view-info,
+.awaiting-frame #scenario-name, .awaiting-frame #bode, .awaiting-frame .toolbar .tools { visibility: hidden; }
+#scope-error:not([hidden]) { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#scope-retry { min-height: 44px; }

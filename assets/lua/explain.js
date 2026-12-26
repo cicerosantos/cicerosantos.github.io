@@ -1,5 +1,5 @@
 // What a Lua error says, in words, shared by the labs: Lua's messages and the preludes' codes ("@knob:...") in English and Portuguese.
-//   explain(raw, { lang, labels, special }) -> { line, text, where, when, original }
+//   explain(raw, { lang, labels, special }) -> { line, text, where, when, original, explained }
 //   raw: the worker's "<sample>|<message>" (sample 0: found loading the file; message: "code:<line>: <text>" or "@<code>[:<detail>]").
 //   lang: "en" | "pt". labels: the page's own words, functions { line(n), code(), sample(n), lua() }, from its string table.
 //   special(body): the lab's own codes, { en, pt } or null; it is asked after the knobs' and before Lua's messages.
@@ -16,6 +16,8 @@ const EXPLAIN = [
   [/^'([^']+)' expected near <eof>$/, m => ({ en: `The file ends early: a '${m[1]}' is missing.`, pt: `O arquivo acabou cedo: falta um '${m[1]}'.` })],
   [/^'([^']+)' expected near (.+)$/, m => ({ en: `Expected '${m[1]}' near ${m[2]}.`, pt: `Esperava '${m[1]}' perto de ${m[2]}.` })],
   [/^<(\w+)> expected near (.+)$/, m => ({ en: `Expected a ${m[1] === "name" ? "name" : m[1]} near ${m[2]}.`, pt: `Esperava ${m[1] === "name" ? "um nome" : m[1]} perto de ${m[2]}.` })],
+  [/^syntax error near (.+)$/, m => ({ en: `Syntax error near ${m[1]} (a misspelled word, or a missing operator or parenthesis, on this line or the one before).`,
+    pt: `Erro de sintaxe perto de ${m[1]} (uma palavra digitada errada, ou falta um operador ou um parêntese, nesta linha ou na anterior).` })],
   [/^attempt to index a (\w+) value \((?:local|global|field|upvalue) '(.+)'\)$/, m => ({
     en: `'${m[2]}' is ${kind(m[1])}, so it has no fields (was it defined?).`, pt: `'${m[2]}' vale ${kind(m[1], "pt")} e não tem campos (foi definida?).` })],
   [/^attempt to perform arithmetic on a (\w+) value \((?:local|global|field|upvalue) '(.+)'\)$/, m => ({
@@ -66,5 +68,5 @@ export function explain(raw, { lang, labels, special }) {
   const original = text ? null : body;
   const where = lineNumber ? labels.line(lineNumber) : labels.code();
   const when = sample ? labels.sample(sample) : "";
-  return { line: lineNumber, text: text ? text[lang] ?? text.en : labels.lua(), where, when, original: knobError ? null : original || (parsed ? body : null) };
+  return { line: lineNumber, text: text ? text[lang] ?? text.en : labels.lua(), where, when, original: knobError ? null : original || (parsed ? body : null), explained: !!text };
 }

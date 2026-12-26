@@ -1,8 +1,8 @@
 /* The digital filter lab, index.html, on top of site.css, traces.css and the notes' figures' widgets.css (the
    sliders, the chart panels and their legends). Wide screens: the editor on the left, the charts on the right;
-   narrow ones: one column, in the order example and rate, editor, run, charts, reference. */
-.filter-page { max-width: 1560px; padding: 28px 24px 44px; }
-header { margin-bottom: 18px; }
+   narrow ones: one column, in the order example and rate, editor, run, reference, charts (the DOM's, which is the focus order). */
+.filter-page { max-width: 1560px; padding: 20px 24px 44px; }
+header { margin-bottom: 12px; }
 h1 { font-size: 26px; margin: 0 0 6px; font-weight: 650; }
 header > p { margin: 0; color: var(--muted); max-width: 78ch; }
 h2 { font-size: 15px; font-weight: 650; margin: 0 0 10px; }
@@ -11,9 +11,15 @@ code { font: 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 /* the contract and the helpers, folded */
 .cheat { margin-top: 10px; max-width: 78ch; }
 .cheat summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; color: var(--accent); font-weight: 600; font-size: 14px; }
+/* the chevron of a fold (the flex display of the summary takes the browser's triangle away) */
+.cheat summary::-webkit-details-marker, .ref summary::-webkit-details-marker { display: none; }
+.cheat summary::before, .ref summary::before { content: ""; flex: none; width: 7px; height: 7px; margin-right: 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.cheat[open] > summary::before, .ref[open] > summary::before { transform: rotate(45deg); }
 .cheat-body { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 14px; }
 .cheat-body p { margin: 0 0 8px; }
-.cheat-body p:last-child { margin: 8px 0 0; color: var(--muted); }
+.cheat-body p:last-child { margin: 8px 0 0; }
+.cheat-list { margin: 0 0 8px; padding-left: 1.3em; }
+.cheat-list li { margin: 0 0 6px; }
 .cheat dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
 .cheat dt { white-space: nowrap; }
 .cheat dd { margin: 0; color: var(--muted); }
@@ -36,15 +42,22 @@ code { font: 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 }
 
 /* the files: three quiet buttons, and the verdict of an opened delivery */
-.filebar { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.filebar button.quiet { color: var(--text); }
+.filebar { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+.filebar button.quiet { color: var(--text); padding: 4px 6px; font-size: 12.5px; }   /* the three fit in one line, in Portuguese too, at 1280 px */
 .verdict { flex: 1 1 100%; margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; border-left: 3px solid var(--muted); }
 .verdict.ok { border-left-color: var(--plant); }
 .verdict.bad { border-left-color: var(--bad); }
 .verdict[hidden] { display: none; }
 
 /* the controls above the editor: the example, the sampling rate and the quiet restore button, on one line when they fit */
-.bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; }
+.bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; }
+/* what is wrong with the rate typed: it takes the cell of the link under the example's menu (the link hides while it shows), so the message moves nothing below it */
+.under { display: grid; }
+@media (min-width: 521px) { .under { margin-right: -7.5rem; } }   /* beside the menu there is the rate's box, empty below its field: the message runs under it */
+.under > * { grid-area: 1 / 1; }
+.fs-note { box-sizing: border-box; min-height: 15px; margin: 4px 0 0; padding: 0 0 0 10px; border-left: 3px solid var(--bad); font-size: 12.5px; line-height: 15px; }
+.fs-note:empty { border-left-color: transparent; }
+.under:has(.fs-note:not(:empty)) .note-link { visibility: hidden; }
 .f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .f label { color: var(--muted); font-size: 12.5px; }
 .f-example { flex: 1 1 0; min-width: 12rem; }
@@ -58,16 +71,18 @@ select, input[type="text"] { font: inherit; font-size: 14px; min-height: 40px; p
                              border-radius: 8px; background: var(--panel); color: var(--text); min-width: 0; }
 select { width: 100%; text-overflow: ellipsis; font-size: 13px; padding: 4px 4px 4px 8px; }
 select:hover, input[type="text"]:hover { border-color: var(--accent); }
-input[aria-invalid="true"] { border-color: var(--bad); }
+input[aria-invalid="true"], input[aria-invalid="true"]:hover { border-color: var(--bad); }   /* the invalid border stays red under the mouse */
+input::placeholder { color: var(--muted); opacity: 1; }
 .unit { display: flex; align-items: center; gap: 6px; }
 .unit b { font-weight: 400; color: var(--muted); font-size: 13px; }
 #restore { margin-left: auto; }
-button.quiet { flex: none; white-space: nowrap; min-height: 40px; padding: 4px 8px; font-size: 13px; background: none; border-color: var(--line); color: var(--muted); }
+button.quiet { flex: none; white-space: nowrap; min-height: 40px; padding: 4px 8px; font-size: 13px; background: none; border-color: var(--field-border); color: var(--muted); }
 button.quiet:hover { color: var(--text); border-color: var(--accent); }
 
 /* the editor: CodeMirror (assets/lua/code-editor.js) fills the box, its look is its own theme's, in the site's variables */
 .editor-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .editor { position: relative; height: calc(20 * 20px + 24px); background: var(--panel); border-bottom: 1px solid var(--line); }
+@media (min-width: 1000px) { .editor { height: clamp(208px, calc(100vh - 560px), 424px); } }   /* the Run button stays in view on a laptop */
 .editor-card:has(.cm-editor.cm-focused) { border-color: var(--accent); }
 
 /* under the editor: the keyboard hint, or the error in its place (the same room, so nothing moves) */
@@ -75,16 +90,18 @@ button.quiet:hover { color: var(--text); border-color: var(--accent); }
 .hint { margin: 0; color: var(--muted); }
 .error p { margin: 0 0 4px; }
 .error { border-left: 3px solid var(--bad); padding-left: 10px; margin-left: -2px; }
+.error:empty { border: 0; padding: 0; margin: 0; }   /* always in the page, for the screen reader: empty, nothing shows */
 .error strong { color: var(--bad); }
 .error .orig { color: var(--muted); }
 
 /* run: the main button of the page, and what is happening */
-.runbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
-.run { min-height: 46px; min-width: 9.5em; padding: 8px 26px; font-size: 16px; font-weight: 650; border: 1px solid var(--accent); background: var(--accent);
+.runbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.run { min-height: 46px; min-width: 8.75em; padding: 8px 20px; font-size: 16px; font-weight: 650; border: 1px solid var(--accent); background: var(--accent);
        color: var(--bg); border-radius: 10px; }
-.run:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
-.run:disabled { cursor: progress; background: var(--selected-bg); color: var(--selected-text); border-color: var(--selected-bg); }
-.status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; min-height: 40px; }
+.run:hover:not([aria-disabled="true"]) { filter: brightness(1.08); border-color: var(--accent); }
+.run[aria-disabled="true"] { cursor: progress; background: var(--selected-bg); color: var(--selected-text); border-color: var(--selected-bg); }
+.status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; min-height: 40px; flex: 1 1 0; min-width: 0; }   /* the text wraps inside it: the bar never changes height */
+#status-text { min-width: 0; overflow-wrap: anywhere; }
 .status .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
 .status[data-state="ready"] .dot { background: var(--plant); }
 .status[data-state="error"] .dot, .status[data-state="timeout"] .dot { background: var(--bad); }
@@ -99,10 +116,17 @@ button.quiet:hover { color: var(--text); border-color: var(--accent); }
 /* the result strip: two lines of fixed height, one message each, the long text in the title */
 .chips { display: grid; grid-template-rows: 30px 30px 20px; gap: 4px; height: 92px; overflow: hidden; }
 .slot { display: block; }
-.note-line { margin: 0; padding: 0 4px; font-size: 12px; line-height: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chip { margin: 0; height: 30px; display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 0 10px; border-radius: 8px;
-        background: var(--panel); border: 1px solid var(--line); min-width: 0; }
-.chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.note-line { margin: 0; font-size: 12px; line-height: 20px; color: var(--muted); }
+.note-line .chip-btn { padding: 0 4px; height: 20px; border-radius: 4px; }
+.chip { margin: 0; height: 30px; display: flex; font-size: 13px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+/* the whole chip is a button: its detail opens in the line under the strip (touch and keyboard have no tooltip) */
+.chip-btn { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chip-btn:hover { background: color-mix(in srgb, var(--panel) 92%, var(--text)); }
+.chip-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+.chip-btn:focus-visible { outline-offset: -2px; }
+.chip-btn > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.chip-detail { margin: 0; padding: 6px 10px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--panel); font-size: 12.5px; line-height: 1.4; }
+.chip-detail:empty { margin-top: -8px; height: 0; padding: 0; border: 0; }
 .chip .mark { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .chip.ok .mark { background: var(--plant); }
 .chip.warn { border-color: var(--margin); }
@@ -119,7 +143,7 @@ button.quiet:hover { color: var(--text); border-color: var(--accent); }
 .seg:focus-visible { outline-offset: -2px; }
 .seg { min-height: 32px; padding: 0 10px; border: 0; border-radius: 0; background: var(--panel); color: var(--muted); font-size: 12.5px; cursor: pointer; }
 .seg + .seg { border-left: 1px solid var(--line); }
-.seg[aria-pressed="true"] { background: var(--selected-bg); color: var(--selected-text); font-weight: 600; }
+.seg[aria-pressed="true"] { background: var(--selected-bg); color: var(--selected-text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
 .amp { flex: 0 1 300px; min-width: 220px; }
 .amp .w-sliders { grid-template-columns: auto minmax(60px, 1fr) 64px; gap: 4px 8px; }
 .amp .w-sliders label { color: var(--muted); font-size: 12.5px; }
@@ -132,33 +156,39 @@ button.quiet:hover { color: var(--text); border-color: var(--accent); }
 .charts { display: flex; flex-direction: column; gap: 8px; }
 .time-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
 .w-chart { transition: opacity .15s; }
+.w-chart canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }   /* the cursor of the magnitude and phase charts moves by the arrow keys */
 
 /* the theoretical reference: folded */
 .ref { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .ref summary { cursor: pointer; display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; }
+.ref summary h2 { margin: 0; font: inherit; }
 .ref-body { padding: 0 14px 12px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; align-items: end; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field > label { color: var(--muted); font-size: 13px; }
 .field input[type="text"] { width: 100%; font-variant-numeric: tabular-nums; }
 .note { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; }
+.note.bad { color: var(--text); padding-left: 8px; border-left: 3px solid var(--bad); }
 
 @media (max-width: 760px) {
   .filter-page { padding: 18px 16px 36px; }
-    .readout { height: 4.4em; }
+  /* under the site's bar (61 px), so a touch on a chart leaves the reading in view */
+  .readout { height: 4.4em; position: sticky; top: 61px; z-index: 4; background: var(--panel); }
   .run { flex: 1 1 100%; }
-  .status { flex: 1 1 0; }
 }
-@media (max-width: 600px) {   /* no tooltip on a touch screen: the strip's messages wrap to two lines instead of being cut */
-  .chips { grid-template-rows: 48px 48px 36px; height: 144px; }
-  .chip { height: 48px; font-size: 12.5px; line-height: 1.3; }
-  .note-line { white-space: normal; line-height: 1.3; }
-  .chip span { white-space: normal; overflow: visible; }
+@media (max-width: 600px) {   /* the strip's messages wrap instead of being cut; the strip is as tall as what it shows */
+  .chips { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .slot { display: none; }
+  .chip { height: auto; min-height: 44px; font-size: 12.5px; line-height: 1.3; }
+  .chip-btn { padding: 6px 10px; }
+  .note-line { line-height: 1.3; }
+  .note-line .chip-btn { height: auto; min-height: 24px; }
+  .chip-btn > span { white-space: normal; overflow: visible; }
 }
 @media (pointer: coarse) { .w-segmented label, .cheat summary { min-height: 44px; } }
 
 /* the undo button of the restore notice, and the restore button when there is nothing to restore */
-.status .linklike { min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: underline; }
+.status .linklike { min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: underline; }
 .status .linklike[hidden] { display: none; }
 button.quiet:disabled { opacity: .5; cursor: default; border-color: var(--line); color: var(--muted); }
 #store-note { margin-top: 4px; }
@@ -168,6 +198,7 @@ button.quiet:disabled { opacity: .5; cursor: default; border-color: var(--line);
 .top { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .knobs { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
 .knobs[hidden], .knob-hint[hidden] { display: none; }
+.knobs.frozen .knob-row { opacity: .45; }   /* the code has an error: the dials show their last values and do not turn */
 .knob-hint { margin: 4px 0 0; font-size: 12.5px; line-height: 16px; color: var(--muted); }
 .knobs.dense .dial { width: 44px; height: 44px; }
 .knobs.dense .k-name { font-size: 11px; letter-spacing: -.1px; }
@@ -178,7 +209,7 @@ button.quiet:disabled { opacity: .5; cursor: default; border-color: var(--line);
 .dial { position: relative; width: 56px; height: 56px; border-radius: 50%; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
 .dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dial svg * { vector-effect: non-scaling-stroke; }
-.k-track { fill: none; stroke: var(--field-border); stroke-width: 5px; stroke-linecap: round; opacity: .55; }
+.k-track { fill: none; stroke: var(--field-border); stroke-width: 5px; stroke-linecap: round; }
 .k-fill { fill: none; stroke: var(--accent); stroke-width: 5px; stroke-linecap: round; transition: stroke-width .1s; }
 .knob.turning .k-fill { stroke-width: 7px; }
 .knob.turning, .knob.turning * { cursor: ns-resize; }
@@ -187,8 +218,9 @@ button.quiet:disabled { opacity: .5; cursor: default; border-color: var(--line);
 .k-pointer { stroke: var(--text); stroke-width: 3px; stroke-linecap: round; }
 .k-focus { fill: none; stroke: var(--accent); stroke-width: 2px; opacity: 0; }
 .dial:focus-visible .k-focus { opacity: 1; }
-.knobs .k-value { width: 100%; max-width: 9ch; min-height: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent;
+.knobs .k-value { width: 100%; max-width: 9ch; min-height: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-bottom: 1px dashed var(--line); border-radius: 6px; background: transparent;
                   text-align: center; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .knobs .k-value:hover { background: var(--bg); border-bottom-color: var(--field-border); }
-.knobs .k-value:focus { border-color: var(--field-border); background: var(--panel); }
+.knobs .k-value:focus { border-style: solid; border-color: var(--field-border); background: var(--panel); }
+.knobs .k-value[aria-invalid="true"] { border-style: solid; border-color: var(--bad); }
 .cheat-code { margin: 6px 0; padding: 8px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; }

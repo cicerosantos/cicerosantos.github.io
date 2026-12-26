@@ -1,0 +1,1 @@
+{"version":"c796ed079665c7aa","texts":["\\[I_{C_{in},\\mathrm{rms}} = I_o\\,\\sqrt{D\\,(1 - D)}\\] \\(I_o\\) is the load current and \\(D\\) the duty ratio. It assumes the source delivers only the average current, \\(D\\,I_o\\), and that the ripple of \\(i_L\\) is small; the maximum, \\(I_o/2\\), occurs at \\(D = 0.5\\)."]}

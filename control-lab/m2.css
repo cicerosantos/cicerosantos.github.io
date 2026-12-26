@@ -1,0 +1,81 @@
+/* The page of M2, /control-lab/digital/, on top of control-lab.css (the header, the folded help, the buttons, the checkboxes, the fields and the files'
+   verdict) and the notes' figures' widgets.css (the chart panels and legends). One column: the three sections, each a box; a narrow screen turns the
+   methods' table into one block per method. */
+.m2-page { max-width: 1120px; }
+.m2-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m2-box h2, .m2-box h3 { margin: 0; }
+.m2-box h3 { font-size: 14px; }
+.m2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; align-items: end; }
+.m2-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.m2-field[hidden] { display: none; }
+.m2-field label:not(.sw), .m2-label { color: var(--muted); font-size: 12.5px; }
+.m2-field input[type="text"], .m2-field select { width: 100%; box-sizing: border-box; }
+.m2-field textarea { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); resize: vertical; }
+.m2-field textarea:hover { border-color: var(--accent); }
+.m2-presets { display: flex; gap: 6px; }
+#view { max-width: 16rem; }
+.m2-presets button.quiet { flex: 1 1 0; min-width: 0; padding: 4px 2px; }
+.m2-presets button[aria-pressed="true"] { background: var(--selected-bg); color: var(--selected-text); border-color: var(--accent); font-weight: 600; }
+.m2-hint { font-size: 12px; line-height: 16px; color: var(--muted); }
+.m2-help { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.m2-status { margin: 0; min-height: 1.4em; font-size: 14px; }
+.m2-error { margin: 0; padding-left: 8px; border-left: 3px solid var(--bad); font-size: 13px; }
+.m2-error[hidden] { display: none; }
+
+/* the methods: stability and ρ first; an unstable row is red and its margins are struck out */
+.m2-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.m2-table caption { text-align: left; color: var(--muted); padding: 4px 2px; }
+.m2-table th, .m2-table td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.m2-table thead th { color: var(--muted); font-weight: 600; }
+.m2-table th:first-child, .m2-table th:nth-child(2), .m2-table td:nth-child(2) { text-align: left; }
+.m2-table tr.chosen th, .m2-table tr.chosen td { background: var(--selected-bg); }
+.m2-table tr.unstable th, .m2-table tr.unstable td.m2-stab { color: var(--bad); font-weight: 700; }
+.m2-table tr.unstable td.m2-margin { color: var(--muted); text-decoration: line-through; }
+
+.m2-curves { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.m2-curves legend { font-size: 12.5px; color: var(--muted); padding: 0; }
+.m2-curves .sw { font-size: 13px; min-height: 36px; }
+.m2-curves i { display: inline-block; width: 18px; border-top: 3px solid; vertical-align: middle; }
+#bode, #time-charts { min-width: 0; }
+#time-charts { display: flex; flex-direction: column; gap: 8px; }
+#time-results { display: flex; flex-direction: column; gap: 10px; }
+#time-results[hidden] { display: none; }
+.m2-readout { min-height: 36px; font-variant-numeric: tabular-nums; }
+
+.m2-verdict { margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--muted); font-size: 13px; background: var(--bg); }
+.m2-verdict.ok { border-left-color: var(--plant); }
+.m2-verdict.bad { border-left-color: var(--bad); }
+.m2-verdict.warn { border-left-color: var(--margin); }
+.m2-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.m2-dl dt { color: var(--muted); }
+.m2-dl dd { margin: 0; overflow-wrap: anywhere; }
+.m2-box .filebar { flex-wrap: wrap; }
+.verdict:empty { display: none; }
+.verdict p, .verdict ul { margin: 0; }
+.verdict ul { padding-left: 18px; overflow-wrap: anywhere; }
+.m2-sheet { display: none; }
+
+@media (max-width: 640px) {
+  .m2-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .m2-table, .m2-table tbody, .m2-table caption { display: block; }
+  .m2-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .m2-table th, .m2-table td, .m2-table td:nth-child(2) { display: block; border: 0; padding: 2px 4px; text-align: left; }
+  .m2-table tbody th { grid-column: 1 / -1; font-size: 13px; }
+  .m2-table td::before { content: attr(data-label) ": "; color: var(--muted); display: inline-block; margin-right: 4px; text-decoration: none; font-weight: 400; }
+  .m2-table td.m2-wide { grid-column: 1 / -1; }
+  .m2-dl { grid-template-columns: minmax(0, 1fr); }
+  .m2-dl dd { margin-bottom: 6px; }
+}
+@media (max-width: 760px) { .m2-box .filebar .run { flex: 1 1 100%; } }
+
+/* the printout: the settings and the notes (the sheet), the table, the charts and the diagnosis; no menu, forms, buttons or help */
+@media print {
+  .side, .page > header > :not(h1), .m2-status, .m2-grid, .m2-curves, .m2-readout, #delivery-box, .w-ymode { display: none !important; }
+  .layout { display: block; }
+  .m2-page { max-width: none; padding: 0; margin: 0; }
+  .m2-box { border: 0; padding: 0; background: none; }
+  .m2-sheet { display: block; margin-top: 12px; }
+  .m2-sheet h2 { margin: 10px 0 4px; }
+  .m2-sheet pre { margin: 0; font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .m2-table tr, #bode, #time-charts .w-chart { break-inside: avoid; }
+}

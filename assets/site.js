@@ -1,46 +1,14 @@
-// The side menu and the theme, shared by the site's pages. A page puts <aside class="side"></aside>
-// first in <div class="layout"> and loads this file in its <head>; to add a page to the menu, add it
-// to PAGES.
-// Each page's icon is the inside of a 24×24 stroked SVG. {lang} in an href is the visitor's language,
-// en or pt. A tab is current on its address and those below it; a tab with a section, on the notes of
-// that section (/en/<section>/ or /pt/<section>/); the course's home (home: true), only on its own address.
-const PAGES = [
-  { href: "/", label: { en: "Home", pt: "Início" }, icon: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/>' },
-  // a square wave
-  { href: "/power-labs/", label: { en: "Power labs", pt: "Power labs" },
-    icon: '<path d="M2.5 17h4V7h5v10h5V7h5"/>' },
-  // the digital filter lab: the axes of a response and a low-pass curve
-  { href: "/filter-lab/", label: { en: "Filter lab", pt: "Lab de filtros" },
-    icon: '<path d="M4 4v16h16"/><path d="M7 8.5h4.5c2.5 0 3.5 1.5 4.5 4.5s2 4 4 4"/>' },
-  // the control lab: a step response and a closed loop's arrow
-  { href: "/control-lab/", label: { en: "Control lab", pt: "Lab de controle" },
-    icon: '<path d="M4 4v16h16"/><path d="M7 16h3.5V8.5H18"/>' },
-  // the course's home page, /en/ and /pt/: a signpost
-  { href: "/{lang}/", home: true, label: { en: "Course", pt: "Curso" },
-    icon: '<path d="M12 3v18"/><path d="M5 5.5h11l3 2.5-3 2.5H5z"/><path d="M19 13H8l-3 2.5L8 18h11z"/>' },
-  // the s-plane: its axes, a pole (×) and a zero (○)
-  { href: "/{lang}/control-basics/", section: "control-basics", label: { en: "Classical control", pt: "Controle clássico" },
-    icon: '<path d="M3 12h18M15.5 3.5v17"/><path d="M5.5 4.5l5 5M10.5 4.5l-5 5"/><circle cx="8" cy="17" r="2.6"/>' },
-  // an amplifier: a triangle with two inputs and an output
-  { href: "/{lang}/analog-electronics/", section: "analog-electronics", label: { en: "Analog electronics", pt: "Eletrônica analógica" },
-    icon: '<path d="M6.5 4.5v15L19 12z"/><path d="M2.5 9h4M2.5 15h4M19 12h2.5"/><path d="M8.5 9h2.5M8.5 15h2.5M9.75 13.75v2.5"/>' },
-  // an open book
-  { href: "/{lang}/converters/", section: "converters", label: { en: "Power converters", pt: "Conversores" },
-    icon: '<path d="M12 6.8C10.2 5.3 7.4 4.6 3.5 4.9v12.9c3.9-.3 6.7.4 8.5 1.9 1.8-1.5 4.6-2.2 8.5-1.9V4.9c-3.9-.3-6.7.4-8.5 1.9z"/><path d="M12 6.8v12.9"/>' },
-  // a microcontroller
-  { href: "/{lang}/digital-control/", section: "digital-control", label: { en: "Digital control", pt: "Controle digital" },
-    icon: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 6.5v-3M14 6.5v-3M10 20.5v-3M14 20.5v-3M6.5 10h-3M6.5 14h-3M20.5 10h-3M20.5 14h-3"/><path d="M10 12h4"/>' },
-  // the digital filters' notes: a low-pass curve, flat and then rolling off
-  { href: "/{lang}/digital-filters/", section: "digital-filters", label: { en: "Digital filters", pt: "Filtros digitais" },
-    icon: '<path d="M3 7.5h8c3 0 4 1.5 5 5s2 4.5 5 4.5"/><path d="M3 20.5h18" stroke-dasharray="2 2.5"/>' },
-];
-
+// Shared navigation and theme. The benches with a dedicated toolbar keep their own controls.
+(() => {
+const here = location.pathname.replace(/index\.html$/, "");
+const lesson = /\/converters\/buck-load-step\/$/.test(here);
+const consultation = new URLSearchParams(location.search).get("from") === "buck-load-step";
 // The labels are in the visitor's language: the page's own under /en/ and /pt/; on the lab's pages
 // and the home page the one lang.js chose; elsewhere the one last chosen with lang.js's link, or else the browser's.
 const PAGE_LANG = (location.pathname.match(/^\/(en|pt)\//) || [])[1] || null;
 function preferredLang() {
   if (PAGE_LANG) return PAGE_LANG;
-  const chosen = document.documentElement.dataset.lang;  // set by lang.js on the lab's pages and the home page
+  const chosen = document.documentElement.dataset.lang || new URLSearchParams(location.search).get("lang");  // set by lang.js on the lab's pages and the home page
   if (chosen === "en" || chosen === "pt") return chosen;
   try { const stored = localStorage.getItem("pcl-lang"); if (stored === "en" || stored === "pt") return stored; }
   catch (error) { /* storage blocked */ }
@@ -48,25 +16,6 @@ function preferredLang() {
 }
 const UI = preferredLang();
 const say = text => typeof text === "object" ? text[UI] ?? text.en : text;
-const TEXT = {
-  menu: { en: "Menu", pt: "Menu" }, site: { en: "Site", pt: "Site" },
-  collapse: { en: "Collapse menu", pt: "Recolher menu" }, expand: { en: "Expand menu", pt: "Expandir menu" },
-};
-
-// The notes' sections. The equations, shared by both, belong to the section the reader came from.
-const SECTION = (location.pathname.match(/^\/(?:en|pt)\/([a-z-]+)\//) || [])[1] || null;
-function sectionHere() {
-  if (SECTION !== "equations") {
-    if (SECTION) try { sessionStorage.setItem("pcl-section", SECTION); } catch (error) { /* storage blocked */ }
-    return SECTION;
-  }
-  try { return sessionStorage.getItem("pcl-section"); } catch (error) { return null; }
-}
-
-const ICONS = {
-  github: '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/>',
-  fold: '<path d="M14 7l-5 5 5 5"/>',
-};
 // The theme button shows the current mode: auto (half dark), light (a sun) or dark (a moon).
 const THEME_ICONS = {
   auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
@@ -74,11 +23,6 @@ const THEME_ICONS = {
   dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 };
 const icon = inside => `<svg viewBox="0 0 24 24" aria-hidden="true">${inside}</svg>`;
-
-// The menu's state, expanded or collapsed, is applied at once too.
-let side = "expanded";
-try { side = localStorage.getItem("pcl-side") || "expanded"; } catch (error) { /* storage blocked */ }
-document.documentElement.dataset.side = side;
 
 // The theme is applied at once, before the page is drawn, so a dark page never flashes light.
 const THEMES = UI === "pt" ? { auto: "Tema: automático", light: "Tema: claro", dark: "Tema: escuro" }
@@ -92,7 +36,6 @@ function applyTheme() {
   if (button) {
     button.innerHTML = icon(THEME_ICONS[theme]);
     button.title = THEMES[theme];
-    button.setAttribute("aria-label", THEMES[theme]);
   }
 }
 applyTheme();
@@ -109,51 +52,98 @@ document.addEventListener("DOMContentLoaded", () => {
       textContent: say({ en: "Skip to content", pt: "Pular para o conteúdo" }) });
     document.body.prepend(skip);
   }
-  const here = location.pathname.replace(/index\.html$/, ""), section = sectionHere();
-  const hrefOf = page => page.href.replace("{lang}", UI);
-  const current = page => page.section ? page.section === section : page.home ? here === hrefOf(page)
-    : page.href === "/" ? here === "/" : here.startsWith(page.href);
-  const item = (tag, attributes, svg, label, title = label) =>
-    `<${tag} class="item" ${attributes} title="${title}">${icon(svg)}<span class="label">${label}</span></${tag}>`;
+  const section = here.match(/^\/(?:en|pt)\/([a-z-]+)\//)?.[1];
+  // Equations are shared across collections. Only trusted slugs can form a return URL.
+  const collections = new Map([
+    ["control-basics", { en: "Classical control", pt: "Controle clássico" }],
+    ["analog-electronics", { en: "Analog electronics", pt: "Eletrônica analógica" }],
+    ["converters", { en: "Power converters", pt: "Conversores de potência" }],
+    ["digital-control", { en: "Digital control of converters", pt: "Controle digital de conversores" }],
+    ["digital-filters", { en: "Digital filters", pt: "Filtros digitais" }],
+    ["lab-guides", { en: "Lab guides", pt: "Roteiros de laboratório" }],
+  ]);
+  if (collections.has(section) && !lesson && !consultation) {
+    try { sessionStorage.setItem("pcl-section", section); } catch (error) { /* storage blocked */ }
+  } else if (section === "equations") {
+    let origin;
+    try { origin = sessionStorage.getItem("pcl-section"); } catch (error) { /* storage blocked */ }
+    const content = main?.querySelector(".note-body, .section-links");
+    if (content && collections.has(origin)) {
+      const bar = Object.assign(document.createElement("div"), { className: "note-tools" });
+      bar.append(Object.assign(document.createElement("a"), {
+        className: "collection-return", href: `/${UI}/${origin}/`, textContent: `← ${say(collections.get(origin))}`,
+      }));
+      content.before(bar);
+    }
+  }
+  const inCourse = lesson || section === "lab-guides" || here === `/${UI}/` || !!main?.querySelector(".trail-start");
+  const entries = [
+    [`/?lang=${UI}`, { en: "Home", pt: "Início" }, here === "/"],
+    [`/${UI}/`, { en: "Course", pt: "Curso" }, inCourse],
+    [`/labs/?lang=${UI}`, { en: "Labs", pt: "Laboratórios" }, /^\/(labs|power-labs|control-lab|filter-lab)\//.test(here)],
+    [`/reference/?lang=${UI}`, { en: "Notes and equations", pt: "Notas e equações" }, here === "/reference/" || (section && !inCourse)],
+    [`/about/?lang=${UI}`, { en: "About", pt: "Sobre" }, here === "/about/"],
+  ];
+  const search = say({ en: "Search", pt: "Buscar" });
+  aside.setAttribute("role", "banner");
   aside.innerHTML = `
-    <a class="who" href="/" title="Cicero A. dos Santos"><img src="/assets/profile-320.webp" alt="" width="36" height="36"><b>Cicero A. dos Santos</b></a>
-    <button class="menu" aria-expanded="false" aria-controls="site-menu">${say(TEXT.menu)}</button>
-    <button class="fold" id="fold" type="button" aria-controls="site-menu"></button>
-    <nav id="site-menu" aria-label="${say(TEXT.site)}"><ul>${PAGES.map(page =>
-      `<li>${item("a", `href="${hrefOf(page)}"${current(page) ? ' aria-current="page"' : ""}`, page.icon, say(page.label))}</li>`).join("")}</ul></nav>
-    <div class="end">
-      ${item("a", 'href="https://github.com/cicerosantos"', ICONS.github, "GitHub")}
-    </div>`;
-  // The language link (lang.js) and the theme button, together at the top right: fixed in the corner
-  // on wide screens, in the bar left of "Menu" on phones. They follow the profile link in the tab order.
+    <div class="masthead">
+      <a class="brand" href="/?lang=${UI}">Cicero A. dos Santos</a>
+      <button class="menu top-button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">${icon('<path d="M3 6h18M3 12h18M3 18h18"/>')}</button>
+      <nav id="site-menu" aria-label="${say({en:"Main navigation", pt:"Navegação principal"})}">${entries.map(([url, label, current]) =>
+        `<a href="${url}"${current ? ' aria-current="page"' : ""}>${say(label)}</a>`).join("")}</nav>
+    </div>
+    ${consultation ? `<a class="resume" href="/${UI}/converters/buck-load-step/?resume=1">← ${say({en:"Back to lesson", pt:"Voltar à aula"})} · Buck</a>` : ""}`;
   const controls = topControls();
-  aside.querySelector(".who").after(controls);
+  aside.querySelector(".masthead").append(controls);
+  const find = Object.assign(document.createElement("a"), {
+    className: "top-button find", title: search, href: `/${UI}/?q=${consultation ? "&from=buck-load-step" : ""}`,
+    innerHTML: icon('<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>') + `<span>${search}</span>`,
+  });
+  find.setAttribute("aria-label", search);
+  controls.prepend(find);
   const themeButton = Object.assign(document.createElement("button"), { id: "theme", type: "button", className: "top-button" });
   controls.append(themeButton);
+  if (lesson && document.querySelector("#warning:not([hidden])")) {
+    for (const link of aside.querySelectorAll("a")) link.target = "_blank";
+  }
   const menu = aside.querySelector(".menu");
-  menu.onclick = () => menu.setAttribute("aria-expanded", aside.classList.toggle("open"));
+  const setMenu = open => {
+    aside.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+  };
+  menu.onclick = () => setMenu(!aside.classList.contains("open"));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && aside.classList.contains("open")) { setMenu(false); menu.focus(); }
+  });
+  for (const type of ["click", "focusin"]) document.addEventListener(type, e => {
+    if (!aside.contains(e.target)) setMenu(false);
+  });
+  // Keep the lesson available when following a reference into an equation, a widget or the scope.
+  if (consultation && main) {
+    const selector = 'a[href]:not([href^="#"])';
+    const carry = root => {
+      for (const link of root.matches(selector) ? [root] : root.querySelectorAll(selector)) {
+        const url = new URL(link.href, location.href);
+        if (url.origin !== location.origin || !/^\/((en|pt)\/|power-labs\/scope\.html)/.test(url.pathname)
+            || url.pathname.endsWith("/buck-load-step/")) continue;
+        url.searchParams.set("from", "buck-load-step");
+        link.href = url.href;
+      }
+    };
+    carry(main);
+    new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node.nodeType === Node.ELEMENT_NODE) carry(node);
+      }
+    }).observe(main, {childList:true, subtree:true});
+  }
   themeButton.onclick = () => {
     const order = Object.keys(THEMES);
     theme = order[(order.indexOf(theme) + 1) % order.length];
     try { localStorage.setItem("pcl-theme", theme); } catch (error) { /* storage blocked */ }
     applyTheme();
   };
-  // The arrow on the menu's right edge (wide screens): left to collapse, right to expand.
-  const fold = aside.querySelector("#fold");
-  fold.innerHTML = icon(ICONS.fold);
-  const showFold = () => {
-    const label = say(side === "collapsed" ? TEXT.expand : TEXT.collapse);
-    fold.title = label;
-    fold.setAttribute("aria-label", label);
-    fold.setAttribute("aria-expanded", side !== "collapsed");
-  };
-  fold.onclick = () => {
-    side = side === "collapsed" ? "expanded" : "collapsed";
-    document.documentElement.dataset.side = side;
-    try { localStorage.setItem("pcl-side", side); } catch (error) { /* storage blocked */ }
-    showFold();
-  };
-  showFold();
   applyTheme();
 });
 
@@ -172,11 +162,31 @@ function topControls() {
 // behind never filters the pages read later. Without JavaScript or :has(), or from elsewhere, every bar shows.
 // The trail in force is left in <html data-trail>, for notes.js's progress.
 (() => {
+  if (consultation || lesson) return;
   if (!/^\/(en|pt)\/[a-z-]+\/[a-z0-9-]+\/$/.test(location.pathname.replace(/index\.html$/, ""))) return;
   const valid = slug => typeof slug === "string" && /^[a-z0-9-]{1,80}$/.test(slug);
   const asked = new URLSearchParams(location.search).get("trail");
   let stored = null;
   try { stored = sessionStorage.getItem("pcl-trail"); } catch (error) { /* storage blocked */ }
+  // An equation's page has no trail bar, so the stored trail is forgotten there, as below. Its links back to the
+  // note it was opened from (same origin and language) take that note's trail, its ?trail= or else the stored one.
+  const equation = location.pathname.match(/^\/(en|pt)\/equations\//);
+  if (equation) {
+    let from = null;
+    try { from = new URL(document.referrer); } catch (error) { /* no referrer */ }
+    const note = from?.origin === location.origin ? from.pathname.replace(/index\.html$/, "") : "";
+    const trail = from && [from.searchParams.get("trail"), stored].find(valid);
+    if (trail && note.startsWith(`/${equation[1]}/`) && /^\/(en|pt)\/(?!equations\/)[a-z-]+\/[a-z0-9-]+\/$/.test(note)) {
+      document.addEventListener("DOMContentLoaded", () => {
+        for (const link of document.querySelectorAll("main a[href]")) {
+          const url = new URL(link.href, location.href);
+          if (url.origin !== location.origin || url.pathname !== note || url.searchParams.has("trail")) continue;
+          url.searchParams.set("trail", trail);
+          link.setAttribute("href", url.pathname + url.search + url.hash);
+        }
+      });
+    }
+  }
   const candidates = [...new Set([asked, stored].filter(valid))];
   if (!candidates.length) return;
   // the first candidate whose bar the page has wins: ?trail= first, then the stored one
@@ -216,3 +226,4 @@ window.pclContinue = slot => {
   if (where) slot.append(" ", Object.assign(document.createElement("span"), { textContent: `(${where})` }));
   slot.hidden = false;
 };
+})();

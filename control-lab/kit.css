@@ -1,0 +1,147 @@
+/* The pages of the kits, M5 (/control-lab/aeropendulum/) and M6 (/control-lab/ball-beam/), on top of control-lab.css and widgets.css.
+   Uses only site CSS variables; responsive down to 390 px and supports light/dark themes and printing. */
+.kit-page { max-width: 1120px; }
+.kit-page [hidden] { display: none !important; }
+.kit-figure { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 8px 24px; align-items: center; margin: 12px 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.kit-figure svg { display: block; width: 100%; height: auto; }
+.kit-figure ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.kit-figure li { margin: 4px 0; }
+.kit-cheat { max-width: none; }
+.kit-cheat .cheat-body p, .kit-cheat .cheat-body p:last-child { margin: 0 0 8px; max-width: 78ch; color: var(--text); }
+
+.kit-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.kit-box h2, .kit-box h3, .kit-box h4 { margin: 0; }
+.kit-box h3 { font-size: 15px; margin-top: 6px; }
+.kit-box h4 { font-size: 14px; }
+.kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px 12px; align-items: end; }
+.kit-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.kit-field label { color: var(--muted); font-size: 12.5px; line-height: 16px; }
+.kit-field input[type="text"], .kit-field select { width: 100%; min-height: 40px; }
+.kit-field textarea { font: inherit; font-size: 14px; width: 100%; padding: 6px 10px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); resize: vertical; }
+.kit-field textarea:hover { border-color: var(--accent); }
+.kit-box [aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+/* the line's 19 px is the one kit-page.js scrolls by to reach a line */
+.kit-field textarea.kit-code { font: 13px/19px ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; white-space: pre; overflow-x: auto; }
+.kit-hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
+.kit-help { margin: 0; max-width: 90ch; font-size: 13px; line-height: 18px; color: var(--muted); }
+.kit-note { margin: 0; max-width: 90ch; padding-left: 8px; border-left: 3px solid var(--margin); font-size: 13px; line-height: 18px; }
+.kit-sub { margin: 0; font-size: 12.5px; line-height: 16px; color: var(--muted); }
+.kit-text { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kit-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.kit-row > .kit-field { flex: 1 1 14rem; }
+/* "Restore example: <its name>" is wider than a phone's card: alone on its line, it takes the width there is and breaks */
+.kit-row > button.quiet { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.kit-error { padding: 2px 0 2px 10px; border-left: 3px solid var(--bad); font-size: 13px; }
+.kit-error p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.kit-knobs, .kit-set { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; margin: 0; padding: 6px 12px 10px; min-width: 0; }
+.kit-knobs legend, .kit-set legend { padding: 0 4px; font-size: 13px; color: var(--muted); }
+.kit-set { background: none; }
+.kit-knobs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px 16px; }
+.kit-knob { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kit-knob-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kit-knob-top label { font-size: 12.5px; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
+.kit-knob-top input[type="text"] { width: 7rem; min-height: 36px; padding: 2px 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+/* the message of a knob, under its own field */
+.kit-knob-error { margin: 0; padding-left: 8px; border-left: 3px solid var(--bad); font-size: 12.5px; line-height: 16px; overflow-wrap: anywhere; }
+.kit-knob input[type="range"] { width: 100%; min-height: 36px; margin: 0; accent-color: var(--accent); }
+.kit-switches { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.kit-switches legend { padding: 0; font-size: 12.5px; color: var(--muted); }
+.kit-page .sw { font-size: 13px; overflow-wrap: anywhere; }
+
+.kit-results { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.kit-stale { display: none; margin: 0; padding-left: 8px; border-left: 3px solid var(--margin); font-size: 13px; font-weight: 600; }
+.kit-results.outdated > .kit-stale { display: block; }
+.kit-results.outdated > .kit-charts, .kit-results.outdated > .kit-dl, .kit-results.outdated > .kit-readings { opacity: .7; }
+.kit-charts, .kit-readings { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kit-chart { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* the name at the left; at the right, over the readings, the instant under the pointer, which fits the line that is there */
+.kit-chart-head { display: flex; gap: 8px; align-items: center; }
+.kit-chart-head .w-ymode { position: static; flex: none; }
+.kit-chart-title { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0; font-size: 12.5px; line-height: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.kit-chart-at { flex: none; margin-right: 10px; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#f2-bode { min-width: 0; }
+.kit-page progress { flex: 1 1 8rem; max-width: 16rem; accent-color: var(--accent); }
+
+.kit-dl { display: grid; grid-template-columns: fit-content(65%) minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.kit-dl dt { color: var(--muted); }
+.kit-dl dd { margin: 0; overflow-wrap: anywhere; }
+/* a wide table scrolls inside its own box, by touch or with the arrow keys: the page does not */
+.kit-scroll { overflow-x: auto; min-width: 0; max-width: 100%; }
+.kit-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.kit-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.kit-table caption { text-align: left; color: var(--muted); padding: 4px 2px; }
+.kit-table th, .kit-table td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.kit-table thead th { color: var(--muted); font-weight: 600; vertical-align: bottom; white-space: normal; }
+.kit-table tbody th { font-weight: 600; }
+.kit-table th:first-child, .kit-table td:last-child, .kit-table th:last-child { text-align: left; }
+.kit-table td:last-child { white-space: normal; min-width: 11rem; }
+#params .kit-table td, #params .kit-table th { text-align: left; }
+@media screen and (max-width: 640px) {
+  #params .kit-table { table-layout: fixed; }
+  #params .kit-table th, #params .kit-table td { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-inline: 3px; }
+  #params .kit-table th:nth-child(2) { width: 20%; }
+  #params .kit-table th:last-child { width: 30%; }
+}
+.kit-readings .kit-table td:last-child, .kit-readings .kit-table th:last-child { text-align: right; min-width: 0; }
+
+.kit-record { display: grid; grid-template-columns: minmax(0, 14rem) auto; justify-content: start; align-items: end; gap: 6px 12px; padding: 8px 12px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.kit-record > .kit-hint { grid-column: 1 / -1; color: var(--text); }
+.kit-small { min-height: 40px; min-width: 0; padding: 4px 16px; font-size: 14px; }
+.kit-small[aria-disabled="true"] { cursor: not-allowed; }
+.kit-card button.quiet[aria-disabled="true"] { cursor: not-allowed; border-style: dashed; }
+.kit-cards { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.kit-cards:empty { display: none; }
+.kit-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+.kit-verdict { margin: 0; padding-left: 8px; border-left: 3px solid var(--muted); font-size: 13px; }
+.kit-verdict[data-state="match"] { border-left-color: var(--plant); }
+.kit-verdict[data-state="differ"], .kit-verdict[data-state="failed"] { border-left-color: var(--bad); font-weight: 600; }
+.kit-diffs { margin: 0; padding-left: 22px; font-size: 13px; }
+.kit-diffs:empty { display: none; }
+.kit-headline { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+/* the knobs, and what changed in the settings: side by side where they fit. Each name keeps its value beside it, and breaks only when it is wider than the card */
+.kit-setup { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: 12px; line-height: 17px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kit-setup > span { min-width: 0; }
+.kit-setup span > span { display: inline-block; }
+.kit-card summary { min-height: 36px; display: inline-flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--accent); }
+.kit-more { display: flex; flex-direction: column; gap: 10px; }
+.verdict:empty { display: none; }
+.verdict p, .verdict ul { margin: 0; overflow-wrap: anywhere; }
+.verdict ul { padding-left: 18px; }
+.kit-sheet, .kit-paper { display: none; }
+
+@media (max-width: 640px) {
+  .kit-figure { grid-template-columns: minmax(0, 1fr); }
+  .kit-row > .kit-field { flex-basis: 100%; }
+  .kit-dl { grid-template-columns: minmax(0, 1fr); }
+  .kit-dl dd { margin-bottom: 6px; }
+  .kit-record { grid-template-columns: minmax(0, 1fr); }
+}
+@media (pointer: coarse) { .kit-page .sw, .kit-page button.quiet, .kit-card summary { min-height: 44px; } }
+
+/* On paper: the title, the charts that are on the screen and the record as text (.kit-sheet) */
+@media print {
+  .side, .page > header > :not(h1), #f2-box, #delivery-box, #sim-box > :not(#sim-results), #sim-results > :not(.kit-paper):not(.kit-charts), .w-ymode { display: none !important; }
+  .layout { display: block; }
+  .kit-page { max-width: none; margin: 0; padding: 0; }
+  .kit-box, .kit-results { border: 0; padding: 0; background: none; }
+  .kit-paper { display: block; margin: 0; font-size: 13px; }
+  .kit-results.outdated > .kit-charts { opacity: 1; }
+  .kit-chart { break-inside: avoid; }
+  .kit-charts .w-chart { break-inside: avoid; background: #fff; }
+  /* the paper's width is not the screen's: scale the drawn chart evenly, never stretch it */
+  .kit-charts canvas { object-fit: contain; }
+  .kit-sheet { display: block; margin-top: 12px; }
+  .kit-sheet h2 { margin: 14px 0 4px; font-size: 17px; }
+  .kit-sheet h3 { margin: 10px 0 2px; font-size: 14px; }
+  .kit-sheet h4 { margin: 6px 0 0; font-size: 12.5px; }
+  .kit-sheet p { margin: 0 0 4px; }
+  .kit-sheet pre { margin: 0; font: 12px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .kit-dl { grid-template-columns: 18em minmax(0, 1fr); font-size: 12px; }
+  .kit-scroll { overflow: visible; }
+  .kit-table { font-size: 11px; }
+  .kit-table th, .kit-table td { padding: 2px 4px; white-space: normal; }
+  .kit-table td:last-child { min-width: 0; }
+  .kit-table tr, .kit-sheet h2, .kit-sheet h3, .kit-sheet h4 { break-inside: avoid; }
+  .kit-sheet h2, .kit-sheet h3, .kit-sheet h4 { break-after: avoid; }
+}

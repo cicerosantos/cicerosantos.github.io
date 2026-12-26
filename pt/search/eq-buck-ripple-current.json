@@ -1,0 +1,1 @@
+{"version":"aaf50324ecc625b0","texts":["\\[\\Delta i_L = \\frac{(V_{in} - V_o)\\,D}{L\\,f_s} = \\frac{V_o\\,(1 - D)}{L\\,f_s}\\] \\(\\Delta i_L\\) é a ondulação de pico a pico, \\(L\\) a indutância e \\(f_s = 1/T_s\\) a frequência de chaveamento. A primeira forma vem do intervalo em que a chave conduz; a segunda, do intervalo em que ela está aberta."]}

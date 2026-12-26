@@ -1,11 +1,13 @@
 // The filter lab's panel of knobs: one dial (SVG) per knob the student's code declares, its name under it and its value in a
 // field that can be typed in. The numbers are knobs.js's; this is the drawing and the pointer, wheel and keyboard.
-//   createPanel(root, { onInput(name, value, live), onCommit() }) → { set(list), get(name) }
+//   createPanel(root, { onInput(name, value, live), onCommit() }) → { set(list), get(name), freeze(on) }
+// freeze(on): the dials of a code that has an error show their last values, faded, and do not turn.
 // The names and the units come from the student's code: they go into the page only as text. A dial turns by a drag up (up
 // raises the value) or around (from the rim), by the wheel while it has focus, by the arrow, Page and Home/End keys, and goes
-// back to its initial value on a double click; Shift makes every move fine. onInput is told every change (live while the
+// back to its initial value on a double click or Delete/Backspace; Shift makes every move fine. onInput is told every change (live while the
 // pointer is down) and onCommit when the pointer is let go or a value is typed in.
 import { el, parseTyped } from "/assets/notes/widgets/common.js";
+import { t } from "/assets/pcl/i18n.js";
 import { fractionOf, valueAt, step, formatValue, parseText, sameShape } from "./knobs.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -20,7 +22,7 @@ const arc = (r, from, to) => {
 };
 
 export function createPanel(root, { onInput, onCommit, hint = "" }) {
-  let list = [], items = [];
+  let list = [], items = [], frozen = false;
 
   function build(spec, index) {
     const knob = { ...spec };   // kept up to date by set() when only the initial value changes
@@ -32,9 +34,10 @@ export function createPanel(root, { onInput, onCommit, hint = "" }) {
     const drawing = svg("svg", { viewBox: "0 0 64 64", "aria-hidden": "true" });
     drawing.append(track, fill, svg("circle", { class: "k-disc", cx: 32, cy: 32, r: DISC }), pointer, svg("circle", { class: "k-focus", cx: 32, cy: 32, r: FOCUS }));
     const dial = el("div", { class: "dial", role: "slider", tabindex: "0", "aria-label": knob.name, title: hint, "aria-valuemin": knob.min, "aria-valuemax": knob.max });
+    if (frozen) dial.setAttribute("aria-disabled", "true");
     dial.append(drawing);
-    const field = el("input", { type: "text", class: "k-value", name: "knob-" + index, inputmode: "decimal", autocomplete: "off", spellcheck: "false", "aria-label": knob.name });
-    const label = el("span", { class: "k-name", title: knob.name });
+    const field = el("input", { type: "text", class: "k-value", name: "knob-" + index, inputmode: "decimal", autocomplete: "off", spellcheck: "false", "aria-label": `${knob.name}: ${t("value")}`, disabled: frozen });
+    const label = el("span", { class: "k-name", title: knob.name, lang: "en" });   // the name is the student's, in the code's English
     label.textContent = knob.name;
     const item = el("div", { class: "knob" }, label, dial, field);
 
@@ -54,14 +57,14 @@ export function createPanel(root, { onInput, onCommit, hint = "" }) {
     }
     // the dial and the field show a value and the page is told
     function apply(v, live) {
-      if (v === value) return;
+      if (v === value || frozen) return;
       show(v);
       onInput(knob.name, v, live);
     }
     const commit = () => onCommit();
 
     dial.addEventListener("pointerdown", event => {
-      if (event.button) return;
+      if (event.button || frozen) return;
       dial.focus();
       try { dial.setPointerCapture(event.pointerId); } catch (error) { /* a pointer that is gone: the drag goes on without capture */ }
       const box = dial.getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
@@ -90,12 +93,14 @@ export function createPanel(root, { onInput, onCommit, hint = "" }) {
     dial.addEventListener("pointerup", release);
     dial.addEventListener("pointercancel", release);
     dial.addEventListener("wheel", event => {
-      if (document.activeElement !== dial) return;   // the page scrolls unless the dial has focus
+      if (document.activeElement !== dial || frozen) return;   // the page scrolls unless the dial has focus (and a frozen one does not turn)
       event.preventDefault();
       apply(step(knob, value, event.deltaY < 0 ? 1 : -1, event.shiftKey ? "fine" : "small"), false);
     }, { passive: false });
-    dial.addEventListener("dblclick", () => { apply(knob.initial, false); commit(); });
+    dial.addEventListener("dblclick", () => { if (frozen) return; apply(knob.initial, false); commit(); });
     dial.addEventListener("keydown", event => {
+      if (frozen) return;
+      if (event.key === "Delete" || event.key === "Backspace") { apply(knob.initial, false); commit(); event.preventDefault(); return; }
       const move = { ArrowUp: [1, "small"], ArrowRight: [1, "small"], ArrowDown: [-1, "small"], ArrowLeft: [-1, "small"], PageUp: [1, "large"], PageDown: [-1, "large"] }[event.key];
       if (move) apply(step(knob, value, move[0], event.shiftKey && move[1] === "small" ? "fine" : move[1]), false);
       else if (event.key === "Home") apply(knob.min, false);
@@ -105,6 +110,7 @@ export function createPanel(root, { onInput, onCommit, hint = "" }) {
     });
     field.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); field.dispatchEvent(new Event("change")); } else if (event.key === "Escape") show(value); });
     field.addEventListener("focus", () => field.select());
+    field.addEventListener("blur", () => { if (field.hasAttribute("aria-invalid")) show(value); });   // a text that is no number does not stay
     field.addEventListener("change", () => {
       const v = parseText(field.value, knob, parseTyped);
       if (v === null) { field.setAttribute("aria-invalid", "true"); return; }
@@ -112,7 +118,8 @@ export function createPanel(root, { onInput, onCommit, hint = "" }) {
       commit();
     });
     show(value);
-    return { item, knob, show, get value() { return value; }, get turning() { return !!drag; } };
+    const freeze = on => { on ? dial.setAttribute("aria-disabled", "true") : dial.removeAttribute("aria-disabled"); field.disabled = on; };
+    return { item, knob, show, freeze, get value() { return value; }, get turning() { return !!drag; } };
   }
 
   return {
@@ -130,5 +137,11 @@ export function createPanel(root, { onInput, onCommit, hint = "" }) {
       root.querySelector(".knob-row")?.replaceChildren(...items.map(i => i.item));
     },
     get(name) { return items.find(i => i.knob.name === name)?.value; },
+    freeze(on) {
+      frozen = on;
+      root.classList.toggle("frozen", on);
+      on ? root.setAttribute("aria-disabled", "true") : root.removeAttribute("aria-disabled");
+      for (const i of items) i.freeze(on);
+    },
   };
 }

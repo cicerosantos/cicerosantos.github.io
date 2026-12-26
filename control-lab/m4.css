@@ -1,0 +1,91 @@
+/* The page of M4, /control-lab/direct-z/, on top of control-lab.css and widgets.css.
+   Uses only site CSS variables; responsive down to 390 px and supports light/dark themes and printing. */
+.m4-page { max-width: 1120px; }
+.m4-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m4-box[hidden] { display: none; }
+.m4-box h2, .m4-box h3 { margin: 0; }
+.m4-box h3 { font-size: 14px; margin-top: 4px; }
+.m4-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px 12px; align-items: end; }
+.m4-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.m4-field label { color: var(--muted); font-size: 12.5px; }
+.m4-field input[type="text"], .m4-field select { width: 100%; box-sizing: border-box; }
+.m4-field input:disabled, .m4-field select:disabled { opacity: .6; }
+.m4-field textarea, .m4-code { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); resize: vertical; }
+.m4-field textarea[readonly] { background: var(--bg); }
+.m4-field textarea[aria-invalid="true"] { border-color: var(--bad); }
+.m4-code { font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; }
+.m4-set { border: 1px solid var(--line); border-radius: 10px; margin: 0; padding: 6px 12px 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.m4-set[hidden] { display: none; }
+.m4-set legend { padding: 0 4px; color: var(--muted); font-size: 12.5px; }
+.m4-switches { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.m4-switches .sw, .m4-grid .sw { font-size: 13px; min-height: 40px; }
+.m4-switches input:disabled + span { color: var(--muted); }
+.m4-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.m4-cursor { flex: 1 1 14rem; }
+.m4-cursor input { width: 100%; min-height: 40px; margin: 0; accent-color: var(--accent); }
+.m4-poles { display: flex; flex-direction: column; gap: 6px; }
+.m4-pole { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.m4-hint { font-size: 12px; line-height: 16px; color: var(--muted); margin: 0; }
+.m4-help { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.m4-status { margin: 0; min-height: 1.4em; font-size: 14px; }
+.m4-error, .m4-stale { margin: 0; padding-left: 8px; border-left: 3px solid var(--bad); font-size: 13px; overflow-wrap: anywhere; }
+.m4-stale { border-left-color: var(--margin); font-weight: 600; }
+.m4-error[hidden], .m4-stale[hidden] { display: none; }
+.m4-verdict { margin: 0; font-size: 15px; font-weight: 650; padding: 8px 12px; border: 1px solid var(--line); border-left: 4px solid var(--plant); border-radius: 8px; overflow-wrap: anywhere; }
+.m4-verdict.bad { border-left-color: var(--bad); }
+.m4-warnings { margin: 0; padding: 8px 12px 8px 28px; border-left: 3px solid var(--margin); font-size: 13px; overflow-wrap: anywhere; }
+.m4-warnings:empty { display: none; }
+#results.outdated > :not(h2):not(.m4-stale) { opacity: .7; }
+#results.outdated { border-style: dashed; }
+#y-plot, #u-plot, #z-plot { min-width: 0; }
+.m4-readout { margin: 0; min-height: 36px; font-size: 13px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.m4-legend { margin-top: 4px; }
+.m4-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.m4-dl dt { color: var(--muted); }
+.m4-dl dd { margin: 0; overflow-wrap: anywhere; }
+.m4-polegrid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 10px 16px; align-items: start; }
+.m4-scroll { overflow: auto; max-height: 340px; min-width: 0; }
+.m4-scroll:focus-visible, .m4-code:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.m4-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.m4-table caption { text-align: left; color: var(--muted); padding: 4px 2px; }
+.m4-table th, .m4-table td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.m4-table thead th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+.m4-table th:first-child, .m4-table td:first-child { text-align: left; }
+.m4-table tr.current { background: var(--bg); font-weight: 650; }
+.m4-box .filebar { flex-wrap: wrap; }
+.verdict:empty { display: none; }
+.verdict p, .verdict ul { margin: 0; }
+.verdict ul { padding-left: 18px; overflow-wrap: anywhere; }
+.m4-sheet { display: none; }
+
+@media (max-width: 640px) {
+  .m4-polegrid { grid-template-columns: minmax(0, 1fr); }
+  .m4-dl { grid-template-columns: minmax(0, 1fr); }
+  .m4-dl dd { margin-bottom: 6px; }
+}
+@media (max-width: 760px) { .m4-box .filebar .run { flex: 1 1 100%; } }
+
+@media print {
+  .side, .page > header > :not(h1), .m4-status, #design-box, #predict-box, #delivery-box, .m4-row, .m4-data, .m4-readout, #lua, .w-ymode { display: none !important; }
+  .layout { display: block; }
+  .m4-page { max-width: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+  /* the prediction goes on paper before the results it predicted */
+  .m4-page > header { order: -2; }
+  .m4-first { order: -1; }
+  /* paper drops backgrounds: the legend's marks drawn with borders and text */
+  .m4-page .w-key.dot { width: 0; height: 0; border: 4.5px solid var(--c); }
+  .m4-page .w-key.cross { width: auto; height: auto; background: none; }
+  .m4-page .w-key.cross::before { content: "✕"; color: var(--c); font: 12px/1 system-ui, sans-serif; }
+  .m4-box { border: 0; padding: 0; background: none; }
+  .m4-sheet { display: contents; }
+  /* one column width for both lists of settings: each list's own max-content made them differ */
+  .m4-dl { grid-template-columns: 16em minmax(0, 1fr); }
+  .m4-sheet h2 { margin: 10px 0 4px; }
+  .m4-sheet pre { margin: 0; font: 12px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .m4-scroll { max-height: none; overflow: visible; }
+  #y-plot, #u-plot, #z-plot, .m4-table tr { break-inside: avoid; }
+  /* the paper's width is not the screen's: scale the drawn chart evenly, never stretch it */
+  #y-plot canvas, #u-plot canvas, #z-plot canvas { object-fit: contain; }
+  #y-plot .w-chart, #u-plot .w-chart, #z-plot .w-chart { background: #fff; }
+  #results.outdated { display: none !important; }
+}

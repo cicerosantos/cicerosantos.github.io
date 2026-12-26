@@ -1,0 +1,76 @@
+/* The frequency-response analyzer, /control-lab/analyzer/, on top of control-lab.css (the header, the folded help, the buttons, the checkboxes and the
+   fields are the simulator's) and the notes' figures' widgets.css (the chart panels). Wide screens: the forms on the left, the points on the right;
+   narrow ones: one column, the test, the fit, then the points. */
+.an-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.an-lab > *, .an-side > * { min-width: 0; }
+.an-side { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 1000px) { .an-lab { grid-template-columns: minmax(340px, 4fr) minmax(0, 6fr); column-gap: 20px; } .an-results { position: sticky; top: calc(var(--header-height) + 12px); } }
+
+.an-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.an-box h2, .an-results h2 { margin: 0; }
+.an-op { margin: 0; font-size: 13px; color: var(--muted); }
+.an-grid { align-items: end; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 12px; }
+.an-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.an-field label { color: var(--muted); font-size: 12.5px; }
+.an-wide { grid-column: 1 / -1; }
+.an-field input[type="text"], .an-field select, .an-field textarea { width: 100%; }
+.an-field textarea { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); resize: vertical; box-sizing: border-box; }
+.an-field textarea:hover { border-color: var(--accent); }
+.an-adv > summary { cursor: pointer; display: list-item; list-style-position: inside; padding: 9px 0; min-height: 22px; color: var(--accent); font-weight: 600; font-size: 14px; }
+.an-adv-body { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.an-adv-line { margin: 0; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.an-adv-line[hidden] { display: none; }
+.an-hint { font-size: 12px; line-height: 16px; color: var(--muted); }
+.an-checks { align-items: end; }
+.an-opt .sw { min-height: 28px; font-size: 12.5px; color: var(--muted); }
+.an-opt input[type="text"]:disabled { opacity: .5; }
+.an-error { margin: 0; padding-left: 8px; border-left: 3px solid var(--bad); font-size: 13px; }
+.an-error[hidden], .an-box progress[hidden] { display: none; }
+.an-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.an-actions .run { min-width: 8em; }
+.an-status { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.an-box progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.an-help { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.an-fit-help { margin: 0; }
+.an-verdict { margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--muted); font-size: 13px; background: var(--bg); }
+.an-verdict.ok { border-left-color: var(--plant); }
+.an-verdict.bad { border-left-color: var(--margin); }
+.an-result { display: flex; flex-direction: column; gap: 8px; }
+.an-result:empty { display: none; }
+
+.an-results { display: flex; flex-direction: column; gap: 8px; }
+.an-resbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+.an-legend { min-height: 18px; }
+.an-legend i { display: inline-block; width: 14px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 4px; }
+.an-charts { display: flex; flex-direction: column; gap: 8px; }
+.an-table-wrap { overflow-x: auto; max-width: 100%; }
+.an-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.an-table caption { text-align: left; color: var(--muted); padding: 6px 2px; }
+.an-table th, .an-table td { padding: 3px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.an-table th { color: var(--muted); font-weight: 600; }
+.an-table th:last-child, .an-table td:last-child { text-align: left; white-space: normal; }
+.an-fit-table th[scope="row"] { text-align: left; color: var(--text); }
+.an-table tr.rejected td { color: var(--bad); }
+@media (max-width: 760px) { .an-table th, .an-table td { padding: 3px 4px; } }
+
+/* the files: the buttons and the verdict are the simulator's (.filebar, .verdict in control-lab.css); the sheet is for the printer only */
+.an-lab { margin-top: 14px; }
+.an-sheet { display: none; }
+.an-sheet-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; }
+.an-sheet-list dt { color: var(--muted); }
+.an-sheet-list dd { margin: 0; overflow-wrap: anywhere; }
+@media print {
+  /* the printout: the sheet, the charts, the table and the fit's result, on paper's colours; no menu, forms, buttons or help */
+  .side, .page > header > :not(h1), .filebar, .an-side > .an-box > :not(h2):not(.an-result), .an-side > .an-box:first-child, .an-resbar label, .an-legend { display: none; }
+  .layout { display: block; }
+  .page { max-width: none; padding: 0; margin: 0; }
+  .an-sheet { display: block; margin-bottom: 12px; }
+  .an-lab { display: block; margin-top: 0; }
+  .an-results { position: static; }
+  .an-box:has(.an-result:empty) { display: none; }
+  .an-box { border: 0; padding: 0; background: none; }
+  .an-resbar { break-after: avoid; }
+  .an-charts, .an-table-wrap { break-inside: avoid; }
+  .an-sheet .an-verdict { margin: 0 0 8px; }
+  .an-table tr { break-inside: avoid; }
+}

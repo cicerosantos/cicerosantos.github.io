@@ -9,6 +9,7 @@
 .code-expand { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line);
                border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; opacity: .75; }
 .code-expand:hover, .code-expand:focus-visible { opacity: 1; color: var(--text); border-color: var(--accent); }
+@media (pointer: coarse) { .code-expand { width: 40px; height: 40px; } }
 .code-expand svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* full screen: a fixed layer over the page (not the Fullscreen API, which iPhone does not give an ordinary element) */
@@ -17,7 +18,7 @@ html.code-full-open { overflow: hidden; }
 .code-full .code-expand { display: none; }
 .code-full .code-bar { display: flex; align-items: center; gap: 8px 12px; flex: none; min-height: 44px; padding: 4px 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
 .code-bar button { min-height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; cursor: pointer; }
-.code-run { border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 650; }
+.code-run { border: 1px solid var(--accent); background: var(--accent); color: var(--bg); font-weight: 650; }
 .code-run:disabled { cursor: progress; background: var(--selected-bg); color: var(--selected-text); border-color: var(--selected-bg); }
 .code-exit { margin-left: auto; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
 .code-exit:hover { border-color: var(--accent); }
@@ -29,9 +30,9 @@ html.code-full-open { overflow: hidden; }
 .code-status[data-state="loading"] .dot, .code-status[data-state="running"] .dot { background: none; border: 2px solid var(--muted); border-top-color: var(--accent); animation: code-spin 1s linear infinite; }
 @keyframes code-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .code-status .dot { animation: none !important; } }
-.code-message { flex: 1 1 8em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bad); font-size: 13px; }
+.code-message { flex: 1 1 8em; min-width: 0; max-height: 3.9em; overflow-y: auto; line-height: 1.3; color: var(--bad); font-size: 13px; }   /* up to three lines, then it scrolls: the whole text can be read here */
 .code-message:empty { display: none; }
-@media (max-width: 520px) {
+@media (max-width: 900px) {   /* beside the buttons the message would be a column of a few words: it gets the row below */
   .code-full .code-bar { flex-wrap: wrap; }
-  .code-message { flex-basis: 100%; order: 5; white-space: normal; max-height: 3.2em; }
+  .code-message { flex-basis: 100%; order: 5; }
 }

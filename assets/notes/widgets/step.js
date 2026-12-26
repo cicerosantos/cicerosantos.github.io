@@ -8,10 +8,12 @@
 // charts (from the step, its trigger; the pointer reads every trace), and links to the same
 // scenario simulated in QSPICE, which it matches within a few mV and tens of mA (see switched.js).
 // Options: converter (buck | boost | buckboost), design (a controller id of scenarios.json, or
-// custom, with fc, fz1, fz2, fp, form), event (vref | load | vin | vref-step).
-import { designController, retune } from "../../pcl/loop.js";
+// custom, with fc, fz1, fz2, fp, form), event (vref | load | vin | vref-step | vref-up | vref-up-step).
+// vin (V), load (Ω), tune=fixed (nominal gain) or retuned (at this point).
+import { atPoint, pointLabel, stepFor, stepLabel } from "./operating-point.js";
+import { designController, pidTo2p2z, retune } from "../../pcl/loop.js";
 import { simulateSwitched, circuitOf } from "./switched.js";
-import { loadConverter, pickDesign, tr, css, eng, el, frame, scopeLink, scopeCharts, bucketsOf, stairs, valueAt, timeLabel, reading, niceStep, CONVERTER_NAMES, rich } from "./common.js";
+import { loadConverter, pickDesign, tr, css, eng, el, frame, scopeLink, scopeCharts, bucketsOf, stairs, valueAt, timeLabel, timeDivision, reading, niceStep, CONVERTER_NAMES, rich } from "./common.js";
 
 const TEXT = {
   en: { vout: "V(out)", vref: "V(ref)", il: "I(L)", duty: "duty", time: "ms", open: "compare with the QSPICE simulation",
@@ -19,8 +21,8 @@ const TEXT = {
         charts: ["Output voltage and reference", "Inductor current", "Duty"],
         read: (peak, settle, ref) => `${ref ? "Overshoot past the final value" : "Largest deviation from the final value"}: ${peak}. Settled after ${settle}. (Both on the output's average over each period.)`,
         ripple: (v, i) => `Switching ripple before the step: ${v} in V(out), ${i} in I(L), peak to peak.`,
-        never: "it does not settle in this window", clamp: "The duty hits its limit.",
-        unstable: "The loop does not settle: it oscillates.", event: { vref: "reference", load: "load", vin: "input", "vref-step": "reference" },
+        clamp: "The duty hits its limit.",
+        unsettled: "This window is too short to confirm settling and estimate the final value.", event: { vref: "reference", load: "load", vin: "input", "vref-step": "reference" },
         aria: (n, ev, peak, settle) => `Step response of the ${n} to a ${ev} step: output voltage, inductor current and duty against time; largest deviation ${peak}, settling ${settle}.`,
         model: "Switched circuit simulated in the browser: the netlist's switches and their resistance, the body diodes in the dead time, the inductor and capacitor with their resistances; the firmware's ADC, controller, duty clamp and one period of computation delay, with trailing-edge PWM." },
   pt: { vout: "V(out)", vref: "V(ref)", il: "I(L)", duty: "razão cíclica", time: "ms", open: "comparar com a simulação no QSPICE",
@@ -28,47 +30,65 @@ const TEXT = {
         charts: ["Tensão de saída e referência", "Corrente no indutor", "Razão cíclica"],
         read: (peak, settle, ref) => `${ref ? "Sobressinal além do valor final" : "Maior desvio em relação ao valor final"}: ${peak}. Acomodada após ${settle}. (Ambos na média da saída em cada período.)`,
         ripple: (v, i) => `Ondulação do chaveamento antes do degrau: ${v} em V(out), ${i} em I(L), de pico a pico.`,
-        never: "não se acomoda nesta janela", clamp: "A razão cíclica chega ao limite.",
-        unstable: "A malha não se acomoda: ela oscila.", event: { vref: "referência", load: "carga", vin: "entrada", "vref-step": "referência" },
+        clamp: "A razão cíclica chega ao limite.",
+        unsettled: "Esta janela é curta para confirmar a acomodação e estimar o valor final.", event: { vref: "referência", load: "carga", vin: "entrada", "vref-step": "referência" },
         aria: (n, ev, peak, settle) => `Resposta ao degrau de ${ev} do ${n}: tensão de saída, corrente no indutor e razão cíclica no tempo; maior desvio ${peak}, acomodação ${settle}.`,
         model: "Circuito chaveado simulado no navegador: as chaves do *netlist* e sua resistência, os diodos de corpo no tempo morto, o indutor e o capacitor com suas resistências; o ADC, o controlador, o limite da razão cíclica e um período de atraso de cálculo do firmware, com PWM de borda de descida." },
 };
 
+export function stepController(info, chosen, design, tuneAt) {
+  if (info.fixed && chosen) return chosen.controller;
+  const T = info.converter.T;
+  const control = designController({ ...design, k: retune(design, T, tuneAt) }, T);
+  // Identical open-loop gains do not imply identical behaviour at the duty limits.
+  return chosen?.id === "pid-velocity" && control.form === "pid"
+    ? { form: "2p2z", values: pidTo2p2z(control.values, T) } : control;
+}
+
+export function stepMetrics({ vavg, code, vref }, pre, key, circuit) {
+  const periods = vavg.length;
+  if (!vavg.every(Number.isFinite)) return null;
+  // settling, on the period averages: deviation from the final value (mean of the last 10% of the window)
+  const tail = vavg.slice(-Math.round(periods / 10)), final = tail.reduce((a, b) => a + b, 0) / tail.length;
+  // An average over a rising tail can look like a steady state. Require low
+  // drift between the first and last quarters and a regulated ADC reading.
+  // Compare the reference to the ADC, not to the period mean: ripple makes
+  // those two voltage measurements systematically different.
+  const lsb = circuit.vfs / (2 ** circuit.bits - 1), edge = Math.floor(tail.length / 4);
+  const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
+  const drift = mean(tail.slice(-edge)) - mean(tail.slice(0, edge));
+  const target = vref.at(-1), measured = mean(code.slice(-tail.length)) * lsb;
+  if (!vref.slice(-tail.length).every(v => v === target) || !Number.isFinite(measured) ||
+      Math.abs(drift) > 1.5 * lsb || Math.abs(measured - target) > 1.5 * lsb) return null;
+  const before = vavg[pre - 1], size = Math.max(Math.abs(final - before), 0.01 * Math.abs(final));
+  let peak = 0, settleK = pre;
+  // a load or input step: the largest deviation; a reference step: the overshoot past the final value
+  const sign = Math.sign(final - before);
+  for (let k = pre; k < periods; k++) peak = Math.max(peak, key === "vref" ? sign * (vavg[k] - final) : Math.abs(vavg[k] - final));
+  // the band: 2% of the change (or of the peak deviation, for a load step), but at least 1.5 ADC LSB
+  const band = Math.max(0.02 * Math.max(size, peak), 1.5 * lsb);
+  for (let k = periods - 1; k >= pre; k--) if (Math.abs(vavg[k] - final) > band) { settleK = k + 1; break; }
+  // Require the whole tail to lie within the band. A sloping tail need
+  // not be an oscillation. In either case it gives no reliable final value.
+  return settleK <= periods - tail.length ? { peak, settleK } : null;
+}
+
 export default async function mount(body, options, { lang }) {
   const s = TEXT[lang];
-  const info = await loadConverter(options.converter || "buck");
-  const { converter: c, op, name, spec } = info, T = c.T, cname = CONVERTER_NAMES[name];
-  const event = ["vref", "load", "vin", "vref-step"].includes(options.event) ? options.event : "load";
+  const info = atPoint(await loadConverter(options.converter || "buck"), options);
+  const { converter: c, name, spec } = info, T = c.T, cname = CONVERTER_NAMES[name];
   const { chosen, design } = pickDesign(info, options);
-  let control = chosen && chosen.controller;
-  if (!control) { design.k = retune(design, T, f => c.plant(f, op)); control = designController(design, T); }
-  const scenario = spec.scenarios.find(x => x.id === `${chosen ? chosen.id : "2p2z"}-${event}`) ||
-                   spec.scenarios.find(x => x.event === event) || { step: [event, op.vref] };
-  const sim = spec.simulation || {}, defaults = { ...spec.defaults, ...(scenario.initial || {}) };
-  const circuit = circuitOf(spec);
+  const { event, key, value, defaults, recording, op, tuneAt } = stepFor(info, options, chosen);
+  const control = stepController(info, chosen, design, tuneAt);
+  const sim = spec.simulation || {}, circuit = circuitOf(spec);
   const pre = sim.pre ?? 40, periods = spec.periods ?? 400;
-  const [key, value] = scenario.step;
+  const label = event.startsWith("vref-up") ? (lang === "pt" ? "subida da referência" : "rising reference") : s.event[event];
   const out = simulateSwitched({
     name, circuit, vin: defaults.vin, vref: defaults.vref, r: defaults.load, control,
     slew: defaults.slew ?? 0, vinSlew: defaults.vinSlew ?? 0, periods, events: [{ k: pre, key, value }],
   });
   const t0 = pre * T, n = out.n;
-  const vavg = Array.from(out.vavg);
-
-  // settling, on the period averages: deviation from the final value (mean of the last 10% of the window)
-  const tail = vavg.slice(-Math.round(periods / 10)), final = tail.reduce((a, b) => a + b, 0) / tail.length;
-  const before = vavg[pre - 1], size = Math.max(Math.abs(final - before), 0.01 * Math.abs(final));
-  let peak = 0, settleK = null;
-  // a load or input step: the largest deviation; a reference step: the overshoot past the final value
-  const sign = Math.sign(final - before);
-  for (let k = pre; k < periods; k++) peak = Math.max(peak, key === "vref" ? sign * (vavg[k] - final) : Math.abs(vavg[k] - final));
-  // the band: 2% of the change (or of the peak deviation, for a load step), but at least 1.5 ADC LSB
-  const band = Math.max(0.02 * Math.max(size, peak), 1.5 * circuit.vfs / (2 ** circuit.bits - 1));
-  for (let k = periods - 1; k >= pre; k--) if (Math.abs(vavg[k] - final) > band) { settleK = k + 1; break; }
-  const finite = vavg.every(Number.isFinite);
-  const swing = Math.max(...tail) - Math.min(...tail);
-  const oscillates = !finite || swing > Math.max(0.05 * size, 2 * band);
-  const settled = !oscillates && settleK !== null && settleK < periods - 1;
+  const result = stepMetrics(out, pre, key, circuit);
   const clamps = out.dutyK.some(d => d <= circuit.dmin + 1e-9 || d >= circuit.dmax - 1e-9);
   // ripple: peak to peak over the periods before the step, averaged
   const rippleOf = v => {
@@ -82,6 +102,7 @@ export default async function mount(body, options, { lang }) {
   };
 
   const ui = frame(body);
+  if (!info.nominal || !info.fixed) ui.foot.append(el("p", { class: "w-note", text: pointLabel({ ...info, op }, lang) }));
   // Times in µs from the step, as the oscilloscope shows a frame from its trigger.
   const us = Float64Array.from(out.t.subarray(0, n), t => (t - t0) * 1e6);
   const kus = Array.from(out.tk, t => (t - t0) * 1e6), end = (periods - pre) * T * 1e6;
@@ -106,18 +127,19 @@ export default async function mount(body, options, { lang }) {
           g.setLineDash([]);
         } }] });
   const f = charts.fmt;
-  toolbar.append(el("span", { text: s.div(eng(niceStep(span, 8) * 1e-6, "s", lang)) }),
-    el("span", { text: `${s.periods(periods)} · ${s.trigger} · ${tr(spec.events.find(e => e.id === event)?.label, lang) || s.event[event]}` }));
-  const peakText = eng(Math.max(peak, 0), "V", lang), settleText = settled ? eng((settleK - pre) * T, "s", lang) : s.never;
-  const p = el("p", { text: oscillates ? s.unstable : s.read(peakText, settleText, key === "vref") });
-  if (oscillates) p.className = "w-bad";
-  ui.readout.append(p);
-  if (!oscillates) ui.readout.append(el("p", { text: s.ripple(eng(rippleOf(out.vout), "V", lang), eng(rippleOf(out.il), "A", lang)) }));
+  toolbar.append(el("span", { text: s.div(timeDivision(niceStep(span, 8), span, f)) }),
+    el("span", { text: `${s.periods(periods)} · ${s.trigger} · ${(recording && tr(spec.events.find(e => e.id === event)?.label, lang)) || stepLabel({ defaults, key, value }, label)}` }));
+  let aria = s.unsettled;
+  if (result) {
+    const peak = eng(result.peak, "V", lang), settle = eng((result.settleK - pre) * T, "s", lang);
+    ui.readout.append(el("p", { text: s.read(peak, settle, key === "vref") }));
+    aria = s.aria(cname, label, peak, settle);
+  } else ui.readout.append(el("p", { class: "w-bad", text: s.unsettled }));
+  ui.readout.append(el("p", { text: s.ripple(eng(rippleOf(out.vout), "V", lang), eng(rippleOf(out.il), "A", lang)) }));
   if (clamps) ui.readout.append(el("p", { class: "w-note", text: s.clamp }));
   ui.readout.append(el("p", { class: "w-note" }, ...rich(s.model)));
   ui.controls.remove();
-  if (chosen) ui.foot.append(scopeLink(lang, name, scenario.id || `2p2z-${event}`, s.open));  // a custom design has no simulation
-  const aria = s.aria(cname, s.event[event], peakText, settleText);
+  if (recording) ui.foot.append(scopeLink(lang, name, recording, s.open));
   s.charts.forEach((name, i) => charts.label(i, `${name}. ${aria}`));
 
 }

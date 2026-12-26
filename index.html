@@ -6,57 +6,87 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <title>Cicero A. dos Santos</title>
-<meta name="description" content="Cicero A. dos Santos, Professor with the Federal Institute of Paraíba: power electronics, multilevel converters and renewable energy integration.">
-<script src="/assets/lang.js?v=f37f3bb08f"></script>
-<link rel="stylesheet" href="/assets/site.css?v=607ae5b90a">
-<script src="/assets/site.js?v=11eb0660a8"></script>
-<style>
-  .intro { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 16px auto 24px; max-width: 640px; }
-  .intro img { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; margin-bottom: 20px;
-               border: 1px solid var(--line); box-shadow: 0 10px 30px var(--shadow); }
-  .intro h1 { font-size: 32px; margin: 0 0 4px; font-weight: 650; }
-  .intro .role { margin: 0 0 16px; color: var(--muted); font-size: 16px; }
-  .intro p { margin: 0 0 12px; line-height: 1.65; }
-  /* each text in both languages; lang.js sets <html data-lang> */
-  html[data-lang="pt"] .intro [lang="en"], html:not([data-lang="pt"]) .intro [lang="pt-BR"] { display: none; }
-  @media (max-width: 600px) {
-    .intro img { width: 140px; height: 140px; }
-    .intro h1 { font-size: 26px; }
-  }
-</style>
+<meta name="description" content="Course, virtual labs and notes on power electronics, control and digital filters by Cicero A. dos Santos, professor at the Federal Institute of Paraíba."
+      data-pt="Curso, laboratórios virtuais e notas de eletrônica de potência, controle e filtros digitais de Cicero A. dos Santos, professor do Instituto Federal da Paraíba.">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<link rel="stylesheet" href="/assets/home.css?v=2f387d823e">
+<script defer src="/assets/portal.js?v=d3b447d481"></script>
 </head>
-<body>
-<div class="layout">
-  <aside class="side"></aside>
-  <main class="page">
-    <section class="intro">
-      <img src="/assets/profile-640.webp" srcset="/assets/profile-320.webp 320w, /assets/profile-640.webp 640w" sizes="180px"
-           width="180" height="180" alt="">
-      <div>
-        <h1>Cicero A. dos Santos</h1>
-        <div lang="en">
-          <p class="role">Professor · Federal Institute of Paraíba</p>
-          <p>Cicero A. dos Santos was born in Juazeiro do Norte, Brazil, in 1987. He received the Technologist degree
-            in industrial automation from the Federal Institute of Ceará, Juazeiro do Norte, Brazil,
-            in 2008, and the M.Sc.
-            and Ph.D. degrees in electrical engineering from the Federal University of Ceará, Fortaleza, Brazil, in 2011
-            and 2021, respectively.</p>
-          <p>Since 2011, he has been a Professor with the Federal Institute of Paraíba, João Pessoa, Brazil. His research
-            interests include power electronics, multilevel converters and integration of renewable energy sources into
-            the power grid.</p>
-        </div>
-        <div lang="pt-BR">
-          <p class="role">Professor · Instituto Federal da Paraíba</p>
-          <p>Cicero A. dos Santos nasceu em Juazeiro do Norte, no Ceará, em 1987. Formou-se tecnólogo em Automação
-            Industrial pelo Instituto Federal do Ceará, em Juazeiro do Norte, em 2008, e concluiu o
-            mestrado e o doutorado em Engenharia Elétrica na Universidade Federal do Ceará, em Fortaleza, em 2011 e 2021,
-            respectivamente.</p>
-          <p>Desde 2011 é professor do Instituto Federal da Paraíba, em João Pessoa. Seus interesses de pesquisa incluem
-            eletrônica de potência, conversores multinível e integração de fontes renováveis de energia à rede elétrica.</p>
+<body class="home">
+<aside class="side"></aside>
+<main class="portal-main personal-home">
+  <div class="columns">
+    <div class="author">
+      <div class="portrait">
+        <img src="/assets/profile-320.webp" srcset="/assets/profile-320.webp 320w, /assets/profile-640.webp 640w"
+             sizes="(max-width: 600px) 64px, (max-width: 850px) 90px, 118px" width="320" height="320" alt="">
+        <div>
+          <h1>Cicero A. dos Santos</h1>
+          <p class="role" lang="en">Professor at the Federal Institute of Paraíba (IFPB)</p>
+          <p class="role" lang="pt-BR">Professor do Instituto Federal da Paraíba (IFPB)</p>
         </div>
       </div>
+      <p class="blurb" lang="en">Here you’ll find my teaching materials on power electronics, control and digital filters.</p>
+      <p class="blurb" lang="pt-BR">Aqui reúno meus materiais de ensino sobre eletrônica de potência, controle e filtros digitais.</p>
+      <a class="about" lang="en" href="/about/?lang=en">About me</a>
+      <a class="about" lang="pt-BR" href="/about/?lang=pt">Minha trajetória</a>
+    </div>
+    <section id="materials">
+      <h2><span lang="en">Teaching materials</span><span lang="pt-BR">Materiais de ensino</span></h2>
+      <article class="record">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><path d="M14 8Q10 5 3 6V22Q10 21 14 24Q18 21 25 22V6Q18 5 14 8V24M6.5 10L10.5 11M6.5 14L10.5 15"/></svg>
+        </span>
+        <a class="mainlink" lang="en" href="/en/">
+          <h3>Course</h3><span class="desc">Digital control of <span class="unit">DC–DC</span> converters</span>
+        </a>
+        <a class="mainlink" lang="pt-BR" href="/pt/">
+          <h3>Curso</h3><span class="desc">Controle digital de conversores <span class="unit">CC–CC</span></span>
+        </a>
+        <a class="portal-action" lang="en" href="/en/converters/buck-load-step/">Open the first experiment</a>
+        <a class="portal-action" lang="pt-BR" href="/pt/converters/buck-load-step/">Abrir o primeiro experimento</a>
+      </article>
+      <article class="record">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><rect x="2.5" y="4" width="23" height="17" rx="2.5"/><path d="M6 13H9L11.5 8L15.5 17L18 12H22M14 21V24M10 24H18"/></svg>
+        </span>
+        <a class="mainlink" lang="en" href="/labs/?lang=en">
+          <h3>Virtual labs</h3><span class="desc">Explore converters, controllers and filters.</span>
+        </a>
+        <a class="mainlink" lang="pt-BR" href="/labs/?lang=pt">
+          <h3>Laboratórios virtuais</h3><span class="desc">Experimente com conversores, controladores e filtros.</span>
+        </a>
+      </article>
+      <article class="record">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><rect x="5" y="3" width="18" height="22" rx="2"/><path d="M3 8H7M3 14H7M3 20H7M18 9H11L15.5 14L11 19H18"/></svg>
+        </span>
+        <a class="mainlink" lang="en" href="/reference/?lang=en">
+          <h3>Notes and equations</h3><span class="desc">Search for a concept, formula or derivation.</span>
+        </a>
+        <a class="mainlink" lang="pt-BR" href="/reference/?lang=pt">
+          <h3>Notas e equações</h3><span class="desc">Busque um conceito, uma fórmula ou uma dedução.</span>
+        </a>
+      </article>
     </section>
-  </main>
-</div>
+  </div>
+  <section class="topics">
+    <h2><span lang="en">Browse by topic</span><span lang="pt-BR">Por assunto</span></h2>
+    <div class="subject-links">
+      <a lang="en" href="/en/control-basics/">Classical control</a>
+      <a lang="en" href="/en/analog-electronics/">Analog electronics</a>
+      <a lang="en" href="/en/converters/">Power converters</a>
+      <a lang="en" href="/en/digital-control/">Digital control</a>
+      <a lang="en" href="/en/digital-filters/">Digital filters</a>
+      <a lang="pt-BR" href="/pt/control-basics/">Controle clássico</a>
+      <a lang="pt-BR" href="/pt/analog-electronics/">Eletrônica analógica</a>
+      <a lang="pt-BR" href="/pt/converters/">Conversores de potência</a>
+      <a lang="pt-BR" href="/pt/digital-control/">Controle digital</a>
+      <a lang="pt-BR" href="/pt/digital-filters/">Filtros digitais</a>
+    </div>
+  </section>
+</main>
 </body>
 </html>

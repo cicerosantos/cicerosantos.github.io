@@ -5,36 +5,37 @@
 // an ADC code, as a firmware working in counts would, so that a zero-error bin exists (the site's
 // firmware compares volts: its 9 V sits between two codes). With
 // an integrator, the loop can rest only if some DPWM level puts the output inside the ADC's zero-error
-// bin: Vin·ΔD must be smaller than the ADC's LSB. Otherwise the duty hunts between levels.
-// Options: converter (buck), adc (bits, 8 to 16; default 12), dpwm (bits, 6 to 16; default 10).
+// bin. Compare the local duty step in output volts with the ADC resolution and inspect the actual record.
+// Options: converter (buck or boost), adc (bits, 8 to 16; default 12), dpwm (bits, 6 to 16; default 10).
+import { dutyGain } from "./operating-point.js";
 import { retune, designController } from "../../pcl/loop.js";
 import { simulateSwitched, circuitOf } from "./switched.js";
 import { loadConverter, num, eng, el, css, slider, toggle, frame, niceRange, scopeCharts, stairs, valueAt, niceStep, rich } from "./common.js";
 
 const TEXT = {
   en: { adc: "ADC", dpwm: "DPWM", bits: "bits", integ: "Integrator in the controller", vout: "V(out) − V(ref), sampled", duty: "duty, DPWM counts",
-        lsb: (a, d) => `ADC LSB ${a}; DPWM step in output volts, Vin·ΔD = ${d}.`,
-        holds: "Vin·ΔD < ADC LSB: the no-limit-cycle condition holds.", fails: "Vin·ΔD ≥ ADC LSB: the condition fails, and with the integrator the duty cannot rest.",
-        noInt: "Without the integrator (its pole moved from z = 1 to a leak that leaves a DC loop gain of 0.5), the condition above no longer applies, and a static error remains.",
-        cycle: (pp, dd, n) => `Limit cycle: the output swings ${pp} peak to peak, the duty over ${dd} DPWM ${dd === 1 ? "count" : "counts"}${n ? `, repeating every ${n} periods` : ""}.`,
-        still: v => `No limit cycle: the duty rests on one DPWM level; the output's error is ${v}.`,
-        aria: (txt) => `The last 200 periods of the buck in steady state. ${txt}`, adcBins: "ADC levels", period: "periods",
-        div: n => `${n} periods/div`, window: n => `the last ${n} periods, in steady state; one sample per period`,
+        lsb: (name, a, d) => `ADC LSB ${a}; DPWM step in output volts, ${name === "boost" ? "G₀" : "Vin"}·ΔD ≈ ${d}.`,
+        holds: "The estimated output step is smaller than one ADC code.", fails: "The estimated output step spans at least one ADC code. The duty may alternate between levels.",
+        noInt: "Moving the integrator pole away from z = 1 sets the estimated DC loop gain to 0.5. A static error is possible.",
+        cycle: (pp, dd, n) => `The sampled output spans ${pp} peak to peak and the duty spans ${dd} DPWM ${dd === 1 ? "count" : "counts"}. ${n ? `The duty repeats every ${n} periods in this window.` : "No repetition found within 100 periods."}`,
+        still: v => `The duty holds one DPWM level throughout the window. Mean output error is ${v}.`,
+        aria: (name, txt) => `The last 200 periods of the ${name}. ${txt}`, adcBins: "ADC levels", period: "periods",
+        div: n => `${n} periods/div`, window: n => `the last ${n} periods. One sample per period`,
         model: "Switched circuit (ripple, dead time) under the firmware's 2p2z, sampled once per period; the reference is rounded to an ADC code, as a firmware working in counts would." },
   pt: { adc: "ADC", dpwm: "DPWM", bits: "bits", integ: "Integrador no controlador", vout: "V(out) − V(ref), amostrada", duty: "razão cíclica, contagens do DPWM",
-        lsb: (a, d) => `LSB do ADC: ${a}; passo do DPWM em volts na saída, Vin·ΔD = ${d}.`,
-        holds: "Vin·ΔD < LSB do ADC: a condição para não haver ciclo-limite é satisfeita.", fails: "Vin·ΔD ≥ LSB do ADC: a condição não é satisfeita, e com o integrador a razão cíclica não consegue parar.",
-        noInt: "Sem o integrador (seu polo passa de z = 1 para uma fuga que deixa ganho de malha de 0.5 em CC), a condição acima deixa de valer, e fica um erro estático.",
-        cycle: (pp, dd, n) => `Ciclo-limite: a saída oscila ${pp} de pico a pico, e a razão cíclica percorre ${dd} ${dd === 1 ? "contagem" : "contagens"} do DPWM${n ? `, repetindo-se a cada ${n} períodos` : ""}.`,
-        still: v => `Sem ciclo-limite: a razão cíclica para num nível do DPWM; o erro da saída é de ${v}.`,
-        aria: (txt) => `Os últimos 200 períodos do buck em regime. ${txt}`, adcBins: "níveis do ADC", period: "períodos",
-        div: n => `${n} períodos/div`, window: n => `os últimos ${n} períodos, em regime; uma amostra por período`,
+        lsb: (name, a, d) => `LSB do ADC: ${a}; passo do DPWM em volts na saída, ${name === "boost" ? "G₀" : "Vin"}·ΔD ≈ ${d}.`,
+        holds: "O passo estimado na saída é menor que um código do ADC.", fails: "O passo estimado na saída atinge ou supera um código do ADC. A razão cíclica pode alternar entre níveis.",
+        noInt: "Ao afastar o polo do integrador de z = 1, o ganho de malha estimado em CC passa a 0.5. Pode sobrar um erro estático.",
+        cycle: (pp, dd, n) => `A saída amostrada varia ${pp} de pico a pico, e a razão cíclica percorre ${dd} ${dd === 1 ? "contagem" : "contagens"} do DPWM. ${n ? `A razão cíclica se repete a cada ${n} períodos nesta janela.` : "Não se vê repetição em até 100 períodos."}`,
+        still: v => `A razão cíclica fica em um único nível do DPWM na janela. O erro médio da saída é de ${v}.`,
+        aria: (name, txt) => `Os últimos 200 períodos do ${name}. ${txt}`, adcBins: "níveis do ADC", period: "períodos",
+        div: n => `${n} períodos/div`, window: n => `os últimos ${n} períodos. Uma amostra por período`,
         model: "Circuito chaveado (ondulação, tempo morto) sob o 2p2z do *firmware*, amostrado uma vez por período; a referência é arredondada para um código do ADC, como faria um *firmware* que trabalha em contagens." },
 };
 
 export default async function mount(body, options, { lang }) {
   const s = TEXT[lang];
-  const info = await loadConverter(options.converter === "buck" || !options.converter ? "buck" : options.converter);
+  const info = await loadConverter(options.converter || "buck");
   const { converter: c, op, name, spec } = info, T = c.T, circuit = circuitOf(spec);
   const sim = spec.simulation || {}, vfs = sim.vfs ?? 20;
   const chosen = spec.controllers.find(x => x.id === "2p2z");
@@ -44,9 +45,13 @@ export default async function mount(body, options, { lang }) {
   let adc = clampInt(+options.adc || 12, 8, 16), dpwm = clampInt(+options.dpwm || 10, 6, 16), integrator = true, data = null;
   const SHOW = 200, RUN = 1200;
   // Without the integrator its pole moves from z = 1 to a leak that leaves a DC loop gain of 0.5.
-  const [b0, b1, b2, a] = control.values, leak = 1 - op.vin * (b0 + b1 + b2) / ((1 - a) * 0.5);
+  const gain = dutyGain(info);
+  const [b0, b1, b2, a] = control.values, leak = 1 - gain * (b0 + b1 + b2) / ((1 - a) * 0.5);
 
   const ui = frame(body);
+  if (name === "boost") ui.foot.append(el("p", { class: "w-note", text: lang === "pt"
+    ? "Boost a 12 V e 1 A. G₀ é o ganho estático do modelo médio com perdas. O gráfico mostra as amostras do circuito chaveado."
+    : "Boost at 12 V and 1 A. G₀ is the DC gain of the averaged model with losses. The plot shows samples of the switched circuit." }));
   const step = niceStep(SHOW, 8);
   ui.plots.append(el("div", { class: "w-toolbar" }, el("span", { text: s.div(step) }), el("span", { text: s.window(SHOW) })));
   const at = key => v => data ? valueAt(data.k, data[key], v, SHOW, key === "counts") : NaN;
@@ -85,18 +90,18 @@ export default async function mount(body, options, { lang }) {
     const k = Array.from({ length: SHOW }, (_, i) => i);
     const err = Array.from(out.y, v => (v - op.vref) * 1e3);  // mV
     const counts = Array.from(out.dutyK, d => d * 2 ** dpwm);
-    const lsb = vfs / (2 ** adc - 1), step = op.vin / 2 ** dpwm;
+    const lsb = vfs / (2 ** adc - 1), step = gain / 2 ** dpwm;
     data = { k, err, counts, lsb };
     const lsbmV = lsb * 1e3, span = Math.max(3 * lsbmV, Math.max(...err.map(Math.abs)) * 1.2);
     data.range = niceRange(-span, span, 4);
-    lsbText.textContent = s.lsb(eng(lsb, "V", lang), eng(step, "V", lang));
+    lsbText.textContent = s.lsb(name, eng(lsb, "V", lang), eng(step, "V", lang));
     cond.replaceChildren(integrator ? el("span", { class: step < lsb ? "w-ok" : "w-bad", text: step < lsb ? s.holds : s.fails }) : el("span", { text: s.noInt }));
     const dd = Math.round(Math.max(...counts) - Math.min(...counts)), pp = Math.max(...err) - Math.min(...err);
     let period = null;
     if (dd > 0) for (let n = 1; n <= 100 && !period; n++) if (counts.every((v, i) => i + n >= counts.length || Math.abs(v - counts[i + n]) < 1e-9)) period = n;
     const mean = err.reduce((a, b) => a + b, 0) / err.length;
     seen.textContent = dd > 0 ? s.cycle(eng(pp * 1e-3, "V", lang), dd, period) : s.still(eng(mean * 1e-3, "V", lang));
-    charts.label(0, s.aria(`${lsbText.textContent} ${seen.textContent}`));
+    charts.label(0, s.aria(name, `${lsbText.textContent} ${seen.textContent}`));
     charts.label(1, `${s.duty}. ${seen.textContent}`);
     charts.render();
   }

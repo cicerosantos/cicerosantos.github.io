@@ -1,0 +1,1 @@
+{"version":"47d7dd6d1635fdc1","texts":["\\[\\varphi_d(f) = -360^\\circ\\, f\\, t_d, \\qquad t_d = (1 + D)\\,T_s\\] \\(f\\) is the frequency, \\(t_d\\) the total delay from the sample to the PWM edge it moves, \\(D\\) the duty and \\(T_s\\) the switching period. The value \\((1 + D)\\,T_s\\) is this site's firmware's: update in the next period and a trailing-edge PWM."]}

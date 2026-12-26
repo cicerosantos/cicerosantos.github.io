@@ -19,6 +19,9 @@ export const MAX_COEFFS = 64;      // coefficients of a reference polynomial (ds
 // browsers may differ in the last digits; 1e-6 is far above that and far below any change of the filter. Phases are compared as angles (a turn is
 // not a difference), with a floor of 1e-9 for the numbers near zero.
 export const TOLERANCE = 1e-6;
+// The two errors, between the measures and against the reference, are themselves near zero for a filter that agrees with its reference (1e-11 dB):
+// the same filter reached by a cascade of sections or by its polynomial differs there in the ninth decimal, which means nothing. Their floor is 1e-6.
+export const ERROR_FLOOR = 1e-6;
 
 // the editor holds lines ended by \n only: a file made on Windows has \r\n, and its code must be the editor's to be the one measured
 const lines = text => text.replace(/\r\n?/g, "\n");
@@ -67,8 +70,8 @@ export function parse(text) {
 }
 
 // -Infinity (a silent tone) is only the same as itself
-const near = (a, b) => a === b || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= TOLERANCE * Math.max(Math.abs(a), Math.abs(b)) + 1e-9);
-const nearDeg = (a, b) => Math.abs(wrapDeg(a - b)) <= TOLERANCE * 360 + 1e-9;
+const near = (a, b, floor = 1e-9) => a === b || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= TOLERANCE * Math.max(Math.abs(a), Math.abs(b)) + floor);
+const nearDeg = (a, b, floor = 1e-9) => Math.abs(wrapDeg(a - b)) <= TOLERANCE * 360 + floor;
 
 // The result of a measurement against the file's: { match, differ: [names] }, the names among "verdict", "sweep", "agree", "reference".
 export function compare(recorded, got) {
@@ -76,7 +79,7 @@ export function compare(recorded, got) {
   if (recorded.verdict !== got.verdict) differ.push("verdict");
   const a = recorded.sweep, b = got.sweep;
   if (!a !== !b || (a && (a.f.length !== b.f.length || a.f.some((f, i) => !near(f, b.f[i]) || !near(a.db[i], b.db[i]) || !nearDeg(a.deg[i], b.deg[i]))))) differ.push("sweep");
-  const same = (x, y) => (!x && !y) || (x && y && near(x.db, y.db) && nearDeg(x.deg, y.deg));
+  const same = (x, y) => (!x && !y) || (x && y && near(x.db, y.db, ERROR_FLOOR) && nearDeg(x.deg, y.deg, ERROR_FLOOR));
   if (!same(recorded.agree, got.agree)) differ.push("agree");
   if (!same(recorded.refError, got.refError)) differ.push("reference");
   return { match: differ.length === 0, differ };

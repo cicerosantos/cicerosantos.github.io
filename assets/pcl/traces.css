@@ -4,7 +4,7 @@
    (text) on the panel. */
 :root {
   --grid: #e6e9ee; --cursor: #64748b; --measure: #1d2330;
-  --vout: #2563eb; --vref: #64748b; --il: #0f766e; --vds: #7c3aed; --id: #dc2626; --vds2: #a855f7; --id2: #be123c;
+  --vout: #2563eb; --vref: #64748b; --il: #0f766e; --vds: #7c3aed; --id: #dc2626; --vds2: #9333ea; --id2: #be123c;
   --hg: #2563eb; --lg: #15803d; --trigger: #ea580c;
   --plant: #0f766e; --loop: #2563eb; --running: #64748b; --margin: #c2410c; --bad: #dc2626;
 }

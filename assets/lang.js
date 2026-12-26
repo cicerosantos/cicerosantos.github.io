@@ -16,7 +16,7 @@
   const store = lang => { try { localStorage.setItem("pcl-lang", lang); } catch (error) { /* storage blocked */ } };
   const prefix = location.pathname.match(/^\/(en|pt)\//);
   const lab = /^\/(power-labs|filter-lab|control-lab)\//.test(location.pathname);
-  const home = location.pathname === "/" || location.pathname === "/index.html";
+  const home = /^\/(?:(?:labs|about|reference)\/)?(?:index\.html)?$/.test(location.pathname);
   if (!prefix && !lab && !home) return;
 
   let here;
@@ -45,8 +45,24 @@
     }
   }
   const other = here === "pt" ? "en" : "pt";
+  function translatedFragment() {
+    const hash = location.hash;
+    if (!hash) return "";
+    const fragments = document.querySelector(".note-body[data-fragments]")?.dataset.fragments;
+    if (fragments) {
+      try {
+        const ids = JSON.parse(fragments), key = decodeURIComponent(hash.slice(1));
+        if (Object.hasOwn(ids, key)) return "#" + ids[key];
+      } catch { /* Leave unrecognised or malformed fragments untouched. */ }
+    }
+    // Older pages can remain open across a deployment.
+    const load = { pt: "#o-degrau-de-carga-v-i-2-f-c-c", en: "#the-load-step-v-i-2-f-c-c" };
+    return location.pathname.includes("/closed-loop-response/") && hash === load[here] ? load[other] : hash;
+  }
   const target = () => {
-    if (prefix) return location.pathname.replace(/^\/(en|pt)\//, `/${other}/`) + location.search + location.hash;
+    if (prefix) {
+      return location.pathname.replace(/^\/(en|pt)\//, `/${other}/`) + location.search + translatedFragment();
+    }
     const url = new URL(location.href);
     url.searchParams.set("lang", other);
     return url.pathname + url.search + url.hash;
@@ -59,8 +75,12 @@
     link.lang = link.hreflang = other === "pt" ? "pt-BR" : "en";
     link.title = other === "pt" ? "Ler em português" : "Read in English";
     link.href = target();
+    if (location.pathname.includes("/converters/buck-load-step/")) {
+      try { sessionStorage.getItem("pcl-trail"); } catch (error) { link.target = "_blank"; }
+    }
     // The page may change its query after loading: refresh the link before it is followed.
     const refresh = () => { link.href = target(); };
+    window.addEventListener("hashchange", refresh);
     for (const type of ["focus", "pointerenter", "mouseenter", "touchstart"]) link.addEventListener(type, refresh, { passive: true });
     link.addEventListener("click", () => { refresh(); store(other); });
     link.classList.add("top-button");
@@ -74,7 +94,7 @@
       const skip = document.querySelector("body > .skip-link");
       skip ? skip.after(group) : document.body.prepend(group);
     }
-    group.prepend(link);
+    group.insertBefore(link, group.querySelector("#theme"));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place);
   else place();

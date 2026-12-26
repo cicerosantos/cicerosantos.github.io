@@ -2,8 +2,8 @@
 // against five discretizations: backward Euler, forward Euler, Tustin, Tustin prewarped at fc, and matched pole-zero
 // (the site's 2p2z). It plots each one's magnitude and phase error up to fs/2 and lists the
 // coefficients of (b0 + b1 z⁻¹ + b2 z⁻²) / (1 + a1 z⁻¹ + a2 z⁻²).
-// Options: fc, fz1, fz2, fp (Hz; default the buck's 2p2z design), fs (Hz; default 200e3).
-// K is the gain that gives the buck's loop this crossover at its own 200 kHz (the site's design), held
+// Options: converter (buck or boost), fc, fz1, fz2, fp (Hz; default that converter's 2p2z design), fs (Hz; default its switching frequency).
+// K is the gain that gives the chosen loop this crossover at its own switching frequency (the site's design), held
 // fixed as fs changes: only the discretization moves.
 import { retune, pidEquivalent } from "../../pcl/loop.js";
 import { cx, cadd, cmul, cdiv, cexpj } from "/power-labs/complex.js";
@@ -13,13 +13,13 @@ const TEXT = {
   en: { fs: "Sampling rate", mag: "magnitude error", phase: "phase error", method: "method", atFc: "error at fc",
         names: { euler: "Backward Euler", eulerF: "Forward Euler", tustin: "Tustin", prewarp: "Tustin, prewarped at fc", matched: "Matched pole-zero (2p2z)" },
         aria: (fs, list) => `Errors of five discretizations of C(s) up to fs/2, with fs = ${fs}. At the crossover: ${list}.`,
-        K: k => `K_I = ${k} 1/(V·s), the buck's design integral gain.`,
+        K: (k, name) => `K_I = ${k} 1/(V·s), the ${name}'s design integral gain.`,
         unstable: (z, fmax) => `Forward Euler is unstable here: the pole at fp goes to z = ${z}, outside the unit circle (fp > fs/π = ${fmax}).`,
         near: (z, fmax, peak) => `Forward Euler takes the pole at fp to z = ${z}, close to the limit fs/π = ${fmax}: it resonates at fs/2, and its magnitude error reaches ${peak} dB, past the top of the panel.` },
   pt: { fs: "Taxa de amostragem", mag: "erro de módulo", phase: "erro de fase", method: "método", atFc: "erro em fc",
         names: { euler: "Euler para trás", eulerF: "Euler para frente", tustin: "Tustin", prewarp: "Tustin com pré-distorção em fc", matched: "Casamento de polos e zeros (2p2z)" },
         aria: (fs, list) => `Erros de cinco discretizações de C(s) até fs/2, com fs = ${fs}. No cruzamento: ${list}.`,
-        K: k => `K_I = ${k} 1/(V·s), o ganho integral do projeto do *buck*.`,
+        K: (k, name) => `K_I = ${k} 1/(V·s), o ganho integral do projeto do *${name}*.`,
         unstable: (z, fmax) => `Euler para frente é instável aqui: o polo de fp vai para z = ${z}, fora do círculo unitário (fp > fs/π = ${fmax}).`,
         near: (z, fmax, peak) => `Euler para frente leva o polo de fp para z = ${z}, perto do limite fs/π = ${fmax}: ele ressoa em fs/2, e o erro de módulo chega a ${peak} dB, acima do topo do painel.` },
 };
@@ -74,14 +74,14 @@ export function discrete({ b, a }, f, T) {
 
 export default async function mount(body, options, { lang, typeset }) {
   const s = TEXT[lang];
-  const info = await loadConverter("buck");
+  const info = await loadConverter(options.converter || "buck");
   const base = info.spec.controllers.find(c => c.id === "2p2z")?.design || info.converter.design;
   const d = { form: "2p2z", fc: +options.fc || base.fc, fz1: +options.fz1 || base.fz1, fz2: +options.fz2 || base.fz2, fp: +options.fp || base.fp, k: null };
   const Tb = info.converter.T;
   d.k = retune(d, Tb, f => info.converter.plant(f, info.op));
   const K = pidEquivalent(d, Tb)[1];  // the continuous integral gain
   const ctl = { K, fz1: d.fz1, fz2: d.fz2, fp: d.fp, fc: d.fc };
-  let fs = +options.fs || 200e3, data = null;
+  let fs = +options.fs || 1 / Tb, data = null;
 
   const ui = frame(body);
   const plot = canvasPlot(ui.plots, { height: 340, draw });
@@ -119,7 +119,7 @@ export default async function mount(body, options, { lang, typeset }) {
     const peakF = Math.max(...errors.eulerF.db);  // forward Euler's worst magnitude error; the panel stops at 12 dB
     const warn = Math.abs(zF) > 1 ? " " + s.unstable(num(zF, 2, lang), hz(fs / Math.PI, lang))
       : peakF > 12 ? " " + s.near(num(zF, 3, lang), hz(fs / Math.PI, lang), num(peakF, 0, lang)) : "";
-    note.replaceChildren(...rich(s.K(sig(K, 4, lang)) + ` fc = ${hz(ctl.fc, lang)}, fz1 = ${hz(ctl.fz1, lang)}, fz2 = ${hz(ctl.fz2, lang)}, fp = ${hz(ctl.fp, lang)}, Tₛ = ${num(T * 1e6, 2, lang)} µs.` + warn));
+    note.replaceChildren(...rich(s.K(sig(K, 4, lang), info.name) + ` fc = ${hz(ctl.fc, lang)}, fz1 = ${hz(ctl.fz1, lang)}, fz2 = ${hz(ctl.fz2, lang)}, fp = ${hz(ctl.fp, lang)}, Tₛ = ${num(T * 1e6, 2, lang)} µs.` + warn));
     plot.label(s.aria(hz(fs, lang), Object.keys(methods).map(k => `${s.names[k]} ${num(errors[k].fc[0], 2, lang)} dB, ${num(errors[k].fc[1], 1, lang)}°`).join("; ")));
     plot.render();
   }

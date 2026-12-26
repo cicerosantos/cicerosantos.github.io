@@ -1,6 +1,6 @@
 // Code generation (F5): a discrete controller as text, in three forms the student can paste:
 //   differenceText   the difference equation  u[k] = Σ b[i]·e[k−i] − Σ a[i]·u[k−i]  (e = ref − y)
-//   luaControl       a Lua control(ref, y) for the lab's editor: coefficients in locals, state in locals
+//   luaControl       a Lua control(ref) for the lab's editor (reference(A0), analogRead(A0), pwmWrite): coefficients in locals, state in locals
 //   cControl         C for firmware: control() with static state, CONTROL_REAL (float by default) and control_reset(); the
 //                    names of coefficients and state carry the function's name. cCode gives { code, warnings } (floatWarnings)
 // The controller is a ZPK in z (zpk.js), a { num, den } in z (highest power first) or the difference equation
@@ -9,11 +9,14 @@
 // double (JavaScript's own, 17 digits at most), so the generated code computes with the exact numbers, and in
 // the same order as differenceController: b0·e + b1·e1 + … − a1·u1 − …, left to right. A coefficient that is 0
 // is left out of the sum and of the state. In Lua each literal carries a ".0" or an exponent so it is a float.
-// options (all optional): { name, Ts, fs, method, zpkS, zpkZ, title }
+// options (all optional): { name, Ts, fs, method, zpkS, zpkZ, title, d0, dmin, dmax }
 //   name   the function's name in C (default "control"; the Lua one is always control, the name the lab calls)
 //   Ts     the sample period in s (fs = 1/Ts unless given), for the comment
 //   method the discretization's name, zpkS the controller's ZPK in s and zpkZ the one in z (default: c when it is
 //          a ZPK), as comments
+//   d0, dmin, dmax  (Lua only, and only when one of them is given) the firmware's way of keeping the duty: the past outputs start at d0 (the
+//          operating point's duty, default 0) instead of 0, which puts a controller with an integrator at rest there, and the output u is clamped
+//          to [dmin, dmax] (defaults 0 and 0.9, the lab's range) before it enters the past outputs and goes to pwmWrite (anti-windup, as the lab's examples)
 import { differenceEquation } from "./discretize.js";
 import { roots } from "./poly.js";
 
@@ -104,31 +107,48 @@ function notes(c, o) {
   return lines.map(t => t.replace(/[\r\n\u2028\u2029]+/g, " ").replace(/\*\//g, "* /"));
 }
 
-// A Lua control(ref, y) for the editor: coefficients and the past samples as locals.
+// A Lua control(ref) for the editor, in the firmware's form (the lab's contract): reference(A0), the measurement is analogRead(A0) and the duty goes out with pwmWrite;
+// coefficients and the past samples as locals.
 export function luaControl(c, options = {}) {
   const { b, a } = baOf(c), nb = reach(b), na = reach(a);
   const lines = notes(c, options).map(t => "-- " + t);
+  const firmware = options.d0 !== undefined || options.dmin !== undefined || options.dmax !== undefined;
+  const d0 = options.d0 ?? 0, dmin = options.dmin ?? 0, dmax = options.dmax ?? 0.9;
+  if (firmware && !([d0, dmin, dmax].every(Number.isFinite) && dmin <= dmax)) throw new Error("codegen: d0, dmin and dmax are finite numbers with dmin <= dmax");
+  // Without an integrator (1 + Σa ≠ 0, a pure gain included) the past outputs at D0 are not a fixed point: u = −Σa·D0 ≠ D0 at e = 0, and the duty would
+  // jump at the first sample. The deviation form u = D0 + v keeps the state v in deviation from D0 (it starts at rest) and clamps v so u stays in range.
+  const deviation = firmware && !(na >= 1 && Math.abs(1 + a.slice(1, na + 1).reduce((x, y) => x + y, 0)) <= 1e-9 * Math.max(1, ...a.slice(0, na + 1).map(Math.abs)));
+  if (deviation) lines.push(`-- No integrator: the output is D0 = ${short(d0)}, the duty at rest, plus v, the controller's response, whose past values start at 0; v is clamped so that u stays in [${short(dmin)}, ${short(dmax)}] (anti-windup).`);
+  else if (firmware) lines.push(`-- The past outputs start at D0 = ${short(d0)}, the duty at rest, and u is clamped to [${short(dmin)}, ${short(dmax)}] (anti-windup).`);
+  lines.push("reference(A0)");
   const coeffs = (v, name, from, upto) => {
     const idx = [];
     for (let i = from; i <= upto; i++) if (v[i] !== 0) idx.push(i);
     if (idx.length) lines.push(`local ${idx.map(i => name + i).join(", ")} = ${idx.map(i => literal(v[i])).join(", ")}`);
   };
   coeffs(b, "b", 0, nb); coeffs(a, "a", 1, na);
-  const past = (name, n) => {
+  if (firmware) lines.push(`local D0, DMIN, DMAX = ${literal(d0)}, ${literal(dmin)}, ${literal(dmax)}`);
+  const past = (name, n, init) => {
     if (n < 1) return;
     const ids = Array.from({ length: n }, (_, i) => name + (i + 1));
-    lines.push(`local ${ids.join(", ")} = ${ids.map(() => "0.0").join(", ")}`);
+    lines.push(`local ${ids.join(", ")} = ${ids.map(() => init).join(", ")}`);
   };
-  past("e", nb); past("u", na);
-  lines.push("function control(ref, y)", "  local e = ref - y");
-  lines.push(`  local u = ${sumOf({ b, a }, nb, na)}`);
+  past("e", nb, "0.0"); past(deviation ? "v" : "u", na, firmware && !deviation ? "D0" : "0.0");
+  lines.push("function control(ref)", "  local e = ref - analogRead(A0)");
+  if (deviation) {
+    lines.push(`  local v = ${sumOf({ b, a }, nb, na).replace(/\bu(\d+)\b/g, "v$1")}`);
+    lines.push("  v = math.min(DMAX - D0, math.max(DMIN - D0, v))   -- keeps the state in range");
+  } else {
+    lines.push(`  local u = ${sumOf({ b, a }, nb, na)}`);
+    if (firmware) lines.push("  u = math.min(DMAX, math.max(DMIN, u))   -- keeps the state in range");
+  }
   const shift = (name, n) => {
     if (n < 1) return;
     const dst = Array.from({ length: n }, (_, i) => name + (n - i)), src = Array.from({ length: n }, (_, i) => (n - i - 1 ? name + (n - i - 1) : name));
     lines.push(`  ${dst.join(", ")} = ${src.join(", ")}`);
   };
-  shift("e", nb); shift("u", na);
-  lines.push("  return u", "end", "");
+  shift("e", nb); shift(deviation ? "v" : "u", na);
+  lines.push(deviation ? "  pwmWrite(D0 + v)" : "  pwmWrite(u)", "end", "");
   return lines.join("\n");
 }
 

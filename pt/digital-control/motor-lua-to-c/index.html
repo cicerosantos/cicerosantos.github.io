@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>Do Lua ao C portável no controle do motor · Controle digital</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Teste no computador, em C99, o PI de velocidade e a cascata de posição do laboratório virtual do motor. Com entradas fixas, compare os comandos após a limitação com os de Lua e use a primeira diferença acima da tolerância para localizar um erro.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/digital-control/motor-lua-to-c/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/digital-control/motor-lua-to-c/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/digital-control/motor-lua-to-c/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="motor-lua-to-c">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/digital-control/">Controle digital</a></nav>
+<nav class="trail-bar" aria-label="Trilha: M9: gêmeo digital de um motor simulado" data-trail="m9-motor-twin" data-trail-title="M9: gêmeo digital de um motor simulado" data-step="opcional depois do passo 2 de 5"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m9-motor-twin/">M9: gêmeo digital de um motor simulado</a></span><span class="trail-step"><span class="badge-optional">opcional</span> depois do passo 2 de 5</span><span class="trail-nav"><a rel="prev" href="/pt/lab-guides/m9-identify-motor/?trail=m9-motor-twin" title="M9, sessão 1: que motor eu tenho?">← anterior<span class="sr-only">: M9, sessão 1: que motor eu tenho?</span></a><a rel="next" href="/pt/lab-guides/m9-speed-loop/?trail=m9-motor-twin" title="M9, sessão 2: o PI do gêmeo serve no kit?">próxima →<span class="sr-only">: M9, sessão 2: o PI do gêmeo serve no kit?</span></a></span></nav>
+<h1 id="motor-lua-to-c">Do Lua ao C portável no controle do motor</h1>
+<p class="summary">Teste no computador, em C99, o PI de velocidade e a cascata de posição do laboratório virtual do motor. Com entradas fixas, compare os comandos após a limitação com os de Lua e use a primeira diferença acima da tolerância para localizar um erro.</p>
+<aside class="prereqs"><b>Antes, veja:</b> <a class="note-link" href="/pt/digital-control/motor-cascade-control/" data-title="Controle em cascata do motor: posição sobre velocidade" data-summary="Cascata de posição sobre velocidade usando um único *encoder* em quadratura e sem sensor de corrente: PI interno de velocidade com *anti-windup*, laço externo P de posição, separação de bandas, rejeição de torque de carga e identificação em malha fechada.">Controle em cascata do motor: posição sobre velocidade</a>, <a class="note-link" href="/pt/digital-control/anti-windup/" data-title="*Anti-windup* e saturação da razão cíclica" data-summary="Quando a razão cíclica bate no limite, o integrador não pode continuar acumulando erro: grampo do integrador, forma de velocidade do 2p2z e *back-calculation*."><em>Anti-windup</em> e saturação da razão cíclica</a></aside>
+<article class="note-body" data-fragments='{"correspondencia-entre-lua-e-c":"what-crosses-over","compile-rode-e-compare":"compile-run-compare","igualdade-dentro-de-uma-tolerancia":"equal-within-a-tolerance","leia-a-primeira-diferenca-acima-da-tolerancia":"read-the-first-difference-above-tolerance","o-que-a-concordancia-comprova":"what-a-match-proves","nos-conversores":"in-the-converters"}'><p>Seu PI funciona em Lua. A versão em C compila e a curva parece certa. Até que ponto os dois comandos concordam? Teste no computador, sem placa, pino ou acionamento de motor.</p>
+<p>O <a href="/control-lab/esp32-kit/?lang=pt">laboratório M9</a> é um simulador, apesar do nome da placa no endereço. Ele fornece <code>m9-c-example.c</code>, um único arquivo C99 com seus ganhos, os dois controladores e as entradas de teste. A página nunca compila nem executa C.</p>
+<h2 id="correspondencia-entre-lua-e-c">Correspondência entre Lua e C</h2>
+<table>
+<thead>
+<tr>
+<th>Lua</th>
+<th>C</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ref</code></td>
+<td><code>ref</code></td>
+<td>rad/s no laço de velocidade, rad no de posição</td>
+</tr>
+<tr>
+<td><code>analogRead(A0)</code></td>
+<td><code>angle</code></td>
+<td>ângulo de saída, rad</td>
+</tr>
+<tr>
+<td><code>analogRead(A1)</code></td>
+<td><code>speed</code></td>
+<td>velocidade de saída, rad/s</td>
+</tr>
+<tr>
+<td><code>Ts</code></td>
+<td><code>TS</code></td>
+<td>período de amostragem, s</td>
+</tr>
+<tr>
+<td><code>local integ</code>, fora de <code>control</code></td>
+<td><code>static float integ</code></td>
+<td>estado do integrador</td>
+</tr>
+<tr>
+<td><code>pwmWrite(u)</code></td>
+<td><code>return u</code></td>
+<td>comando, de −1 a 1</td>
+</tr>
+</tbody>
+</table>
+<p>O PI de velocidade do arquivo é o seguinte.</p>
+<pre><code class="language-c">static float integ;                  /* keeps its value between samples */
+
+static void controller_reset(void) { integ = 0.0f; }
+
+static float speed_pi(float ref, float speed)
+{
+    float e = ref - speed;
+    float u = gains.Kp * e + integ;
+
+    if (u &gt; 1.0f) {
+        u = 1.0f;
+        if (e &lt; 0.0f) integ = integ + gains.Ki * TS * e;
+    } else if (u &lt; -1.0f) {
+        u = -1.0f;
+        if (e &gt; 0.0f) integ = integ + gains.Ki * TS * e;
+    } else {
+        integ = integ + gains.Ki * TS * e;
+    }
+    return u;
+}
+</code></pre>
+<p>Na tradução para C, preserve três propriedades.</p>
+<ul>
+<li><strong>Estado.</strong> <code>integ</code> fica fora da função. Cada teste começa com um estado novo. Lua recebe um estado novo e C chama <code>controller_reset()</code>.</li>
+<li><strong>Ordem.</strong> O comando usa o valor <em>anterior</em> de <code>integ</code>. A atualização vem depois.</li>
+<li><strong><em>Anti-windup</em>.</strong> O teste dos limites usa <code>u</code> antes da limitação. Fora da faixa, <code>integ</code> só aceita erros que tragam <code>u</code> de volta (<a class="note-link" href="/pt/digital-control/anti-windup/" data-title="*Anti-windup* e saturação da razão cíclica" data-summary="Quando a razão cíclica bate no limite, o integrador não pode continuar acumulando erro: grampo do integrador, forma de velocidade do 2p2z e *back-calculation*."><em>Anti-windup</em> e saturação da razão cíclica</a>).</li>
+</ul>
+<p>A cascata de posição acrescenta um laço proporcional e um limite de ±15 rad/s na referência de velocidade. Depois chama o mesmo PI (<a class="note-link" href="/pt/digital-control/motor-cascade-control/" data-title="Controle em cascata do motor: posição sobre velocidade" data-summary="Cascata de posição sobre velocidade usando um único *encoder* em quadratura e sem sensor de corrente: PI interno de velocidade com *anti-windup*, laço externo P de posição, separação de bandas, rejeição de torque de carga e identificação em malha fechada.">Controle em cascata do motor: posição sobre velocidade</a>).</p>
+<h2 id="compile-rode-e-compare">Compile, rode e compare</h2>
+<p>No Linux ou macOS, use os comandos abaixo.</p>
+<pre><code class="language-sh">cc -std=c99 -O2 -o m9-c-example m9-c-example.c
+./m9-c-example &gt; m9-c-example.txt
+</code></pre>
+<p>No Windows com MinGW, use o <code>cmd</code>.</p>
+<pre><code class="language-bat">gcc -std=c99 -O2 -o m9-c-example.exe m9-c-example.c
+m9-c-example.exe &gt; m9-c-example.txt
+</code></pre>
+<p>Passe o arquivo de texto à página. Ela roda seu código Lua com as mesmas entradas e compara os comandos amostra por amostra.</p>
+<p>Cada controlador recebe seis <strong>vetores</strong> fixos de 400 amostras, cada amostra com uma referência e uma contagem. Cada vetor parte de estado nulo. As entradas independem de <code>u</code>. Em malha fechada, um arredondamento poderia deslocar a leitura do <em>encoder</em> em uma contagem e mudar todas as entradas seguintes.</p>
+<h2 id="igualdade-dentro-de-uma-tolerancia">Igualdade dentro de uma tolerância</h2>
+<p>Lua usa <code>double</code> e o arquivo C usa <code>float</code> com 24 bits significativos. Até <code>0.043f</code> sofre arredondamento para 0.0430000015. O teste admite diferença absoluta de até <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></span></span> em <code>u</code> após a limitação a ±1.</p>
+<p>Com <code>u</code> adimensional e <code>e</code> em rad/s, os ganhos padrão são <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>P</mi></msub></mrow><annotation encoding="application/x-tex">K_P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 0.043 s/rad, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>I</mi></msub></mrow><annotation encoding="application/x-tex">K_I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 2.15 rad⁻¹ e <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi></mrow></msub></mrow><annotation encoding="application/x-tex">K_{\mathrm{pos}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">pos</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span> = 8 s⁻¹. Com GCC, as diferenças entre comandos ficaram dentro de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.6</mn><mo>×</mo><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">9.6\times10^{-7}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9.6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">7</span></span></span></span></span></span></span></span></span></span></span></span></span> em velocidade e <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.4</mn><mo>×</mo><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.4\times10^{-6}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">6</span></span></span></span></span></span></span></span></span></span></span></span></span> em posição.</p>
+<p>O teste usa os dois primeiros vetores elegíveis de cada controlador. Descarta um vetor se, com os ganhos dados, o PI de referência ficar a menos de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></span></span> de qualquer limite antes da limitação ou se o comando em Lua chegar tão perto de um limite por dentro da faixa, sem tocá-lo. Ali o arredondamento pode mudar o ramo do <em>anti-windup</em>. Com menos de dois vetores elegíveis, não há comparação. NaN ou infinito em C reprova o teste mesmo num vetor de reserva.</p>
+<p>A <strong>portabilidade</strong> também tem limites. O arquivo só exige a biblioteca padrão e um <code>float</code> de 32 bits. Recusa <code>-ffast-math</code>, que permite ao compilador supor que NaN e infinito nunca ocorrem. Outras opções e processadores podem mudar os últimos algarismos. A verificação usou GCC no Linux de 64 bits para x86. Clang, macOS e Windows ficaram sem teste.</p>
+<h2 id="leia-a-primeira-diferenca-acima-da-tolerancia">Leia a primeira diferença acima da tolerância</h2>
+<p>Comece pela <strong>primeira</strong> diferença acima de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></span></span>. A comparação mostra o vetor, a amostra, as entradas e os dois comandos.</p>
+<table>
+<thead>
+<tr>
+<th>Primeira diferença acima da tolerância</th>
+<th>O que conferir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amostra 0 do primeiro vetor</td>
+<td>sinal de <code>e</code>, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>P</mi></msub></mrow><annotation encoding="application/x-tex">K_P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, unidades, atualização antecipada de <code>integ</code></td>
+</tr>
+<tr>
+<td>Amostra 1</td>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>I</mi></msub></mrow><annotation encoding="application/x-tex">K_I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>, <code>TS</code>, perda de estado entre chamadas</td>
+</tr>
+<tr>
+<td>Na primeira limitação ou depois dela</td>
+<td>limitação, <em>anti-windup</em></td>
+</tr>
+<tr>
+<td>Amostra 0 de <code>speed-2</code>, com <code>speed-1</code> certo</td>
+<td>falta de reinicialização</td>
+</tr>
+</tbody>
+</table>
+<p>Com um erro introduzido de propósito, <code>speed-1</code> ultrapassa a tolerância pela primeira vez na amostra 88. As leituras arredondadas dão <code>ref</code> = −14.4531, <code>speed</code> = −2.2352, Lua −0.99658 e C −1.</p>
+<ol>
+<li>O erro vale <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≈</mo><mo>−</mo><mn>14.4531</mn><mo>+</mo><mn>2.2352</mn><mo>=</mo><mo>−</mo><mn>12.2179</mn></mrow><annotation encoding="application/x-tex">e \approx -14.4531 + 2.2352 = -12.2179</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">14.4531</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.2352</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">12.2179</span></span></span></span></span>, logo <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>P</mi></msub><mtext> </mtext><mi>e</mi><mo>≈</mo><mo>−</mo><mn>0.52537</mn></mrow><annotation encoding="application/x-tex">K_P\,e \approx -0.52537</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.52537</span></span></span></span></span>.</li>
+<li>Em Lua, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="monospace">i</mi><mi mathvariant="monospace">n</mi><mi mathvariant="monospace">t</mi><mi mathvariant="monospace">e</mi><mi mathvariant="monospace">g</mi></mrow><mo>≈</mo><mo>−</mo><mn>0.99658</mn><mo>+</mo><mn>0.52537</mn><mo>=</mo><mo>−</mo><mn>0.47121</mn></mrow><annotation encoding="application/x-tex">\mathtt{integ} \approx -0.99658 + 0.52537 = -0.47121</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.2222em;"></span><span class="mord"><span class="mord mathtt">integ</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.99658</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.52537</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.47121</span></span></span></span></span>.</li>
+<li>Em C, <code>u</code> atingiu o limite. Antes da limitação, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>P</mi></msub><mtext> </mtext><mi>e</mi><mo>+</mo><mrow><mi mathvariant="monospace">i</mi><mi mathvariant="monospace">n</mi><mi mathvariant="monospace">t</mi><mi mathvariant="monospace">e</mi><mi mathvariant="monospace">g</mi></mrow><mo>≤</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K_P\,e + \mathtt{integ} \le -1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8582em;vertical-align:-0.2222em;"></span><span class="mord"><span class="mord mathtt">integ</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span></span>, logo o limite superior de <code>integ</code> é de cerca de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn><mo>+</mo><mn>0.52537</mn><mo>=</mo><mo>−</mo><mn>0.47463</mn></mrow><annotation encoding="application/x-tex">-1 + 0.52537 = -0.47463</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.52537</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.47463</span></span></span></span></span>.</li>
+</ol>
+<p>Sem o <em>anti-windup</em>, o integrador continuou acumulando erro desde a amostra 54, quando <code>u</code> atingiu o limite pela primeira vez. A limitação escondeu o erro por 34 amostras.</p>
+<h2 id="o-que-a-concordancia-comprova">O que a concordância comprova</h2>
+<p>Quando o teste passa, os <strong>comandos limitados</strong> diferem em até <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></span></span> nas amostras comparadas. Os estados internos ainda podem diferir. O teste nada diz sobre estabilidade, temporização ou escolha dos ganhos. Os dois programas podem ter o mesmo erro.</p>
+<p>Confira que limites o código Lua atingiu. Se atingiu só um, o outro lado ficou sem teste. Com os ganhos padrão, os vetores atingem ambos, mas nunca pedem ao integrador que descarregue enquanto o comando passa de um limite. Um código que o congele nos dois sentidos também passa. Inspecione esses ramos.</p>
+<p>As notas <a class="note-link" href="/pt/lab-guides/m9-speed-loop/" data-title="M9, sessão 2: o PI do gêmeo serve no *kit*?" data-summary="Calcule os ganhos do PI para seu motor simulado, compare duas corridas com o gêmeo e planeje um teste que distinga duas explicações. Decida se o gêmeo prevê a velocidade na faixa declarada.">M9, sessão 2: o PI do gêmeo serve no <em>kit</em>?</a> e <a class="note-link" href="/pt/lab-guides/m9-position-loop/" data-title="M9, sessão 3: o gêmeo prevê a posição?" data-summary="Preveja duas paradas em contagens do *encoder*. Compare as duas corridas com o gêmeo original e também com um segundo gêmeo, se você propuser um. Decida que modelo pode usar para a posição.">M9, sessão 3: o gêmeo prevê a posição?</a> usam esses controladores.</p>
+<h2 id="nos-conversores">Nos conversores</h2>
+<p><strong><em>Buck</em>.</strong> O <a class="note-link" href="/pt/digital-control/2p2z-c-implementation/" data-title="O 2p2z em C, na interrupção" data-summary="A interrupção do *buck* em C: ler o ADC, calcular o erro, rodar a equação a diferenças do 2p2z, saturar e escrever o CCR, com proteção contra NaN, falha, coeficientes em *buffer* duplo e estouro do ADC.">2p2z em C</a> guarda mais valores, dois erros e dois comandos anteriores, e tem os mesmos três riscos de estado, ordem e saturação. Seu período corresponde a 200 kHz em vez de 200 Hz, então o tempo de execução também importa. Este teste não o mede. Veja <a class="note-link" href="/pt/digital-control/isr-deadline-budget/" data-title="Prazo e orçamento da interrupção" data-summary="A rotina de controle tem de escrever o CCR antes do *update event* que o copia; o orçamento é o período menos o disparo, a conversão, a entrada e o cálculo, e só a medição com pino ou DWT, no código de produção, diz se ele fecha.">Prazo e orçamento da interrupção</a>.</p>
+<aside class="callout exercise"><p class="callout-title">Exercício 1</p>
+<p>Com os ganhos padrão, <code>speed-1</code> supera a tolerância pela primeira vez na amostra 1. As leituras arredondadas são <code>ref</code> = 4.75, <code>speed</code> = 0.5588, Lua 0.231284 e C 0.180221. A amostra 0 conferiu com <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo stretchy="false">[</mo><mn>0</mn><mo stretchy="false">]</mo><mo>=</mo><mn>4.75</mn></mrow><annotation encoding="application/x-tex">e[0] = 4.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">e</span><span class="mopen">[</span><span class="mord">0</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.75</span></span></span></span></span> rad/s. Calcule <code>integ</code> em cada programa e aponte o provável erro.</p>
+</aside>
+<details class="callout tip"><summary>Pista</summary>
+<p>Subtraia <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>P</mi></msub><mtext> </mtext><mi>e</mi></mrow><annotation encoding="application/x-tex">K_P\,e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span></span></span></span></span> de cada comando.</p>
+</details>
+<details class="callout answer"><summary>Resposta</summary>
+<p><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≈</mo><mn>4.75</mn><mo>−</mo><mn>0.5588</mn><mo>=</mo><mn>4.1912</mn></mrow><annotation encoding="application/x-tex">e \approx 4.75 - 0.5588 = 4.1912</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5588</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.1912</span></span></span></span></span>, logo <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>P</mi></msub><mtext> </mtext><mi>e</mi><mo>≈</mo><mn>0.18022</mn></mrow><annotation encoding="application/x-tex">K_P\,e \approx 0.18022</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.18022</span></span></span></span></span>. A subtração dá cerca de 0.05106 em Lua e quase zero em C. O incremento esperado é <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>I</mi></msub><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub><mtext> </mtext><mi>e</mi><mo stretchy="false">[</mo><mn>0</mn><mo stretchy="false">]</mo><mo>=</mo><mn>2.15</mn><mo>×</mo><mn>0.005</mn><mo>×</mo><mn>4.75</mn><mo>=</mo><mn>0.0510625</mn></mrow><annotation encoding="application/x-tex">K_I\,T_s\,e[0] = 2.15 \times 0.005 \times 4.75 = 0.0510625</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mopen">[</span><span class="mord">0</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2.15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.005</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0510625</span></span></span></span></span>. O código C perdeu essa atualização. Procure um <code>integ</code> local sem <code>static</code> ou uma reinicialização a cada amostra.</p>
+</details>
+<aside class="callout exercise"><p class="callout-title">Exercício 2</p>
+<p>Com <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>P</mi></msub></mrow><annotation encoding="application/x-tex">K_P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 0.005 s/rad e <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>I</mi></msub></mrow><annotation encoding="application/x-tex">K_I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 0.1 rad⁻¹, todas as amostras comparadas conferem, mas os vetores não atingem nenhum limite. Um colega conclui que o <em>anti-windup</em> está certo. Está?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>Não dá para saber. Só a parte linear do PI rodou, então até um código sem <em>anti-windup</em> confere. Use os mesmos ganhos em Lua e C e informe os valores. Confira os dois limites e procure <code>u &gt; 1</code> com <code>e &lt; 0</code> e <code>u &lt; -1</code> com <code>e &gt; 0</code> antes da limitação. Mesmo atingindo os dois limites, o teste pode deixar de exercitar as duas atualizações.</p>
+</details>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trilha: M9: gêmeo digital de um motor simulado (fim da nota)" data-trail="m9-motor-twin"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m9-motor-twin/">M9: gêmeo digital de um motor simulado</a></span><span class="trail-step"><span class="badge-optional">opcional</span> depois do passo 2 de 5</span><span class="trail-nav"><a href="/pt/lab-guides/m9-identify-motor/?trail=m9-motor-twin" title="M9, sessão 1: que motor eu tenho?">← anterior<span class="sr-only">: M9, sessão 1: que motor eu tenho?</span></a><a href="/pt/lab-guides/m9-speed-loop/?trail=m9-motor-twin" title="M9, sessão 2: o PI do gêmeo serve no kit?">próxima: M9, sessão 2: o PI do gêmeo serve no <em>kit</em>? →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>Veja também</h2><p><a class="note-link" href="/pt/digital-control/motor-time-identification/" data-title="Identificação de um motor a partir de um registro no tempo" data-summary="Ganho, constante de tempo e atrito de um motor CC a partir de degraus de tensão. Dois patamares dão o ganho e o atrito, as transições dão a constante de tempo e o resíduo ajuda a localizar o erro. Um registro reservado põe o modelo à prova.">Identificação de um motor a partir de um registro no tempo</a> · <a class="note-link" href="/pt/lab-guides/m9-speed-loop/" data-title="M9, sessão 2: o PI do gêmeo serve no *kit*?" data-summary="Calcule os ganhos do PI para seu motor simulado, compare duas corridas com o gêmeo e planeje um teste que distinga duas explicações. Decida se o gêmeo prevê a velocidade na faixa declarada.">M9, sessão 2: o PI do gêmeo serve no <em>kit</em>?</a> · <a class="note-link" href="/pt/digital-control/controller-in-lua/" data-title="O controlador em Lua: da equação a diferenças ao laboratório" data-summary="O *control(ref)* do laboratório de controle, com *analogRead* e *pwmWrite*, e o *filter(x)* do laboratório de filtros, lidos linha a linha contra o 2p2z e o PID do curso, com as formas de velocidade e de posição, a saturação, a razão cíclica inicial e os botões.">O controlador em Lua: da equação a diferenças ao laboratório</a> · <a class="note-link" href="/pt/digital-control/2p2z-c-implementation/" data-title="O 2p2z em C, na interrupção" data-summary="A interrupção do *buck* em C: ler o ADC, calcular o erro, rodar a equação a diferenças do 2p2z, saturar e escrever o CCR, com proteção contra NaN, falha, coeficientes em *buffer* duplo e estouro do ADC.">O 2p2z em C, na interrupção</a> · <a class="note-link" href="/pt/digital-control/float-or-fixed-point/" data-title="Ponto flutuante ou ponto fixo" data-summary="Entre *float* e ponto fixo, o núcleo decide primeiro: sem FPU, o ponto fixo é a saída; com FPU, a escolha é de projeto, e só uma medição de ciclos a justifica.">Ponto flutuante ou ponto fixo</a></p></section><section class="backlinks"><h2>Usado em</h2><ul><li><a class="note-link" href="/pt/lab-guides/m9-speed-loop/" data-title="M9, sessão 2: o PI do gêmeo serve no *kit*?" data-summary="Calcule os ganhos do PI para seu motor simulado, compare duas corridas com o gêmeo e planeje um teste que distinga duas explicações. Decida se o gêmeo prevê a velocidade na faixa declarada.">M9, sessão 2: o PI do gêmeo serve no <em>kit</em>?</a></li></ul></section><section class="backlinks"><h2>Nas trilhas</h2><p><a class="note-link" href="/pt/lab-guides/m9-motor-twin/" data-title="M9: gêmeo digital de um motor simulado" data-summary="Ajuste um modelo de motor a um registro do *encoder*. Teste o modelo com novos comandos de velocidade e posição, decida quando confiar nele e defenda uma correção depois de uma mudança na tensão da fonte.">M9: gêmeo digital de um motor simulado</a></p></section><p class="tags"><span>#motor-cc</span> <span>#firmware</span> <span>#lua</span> <span>#anti-windup</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"version":"ef0b0a20e40c2899","texts":["\\[G_h(s) = \\frac{1 - e^{-sT_s}}{s}, \\qquad \\frac{G_h(j2\\pi f)}{T_s} = \\frac{\\sin(\\pi f T_s)}{\\pi f T_s}\\, e^{-j\\pi f T_s}\\] \\(T_s\\) é o período de amostragem e \\(f\\) a frequência em hertz. O módulo, normalizado por \\(T_s\\), é uma função sinc, e a fase é \\(-\\pi f T_s\\): meio período de atraso."]}

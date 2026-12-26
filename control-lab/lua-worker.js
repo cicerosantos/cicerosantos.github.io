@@ -1,14 +1,14 @@
 // The Lua engine of the control lab, in a classic Web Worker: the shared host (assets/lua/lua-host.js), core.lua, prelude.lua and the
 // student's controller (lua-controller.js, whose header says how it is called). The page kills the worker when a call takes too
 // long and starts another; the engine's own timeout (lua-controller.js) stops a loop of the student's before that, with a message.
-// Messages in: { id, op, ... } with op "init", "load" (src, Ts, fs, knobs: { names, values }, outputs), "feed" (refs, ys), "prepare" (sim, map), "simulate" (sim: the path of
+// Messages in: { id, op, ... } with op "init", "load" (src, Ts, fs, knobs: { names, values }), "feed" (refs, a0s, a1s: the reference and the two channels' samples), "prepare" (sim, map), "simulate" (sim: the path of
 // control-lab/sim.js, map: the page's import map { path: versioned path }, src, spec, settings, knobs: runBuck's; the reply has samples, the packed result,
 // and its other fields). ?loader= of the worker's URL is graph-loader.js, which loads sim.js and its imports at their versioned URLs.
 // Messages out, as the filter lab's: { id, ok: true, samples?, knobs? } or { id, ok: false, lua: "<sample>|<message>" } for an error of
 // the student's code or { id, ok: false, fatal } for any other. The samples are a Float64Array, transferred.
 // "load" makes the controller of the code and keeps it (an error of the file, or of its knob()s, comes back at once); "feed" is
-// its first use: the controller on the given samples of the reference and the measurement, numbers, from zero state: the controller's
-// outputs come back. The simulation (simulate in the plant's module, phase 2) calls controller(ref, y) in the worker, in a loop,
+// its first use: the controller on the given samples of the reference and the channels A0 and A1, numbers, from zero state: the duty register
+// after each call comes back (no plant here, so the register starts at 0: setDuty is not called). The simulation (simulate in the plant's module, phase 2) calls controller(ref, a0, a1) in the worker, in a loop,
 // so the plant is JS in the worker: it is loaded by dynamic import(), the only form of import a classic worker has, from a URL the
 // page resolves through its import map and sends in the message (the worker has no import map). A module worker would take static
 // imports, but its own imports are not versioned either, and the filter lab's worker, which shares the host, is classic.
@@ -37,7 +37,7 @@ LuaHost.serve({
       if (m.op === "load") {
         const make = LuaController.maker({ host, texts });
         current = null;
-        const { controller, knobs, reset } = await make(m.src, { Ts: m.Ts, fs: m.fs, knobs: m.knobs, outputs: m.outputs });
+        const { controller, knobs, reset } = await make(m.src, { Ts: m.Ts, fs: m.fs, knobs: m.knobs });
         current = { controller, reset };
         return { knobs };
       }
@@ -46,14 +46,14 @@ LuaHost.serve({
         // the simulation of the page (sim.js and its imports, at their versioned URLs: graph-loader.js): the plant in JS calls the controller at every sample
         const { runBuck } = await simModule(m);
         current = null;
-        const { packed, ...rest } = await runBuck({ makeController: LuaController.maker({ host, texts }), src: m.src, spec: m.spec, settings: m.settings, events: m.events, knobs: m.knobs });
+        const { packed, ...rest } = await runBuck({ makeController: LuaController.maker({ host, texts }), src: m.src, spec: m.spec, caseId: m.caseId, settings: m.settings, events: m.events, knobs: m.knobs });
         return { samples: packed, ...rest };
       }
       if (m.op === "feed") {
         if (!current) throw new Error("no controller loaded");
         current.reset();
         const out = new Float64Array(m.refs.length);
-        for (let i = 0; i < out.length; i++) out[i] = current.controller(m.refs[i], m.ys[i]);
+        for (let i = 0; i < out.length; i++) { const u = current.controller(m.refs[i], m.a0s[i], m.a1s[i]); out[i] = typeof u === "number" ? u : u.d; }
         return { samples: out };
       }
     } catch (e) {

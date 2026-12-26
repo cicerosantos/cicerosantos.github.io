@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>Worked example on the STM32H7: one period on paper · Digital control</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="One control period of the buck on the STM32H7, filled in on paper: from the time budget to the two compare values and their update, then a decision that separates what was calculated, simulated, assumed and not measured.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/digital-control/stm32h7-worked-example/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/digital-control/stm32h7-worked-example/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/digital-control/stm32h7-worked-example/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="en" data-slug="stm32h7-worked-example">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Course</a> › <a href="/en/digital-control/">Digital control</a></nav>
+<nav class="trail-bar" aria-label="Trail: From compensator to firmware" data-trail="compensator-to-firmware" data-trail-title="From compensator to firmware" data-step="Unit 1 · optional after step 14 of 14"><span class="trail-title"><a class="trail-name" href="/en/digital-control/compensator-to-firmware/">From compensator to firmware</a> › Unit 1</span><span class="trail-step"><span class="badge-optional">optional</span> after step 14 of 14</span><span class="trail-nav"><a rel="prev" href="/en/digital-control/firmware-checklist/?trail=compensator-to-firmware" title="Firmware checklist for the buck">← previous<span class="sr-only">: Firmware checklist for the buck</span></a><a rel="next" href="/en/digital-control/mcu-equivalence-table/?trail=compensator-to-firmware" title="Equivalence table: STM32H7, C2000 and dsPIC33">next →<span class="sr-only">: Equivalence table: STM32H7, C2000 and dsPIC33</span></a></span></nav>
+<h1 id="stm32h7-worked-example">Worked example on the STM32H7: one period on paper</h1>
+<p class="summary">One control period of the <em>buck</em> on the STM32H7, filled in on paper: from the time budget to the two compare values and their update, then a decision that separates what was calculated, simulated, assumed and not measured.</p>
+<aside class="prereqs"><b>First, see:</b> <a class="note-link" href="/en/digital-control/hrtim-centred-pulse/" data-title="Centered PWM on the H7: case B" data-summary="Centered pulse from two comparators of the up-counter, sample at the reset and load at the next reset: the delay to the pulse center is \(1.5\,T_s\), whatever \(D\).">Centered PWM on the H7: case B</a>, <a class="note-link" href="/en/digital-control/adc-trigger-sample-instant/" data-title="ADC trigger and sample instant" data-summary="From the *timer*&#x27;s trigger to the instant the ADC actually samples, and where to put that instant in the period: the offset from the average, the \((1 + D - \varphi)\,T_s\) delay and, as optional reading, the ESR term in the *boost*&#x27;s plant.">ADC trigger and sample instant</a>, <a class="note-link" href="/en/digital-control/isr-deadline-budget/" data-title="Interrupt deadline and budget" data-summary="The control routine must write the CCR before the *update event* that copies it; the budget is the period minus the trigger, conversion, entry and computation, and only a measurement with a pin or the DWT, on production code, says whether it fits.">Interrupt deadline and budget</a>, <a class="note-link" href="/en/digital-control/2p2z-c-implementation/" data-title="The 2p2z in C, in the interrupt" data-summary="The buck&#x27;s interrupt in C: read the ADC, compute the error, run the 2p2z difference equation, saturate and write the CCR, with protection against NaN, fault, double-buffered coefficients and ADC overrun.">The 2p2z in C, in the interrupt</a></aside>
+<article class="note-body" data-fragments='{"the-data":"os-dados","step-1-the-time-budget":"passo-1-o-orcamento-de-tempo","step-2-from-the-code-to-the-edges":"passo-2-do-codigo-as-bordas","step-3-what-the-rounding-costs":"passo-3-o-custo-do-arredondamento","step-4-two-writes-one-update":"passo-4-duas-escritas-e-uma-atualizacao","step-5-evidence-and-decision":"passo-5-evidencias-e-decisao","in-the-converters":"nos-conversores"}'><p>This appendix fills in one control period of the <em>buck</em> on the STM32H7, in case B of <a class="note-link" href="/en/digital-control/hrtim-centred-pulse/" data-title="Centered PWM on the H7: case B" data-summary="Centered pulse from two comparators of the up-counter, sample at the reset and load at the next reset: the delay to the pulse center is \(1.5\,T_s\), whatever \(D\).">Centered PWM on the H7: case B</a>: sample at the reset, load at the next reset, centered pulse. Use pen and paper, and cover each answer first. It is a check of timing and arithmetic, not a configuration for hardware.</p>
+<h2 id="the-data">The data</h2>
+<ul>
+<li>The HRTIM and the CPU run at 400 MHz, and <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 5 µs: 2000 counts, or 2000 CPU cycles.</li>
+<li>The asynchronous ADC runs at 50 MHz. Assume a direct channel with a low-impedance source, trigger latency of 1.5 to 2.5 cycles, a window of 8.5 and 15 cycles for the whole 12-bit conversion (<a class="note-link" href="/en/digital-control/adc-trigger-sample-instant/" data-title="ADC trigger and sample instant" data-summary="From the *timer*&#x27;s trigger to the instant the ADC actually samples, and where to put that instant in the period: the offset from the average, the \((1 + D - \varphi)\,T_s\) delay and, as optional reading, the ESR term in the *boost*&#x27;s plant.">ADC trigger and sample instant</a>).</li>
+<li>The compensator is the 2p2z of <a class="note-link" href="/en/digital-control/2p2z-c-implementation/" data-title="The 2p2z in C, in the interrupt" data-summary="The buck&#x27;s interrupt in C: read the ADC, compute the error, run the 2p2z difference equation, saturate and write the CCR, with protection against NaN, fault, double-buffered coefficients and ADC overrun.">The 2p2z in C, in the interrupt</a>, with <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">b_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 0.23114164.</li>
+<li>Before the sample, an ideal steady state: the last two duty cycles are 0.375, and the last two errors are zero.</li>
+<li>The new sample is code 1839, and the reference is 9 V.</li>
+<li><strong>Assumed:</strong> 0.15 µs of interrupt entry, and 2.00 µs from there to the second compare write.</li>
+</ul>
+<aside class="callout exercise"><p class="callout-title">Predict first</p>
+<p>Which way does each compare value move? In which period does the pulse change?</p>
+</aside>
+<details class="callout answer"><summary>Answer</summary>
+<p>The output reads low, so the duty cycle grows and the pulse widens on both sides: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">c_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> falls and <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">c_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> rises. The present period does not change. The new pulse comes in the next one, after the <em>update event</em>.</p>
+</details>
+<h2 id="step-1-the-time-budget">Step 1: the time budget</h2>
+<p>One ADC cycle lasts 20 ns.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Time after the reset</th>
+<th>Counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End of the sampling window</td>
+<td>200 to 220 ns</td>
+<td>80 to 88</td>
+</tr>
+<tr>
+<td>Result ready</td>
+<td>330 to 350 ns</td>
+<td>132 to 140</td>
+</tr>
+<tr>
+<td>Second compare written (assumed)</td>
+<td>2.50 µs</td>
+<td>1000</td>
+</tr>
+<tr>
+<td><em>Update event</em></td>
+<td>5.00 µs</td>
+<td>2000</td>
+</tr>
+</tbody>
+</table>
+<p>In the worst case, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5000</mn><mo>−</mo><mn>350</mn><mo>=</mo><mn>4650</mn></mrow><annotation encoding="application/x-tex">5000 - 350 = 4650</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">350</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4650</span></span></span></span></span> ns are left after the conversion: 1860 CPU cycles for the entry, the computation and <strong>both</strong> writes.</p>
+<h2 id="step-2-from-the-code-to-the-edges">Step 2: from the code to the edges</h2>
+<p>At the ADC pin, one ideal 12-bit LSB is <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">F</mi></mrow><mo>+</mo></mrow></msub><mi mathvariant="normal">/</mi><mn>4096</mn></mrow><annotation encoding="application/x-tex">V_{\mathrm{REF}+}/4096</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">REF</span></span><span class="mord mtight">+</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mord">/4096</span></span></span></span></span> (<a href="https://www.st.com/resource/en/application_note/cd00211314-how-to-optimize-the-adc-accuracy-in-the-stm32-mcus-stmicroelectronics.pdf">AN2834</a>, revision 10, <em>Offset error</em>, p. 10). The <a class="note-link" href="/en/equations/eq-adc-lsb/" data-title="ADC step" data-summary="The ADC&#x27;s step (LSB) referred to the converter&#x27;s output, from the measuring range and the number of bits, including the resistive divider.">lab's firmware scale</a> maps codes 0 and 4095 to zero and full scale, so the calculations below use 4095 intervals.</p>
+<aside class="callout exercise"><p class="callout-title">Your turn</p>
+<p>Find the error, the new duty cycle and the two compare values, in whole counts. What duty cycle do the compares define before dead time?</p>
+</aside>
+<details class="callout tip"><summary>One clue</summary>
+<p>The reference is <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>4095</mn><mi mathvariant="normal">/</mi><mn>20</mn><mo>=</mo><mn>1842.75</mn></mrow><annotation encoding="application/x-tex">9 \times 4095/20 = 1842.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4095/20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1842.75</span></span></span></span></span> codes. In the 2p2z, only the <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">b_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> term is new.</p>
+</details>
+<details class="callout answer"><summary>Answer</summary>
+<p>The error is <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.75</mn></mrow><annotation encoding="application/x-tex">3.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.75</span></span></span></span></span> codes, or <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.75</mn><mo>×</mo><mn>20</mn><mi mathvariant="normal">/</mi><mn>4095</mn><mo>=</mo><mn>0.018315</mn></mrow><annotation encoding="application/x-tex">3.75 \times 20/4095 = 0.018315</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20/4095</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.018315</span></span></span></span></span> V, and</p>
+<div class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.375</mn><mo>+</mo><mn>0.23114164</mn><mo>×</mo><mn>0.018315</mn><mo>=</mo><mn>0.379233.</mn></mrow><annotation encoding="application/x-tex">d = 0.375 + 0.23114164 \times 0.018315 = 0.379233.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.23114164</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.018315</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.379233.</span></span></span></span></span></div>
+<p>In counts, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>=</mo><mn>1000</mn><mtext> </mtext><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mn>620.77</mn><mo>→</mo><mn>621</mn></mrow><annotation encoding="application/x-tex">c_1 = 1000\,(1 - d) = 620.77 \to 621</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1000</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">620.77</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">621</span></span></span></span></span> and <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>2</mn></msub><mo>=</mo><mn>1000</mn><mtext> </mtext><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1379.23</mn><mo>→</mo><mn>1379</mn></mrow><annotation encoding="application/x-tex">c_2 = 1000\,(1 + d) = 1379.23 \to 1379</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1000</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1379.23</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1379</span></span></span></span></span>. The compares define a width of 758 counts (<span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0.3790</mn></mrow><annotation encoding="application/x-tex">D = 0.3790</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.3790</span></span></span></span></span>), centered at 1000. Dead time shortens the upper switch's pulse.</p>
+</details>
+<p>To repeat it with another code:</p>
+<pre><code class="language-python">N, code = 2000, 1839
+e = 9 - code * 20 / 4095
+d = 0.375 + 0.23114164 * e
+c1, c2 = round((1 - d) * N / 2), round((1 + d) * N / 2)
+print(e, d, c1, c2, (c2 - c1) / N)
+</code></pre>
+<h2 id="step-3-what-the-rounding-costs">Step 3: what the rounding costs</h2>
+<p>The two edges mirror each other, so they round in opposite directions. Except in a tie, the width is <strong>even</strong>, and the duty cycle moves in steps of <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>2000</mn></mrow><annotation encoding="application/x-tex">2/2000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/2000</span></span></span></span></span>. At the output, that is about <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mtext> V</mtext><mi mathvariant="normal">/</mi><mn>1000</mn><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">24\ \text{V}/1000 = 24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">24</span><span class="mspace"> </span><span class="mord text"><span class="mord">V</span></span><span class="mord">/1000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">24</span></span></span></span></span> mV, twice the step of the trailing edge. This exceeds the ADC step of <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mtext> V</mtext><mi mathvariant="normal">/</mi><mn>4095</mn><mo>≈</mo><mn>4.884</mn></mrow><annotation encoding="application/x-tex">20\ \text{V}/4095 \approx 4.884</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20</span><span class="mspace"> </span><span class="mord text"><span class="mord">V</span></span><span class="mord">/4095</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.884</span></span></span></span></span> mV and fails the first static condition in <a class="note-link" href="/en/digital-control/dpwm-resolution-limit-cycles/" data-title="DPWM resolution and limit cycles" data-summary="The duty also moves in steps: when the step it causes at the output is larger than the ADC step, the loop may have nowhere to settle and can oscillate in a limit cycle.">DPWM resolution and limit cycles</a>.</p>
+<aside class="callout exercise"><p class="callout-title">Recover the lost step</p>
+<p>The controller asks for <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span></span></span></span></span> = 0.3794. Round the edges separately. Then round the width first, and place the edges around it.</p>
+</aside>
+<details class="callout answer"><summary>Answer</summary>
+<p>The request is 758.8 counts. Separately, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>620.6</mn><mo>→</mo><mn>621</mn></mrow><annotation encoding="application/x-tex">620.6 \to 621</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">620.6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">621</span></span></span></span></span> and <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1379.4</mn><mo>→</mo><mn>1379</mn></mrow><annotation encoding="application/x-tex">1379.4 \to 1379</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1379.4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1379</span></span></span></span></span>: 758 counts, 0.8 short.</p>
+<p>Width first: 759 counts, with <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">c_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 620 and <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">c_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 1379, only 0.2 too many. The center falls at 999.5, or 1.25 ns early: negligible against a delay of 7.5 µs.</p>
+</details>
+<h2 id="step-4-two-writes-one-update">Step 4: two writes, one update</h2>
+<p>Case B needs two compare values, and they only make sense as a pair. If the reset falls between the two writes, the timer loads the new <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">c_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 621 and the old <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">c_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> = 1375: 754 counts, centered at 998. No sample asked for that pulse.</p>
+<p>The HRTIM can block updates during the writes (<code>TAUDIS</code> for timer A). For this exercise, assume that <strong>only an unblocked reset</strong> can load the pair. A blocked reset repeats the old pair. After a single miss, the next routine overwrites the late pair before the next reset (<a class="note-link" href="/en/digital-control/control-period-timeline/" data-title="The control period as a timeline" data-summary="The figure follows one write over three periods as the sample instant moves. Two logs compare a single late write with a write that is late in every period.">The control period as a timeline</a>). If every reset is blocked, the old pair stays active throughout.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Name</th>
+<th>Section of RM0433 revision 9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edges of the pulse</td>
+<td><code>CMP1xR</code>, <code>CMP2xR</code></td>
+<td><em>Timer A..E timing units</em></td>
+</tr>
+<tr>
+<td><em>Preload</em>, load at the reset, hold</td>
+<td><code>PREEN</code>, <code>TxRSTU</code>, <code>TxUDIS</code></td>
+<td><em>Register preload and update management</em></td>
+</tr>
+<tr>
+<td>Trigger at the period of timer A</td>
+<td><code>AD1TAPER</code></td>
+<td><em>HRTIM ADC Trigger 1 Register</em> (<code>HRTIM_ADC1R</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The other notes cite revision 8 of the <a href="https://www.st.com/resource/en/reference_manual/rm0433-stm32h743-and-stm32h753-arm-cortex-m7-32bit-mcu.pdf">manual</a>. Search by section title: the table numbers change.</p>
+<h2 id="step-5-evidence-and-decision">Step 5: evidence and decision</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compares and duty cycle</td>
+<td>621, 1379, 0.3790</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Output step from edge rounding</td>
+<td>about 24 mV</td>
+<td>calculated, <strong>not simulated</strong></td>
+</tr>
+<tr>
+<td>ADC result</td>
+<td>up to 350 ns</td>
+<td>calculated from the datasheet</td>
+</tr>
+<tr>
+<td>Margin of case B</td>
+<td><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>39.</mn><msup><mn>5</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">39.5^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">39.</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span> at 7.99 kHz</td>
+<td>simulated in QSPICE</td>
+</tr>
+<tr>
+<td>Entry, computation and writes</td>
+<td>2.15 µs</td>
+<td><strong>assumed</strong></td>
+</tr>
+<tr>
+<td>Trigger latency on the board, <em>jitter</em></td>
+<td>unknown</td>
+<td><strong>not measured</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The QSPICE model uses the timing of case B with continuous duty. It omits edge rounding and does not run the C code. <strong>Keep the timing for simulation only.</strong> A board decision would require the worst-case time of the second write, trigger timing and evidence that the fault path works (<a class="note-link" href="/en/digital-control/firmware-checklist/" data-title="Firmware checklist for the buck" data-summary="The *buck*&#x27;s firmware goes to review: each claim needs evidence, and each piece of evidence has a limit. Read a recurrence in C and find its \(H(z)\), find the defects in a control routine, and decide whether to release it.">Firmware checklist for the buck</a>).</p>
+<h2 id="in-the-converters">In the converters</h2>
+<p><strong><em>Buck</em>.</strong> At DMAX = 0.9, the edges are at 100 and 1900.</p>
+<p><strong><em>Boost</em> and <em>buck-boost</em>.</strong> At 100 kHz, the period has 4000 counts, and the ADC times stay the same. The plant changes: do not carry the margin over.</p>
+<aside class="callout exercise"><p class="callout-title">Final exercise: decide</p>
+<p>Suppose the ADC result arrives at 0.35 µs and the routine takes another 4.70 µs including entry in <strong>every</strong> period. Both writes occur after the 5 µs reset. No reset is blocked. Does the pair meet its deadline? When does it load, and what happens to the margin?</p>
+</aside>
+<details class="callout answer"><summary>Answer</summary>
+<p>The second write finishes at <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.35</mn><mo>+</mo><mn>4.70</mn><mo>=</mo><mn>5.05</mn></mrow><annotation encoding="application/x-tex">0.35 + 4.70 = 5.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.35</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.70</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5.05</span></span></span></span></span> µs, 50 ns too late. Each complete pair loads one reset late.</p>
+<p>The delay goes from <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">1.5\,T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> to <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.5</mn><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">2.5\,T_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">2.5</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>. In the model, a pure delay does not move the magnitude, and the extra period costs <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>×</mo><mn>8000</mn><mo>×</mo><mn>5</mn><mtext> µs</mtext><mo>=</mo><mn>14.</mn><msup><mn>4</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">360^\circ \times 8000 \times 5\ \text{µs} = 14.4^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7574em;vertical-align:-0.0833em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace"> </span><span class="mord text"><span class="mord">µs</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">14.</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>: the margin drops from <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>39.</mn><msup><mn>5</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">39.5^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">39.</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span> to about <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25.</mn><msup><mn>1</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">25.1^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">25.</span><span class="mord"><span class="mord">1</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>. An occasional late write is another case (<a class="note-link" href="/en/digital-control/control-period-timeline/" data-title="The control period as a timeline" data-summary="The figure follows one write over three periods as the sample instant moves. Two logs compare a single late write with a write that is late in every period.">The control period as a timeline</a>).</p>
+</details>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trail: From compensator to firmware (end of the note)" data-trail="compensator-to-firmware"><span class="trail-title"><a class="trail-name" href="/en/digital-control/compensator-to-firmware/">From compensator to firmware</a> › Unit 1</span><span class="trail-step"><span class="badge-optional">optional</span> after step 14 of 14</span><span class="trail-nav"><a href="/en/digital-control/firmware-checklist/?trail=compensator-to-firmware" title="Firmware checklist for the buck">← previous<span class="sr-only">: Firmware checklist for the buck</span></a><a href="/en/digital-control/mcu-equivalence-table/?trail=compensator-to-firmware" title="Equivalence table: STM32H7, C2000 and dsPIC33">next: Equivalence table: STM32H7, C2000 and dsPIC33 →</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>See also</h2><p><a class="note-link" href="/en/digital-control/control-period-timeline/" data-title="The control period as a timeline" data-summary="The figure follows one write over three periods as the sample instant moves. Two logs compare a single late write with a write that is late in every period.">The control period as a timeline</a> · <a class="note-link" href="/en/digital-control/dpwm-resolution-limit-cycles/" data-title="DPWM resolution and limit cycles" data-summary="The duty also moves in steps: when the step it causes at the output is larger than the ADC step, the loop may have nowhere to settle and can oscillate in a limit cycle.">DPWM resolution and limit cycles</a> · <a class="note-link" href="/en/digital-control/firmware-checklist/" data-title="Firmware checklist for the buck" data-summary="The *buck*&#x27;s firmware goes to review: each claim needs evidence, and each piece of evidence has a limit. Read a recurrence in C and find its \(H(z)\), find the defects in a control routine, and decide whether to release it.">Firmware checklist for the buck</a> · <a class="note-link" href="/en/digital-control/mcu-equivalence-table/" data-title="Equivalence table: STM32H7, C2000 and dsPIC33" data-summary="Which block plays each role of the control period in the STM32H7&#x27;s HRTIM, in the ePWM of TI&#x27;s F2837xD and in Microchip&#x27;s high-resolution PWM: equivalent functions, not compatible registers, with the limits of each comparison.">Equivalence table: STM32H7, C2000 and dsPIC33</a></p></section><section class="backlinks"><h2>Used in</h2><ul><li><a class="note-link" href="/en/digital-control/mcu-equivalence-table/" data-title="Equivalence table: STM32H7, C2000 and dsPIC33" data-summary="Which block plays each role of the control period in the STM32H7&#x27;s HRTIM, in the ePWM of TI&#x27;s F2837xD and in Microchip&#x27;s high-resolution PWM: equivalent functions, not compatible registers, with the limits of each comparison.">Equivalence table: STM32H7, C2000 and dsPIC33</a></li></ul></section><section class="backlinks"><h2>In the trails</h2><p><a class="note-link" href="/en/digital-control/compensator-to-firmware/" data-title="From compensator to firmware" data-summary="From the designed 2p2z to the C code, in two units: the buck&#x27;s firmware, from the timeline of one period to the review, and the mini-project on the boost or the buck-boost.">From compensator to firmware</a></p></section><p class="tags"><span>#h7</span> <span>#firmware</span> <span>#pwm</span> <span>#adc</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

@@ -32,6 +32,7 @@ const TEXT = {
     form: "Form", filter: "Filter", corner: "Corner frequency", zeroDb: "0 dB frequency", Q: "Q",
     corners: "Corners", with: "with ω = 2πf", originZero: { int: "pure integrator 0 dB", diff: "pure differentiator 0 dB" },
     perDecWords: "dB per decade", degDecWords: "° per decade",
+    eqName: "Equation", scrollHint: "↔ Swipe or use the arrow keys to see more.",
     bad: msg => `This figure's expression is invalid: ${msg}.`, noForms: "None of the listed forms is known.",
     cornerErr: v => `corner error ${v} dB`,
     aria: (mag, ph) => `Asymptotic Bode plot. Magnitude: ${mag}. Phase: ${ph}.`,
@@ -82,6 +83,7 @@ const TEXT = {
     form: "Forma", filter: "Filtro", corner: "Canto", zeroDb: "Frequência de 0 dB", Q: "Q",
     corners: "Cantos", with: "com ω = 2πf", originZero: { int: "0 dB do integrador puro", diff: "0 dB do derivador puro" },
     perDecWords: "dB por década", degDecWords: "° por década",
+    eqName: "Equação", scrollHint: "↔ Deslize ou use as setas para ver o restante.",
     bad: msg => `A expressão desta figura é inválida: ${msg}.`, noForms: "Nenhuma das formas listadas é conhecida.",
     cornerErr: v => `erro no canto ${v} dB`,
     aria: (mag, ph) => `Diagrama de Bode assintótico. Módulo: ${mag}. Fase: ${ph}.`,
@@ -208,7 +210,22 @@ export default async function mount(body, options, { lang, typeset }) {
   // ---- layout: the equation (behind a button in read mode), the plot (behind one in draw mode), the switches ----
   const answer = el("div", { class: "w-panel w-asym-eq" });
   const eqBox = el("div", { class: "w-asym-tex" }), values = el("p", { class: "w-asym-values" }), words = el("div", { class: "w-asym-words" });
-  answer.append(eqBox, values, words);
+  // a keyboard stop and a hint only while the equation is wider than its box, as notes.js does for the page's
+  const scrollHint = el("small", { id: uid("w-asym-scroll"), class: "scroll-hint", text: s.scrollHint });
+  scrollHint.hidden = true;
+  scrollHint.style.margin = "0";  // the panel's gap spaces it
+  answer.append(eqBox, scrollHint, values, words);
+  function fitEquation() {
+    const wide = eqBox.clientWidth > 0 && eqBox.scrollWidth > eqBox.clientWidth + 1;
+    if (wide === !scrollHint.hidden) return;
+    scrollHint.hidden = !wide;
+    const attrs = { tabindex: "0", role: "region", "aria-label": s.eqName, "aria-describedby": scrollHint.id, "data-scrollable": "" };
+    for (const [name, value] of Object.entries(attrs)) if (wide) eqBox.setAttribute(name, value); else eqBox.removeAttribute(name);
+  }
+  // measuring lays the equation out, which starts loading KaTeX's fonts: measure again when they arrive
+  const eqChanged = () => { fitEquation(); document.fonts?.ready.then(fitEquation); };
+  if (typeof ResizeObserver === "function") new ResizeObserver(eqChanged).observe(eqBox);  // the width, or shown by its button
+  const typesetEquation = () => typeset(eqBox).then(eqChanged);
   const plots = el("div", { class: "w-plots" });
   const row = el("div", { class: withPz ? "w-asym-row" : "w-asym-one" }), main = el("div", { class: "w-asym-main" });
   row.append(main);
@@ -327,7 +344,7 @@ export default async function mount(body, options, { lang, typeset }) {
       el("p", {}, ...fillWords(s.ends, { lo: [s.lo], hi: [s.hi], a: [a], b: [b] })),
       el("p", {}, ...fillWords(s.atF0, { f: italicSub("f", "0"), m: [mag], p: [ph] })),
       el("p", {}, s.remarks[name]));
-    typeset(eqBox);
+    typesetEquation();
   }
   function fillWords(template, map) {
     return String(template).split(/\{(\w+)\}/).flatMap((part, i) => (i % 2 ? map[part] ?? [] : part ? [part] : []));
@@ -357,7 +374,7 @@ export default async function mount(body, options, { lang, typeset }) {
       lines.push([d.origin ? s.errNone : c.Q === Infinity ? s.errInf : d.order === 1 ? (d.side < 0 ? s.errBelow : s.errAbove) : d.side < 0 ? s.errPairPole : s.errPairZero]);
       words.replaceChildren(...lines.map(parts => el("p", {}, ...parts)));
     }
-    typeset(eqBox);
+    typesetEquation();
   }
   function writeValues() {
     const g = current();

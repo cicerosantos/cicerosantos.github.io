@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M5: aeropêndulo, uma planta em vários ângulos · Roteiros de laboratório</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Módulo M5 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre um aeropêndulo virtual: o braço mantido em dois ângulos, um modelo medido em cada um e um controlador integral com um só ganho ou com uma tabela de ganhos. Cada corrida gravada tem uma previsão escrita.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m5-aeropendulum/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m5-aeropendulum/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m5-aeropendulum/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="m5-aeropendulum">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/lab-guides/">Roteiros de laboratório</a> · Trilha</nav>
+<h1 id="m5-aeropendulum">M5: aeropêndulo, uma planta em vários ângulos</h1>
+<p class="summary">Módulo M5 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre um aeropêndulo virtual: o braço mantido em dois ângulos, um modelo medido em cada um e um controlador integral com um só ganho ou com uma tabela de ganhos. Cada corrida gravada tem uma previsão escrita.</p>
+<p class="trail-start"><a class="button" href="/pt/lab-guides/m5-operating-point/?trail=m5-aeropendulum">Começar a trilha →</a></p>
+<article class="note-body" data-fragments='{"em-que-ordem-ler":"in-what-order-to-read","previsoes-corridas-e-pistas":"predictions-runs-and-hints","o-arquivo-e-a-entrega":"the-file-and-the-delivery","fim-da-trilha":"end-of-the-trail"}'><p>No M3, o motor tinha um só modelo linear, e o atrito e a saturação o perturbavam. No módulo M5, a planta é um braço que pende de um pivô, empurrado por uma hélice na ponta. Você o estuda em dois ângulos, 15° e 60°, e depois pergunta até onde cada resultado pode ser usado. O módulo termina com uma decisão para a faixa inteira, depois de um teste num ângulo em que você nunca sintonizou o controlador.</p>
+<p>Você precisa das ideias de <a class="note-link" href="/pt/lab-guides/m3-dc-motor-cascade/" data-title="M3: motor CC, atrito e cascata" data-summary="Módulo M3 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre o caso 0, um motor CC virtual com redução e *encoder* em quadratura: estimativa de velocidade, atrito seco, saturação da ponte H, *anti-windup*, cascata de posição sobre velocidade e identificação em malha fechada. Cada sessão pede uma previsão escrita antes da medida.">M3: motor CC, atrito e cascata</a>: fechar uma malha em Lua, saturação e medir uma resposta em frequência. O M4 não é necessário.</p>
+<p>Todas as sessões usam uma página só, <a href="/control-lab/aeropendulum/?lang=pt">Aeropêndulo</a>. Ela tem três seções:</p>
+<ol>
+<li>&quot;1. Simulador&quot;: o código Lua, os seus botões, os ajustes, as limitações do <em>kit</em> e os gráficos;</li>
+<li>&quot;2. Resposta em frequência (F2)&quot;: o braço mantido num ângulo, com uma senoide pequena somada ao comando;</li>
+<li>&quot;3. Registro e entrega&quot;: as corridas gravadas, a folha de medidas, a transferência e o arquivo.</li>
+</ol>
+<aside class="callout warning"><p class="callout-title">O que o modelo deixa de fora</p>
+<p>O aeropêndulo é virtual (caso 0). Nenhum dos seus números foi medido num <em>kit</em> real nem comparado com o QSPICE.</p>
+<ul>
+<li><strong>Ficaram de fora:</strong> o atrito seco no pivô e a vibração do braço.</li>
+<li><strong>Estimados:</strong> a massa na ponta e a massa da haste, o amortecimento, o atraso <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span></span> do motor e a zona morta do seu acionamento.</li>
+<li><strong>Escolhidos para o projeto:</strong> o comprimento do braço, o maior empuxo e os dois batentes, em −15° e 100°.</li>
+</ul>
+<p>Os limites que você vai medir dependem do amortecimento estimado. A página traz a tabela de parâmetros em &quot;Contrato do <em>firmware</em>, parâmetros e limites do modelo&quot;.</p>
+</aside>
+<h2 id="em-que-ordem-ler">Em que ordem ler</h2>
+<p>As duas notas deste módulo discutem perguntas que as sessões fazem primeiro a você. Leia-as nos pontos abaixo, não antes. Os tempos previstos para as sessões não incluem essa leitura.</p>
+<ol>
+<li value="1"><a class="note-link" href="/pt/lab-guides/m5-operating-point/?trail=m5-aeropendulum" data-title="M5, sessão 1: manter o braço em dois ângulos" data-summary="Na página Aeropêndulo, ache o comando que mantém o braço em 15° e em 60°, some o mesmo degrau pequeno ao comando nos dois ângulos e leia quanto o braço se move e quanto dura uma oscilação.">M5, sessão 1: manter o braço em dois ângulos</a>: ache o comando que mantém o braço em cada ângulo e some o mesmo degrau pequeno aos dois.</li>
+<li value="2"><a class="note-link" href="/pt/digital-control/operating-point-linearization/?trail=m5-aeropendulum" data-title="Linearização em torno de um ponto de operação" data-summary="Como achar o comando que mantém uma planta não linear num ponto, escrever um modelo linear dos desvios em torno dele, ler o ganho e a dinâmica desse modelo e conferir até que amplitude ele serve. O exemplo é um aeropêndulo, um braço pendurado e empurrado por uma hélice.">Linearização em torno de um ponto de operação</a>: leia depois da conclusão da sessão 1. Ela deduz o modelo linear do braço em torno de um ângulo.</li>
+<li value="3"><a class="note-link" href="/pt/lab-guides/m5-local-models/?trail=m5-aeropendulum" data-title="M5, sessão 2: um modelo em cada ângulo" data-summary="Na página Aeropêndulo, meça a resposta em frequência do braço em torno de 15° e de 60°, descubra que tamanho de oscilação a página aceita e calcule o maior ganho integral em cada ângulo.">M5, sessão 2: um modelo em cada ângulo</a>: meça a resposta em frequência em cada ângulo e calcule um limite para o ganho integral.</li>
+<li value="4"><a class="note-link" href="/pt/lab-guides/m5-fixed-or-scheduled/?trail=m5-aeropendulum" data-title="M5, sessão 3: um ganho ou uma tabela" data-summary="Na página Aeropêndulo, sintonize um controlador integral em 15° e em 60°, troque os dois ganhos, compare-os com um ganho lido de uma tabela e depois decida para uma faixa de trabalho que inclui um ângulo em que você nunca sintonizou o controlador.">M5, sessão 3: um ganho ou uma tabela</a>: compare dois ganhos fixos e uma tabela de ganhos. A transferência, no fim dela, encerra o módulo.</li>
+<li value="5"><a class="note-link" href="/pt/digital-control/gain-scheduling/?trail=m5-aeropendulum" data-title="Escalonamento de ganho" data-summary="Quando um ganho fixo basta e quando é preciso lê-lo de uma tabela: um projeto por ponto de operação, interpolação, a variável de escalonamento, o ganho dentro da soma do integrador e o que os ensaios em cada ponto deixam de fora.">Escalonamento de ganho</a>: leia até &quot;Ponha o ganho dentro da soma&quot; no meio da sessão 3, quando ela mandar. Leia o resto na sessão 4, ou antes da transferência se você pular a sessão 4.</li>
+<li class="step-optional"><a class="note-link" href="/pt/lab-guides/m5-large-moves/?trail=m5-aeropendulum" data-title="M5, sessão 4: um movimento grande com a tabela" data-summary="Sessão opcional na página Aeropêndulo: mova o braço de 60° para 15° com um ganho escalonado, leia a tabela pelo ângulo medido e depois pela referência e diga o que os modelos dos dois ângulos conseguem e não conseguem explicar.">M5, sessão 4: um movimento grande com a tabela</a>: <span class="badge-optional">opcional</span> mova o braço pela faixa inteira num só degrau. Faça isso antes da transferência.</li>
+</ol>
+<h2 id="previsoes-corridas-e-pistas">Previsões, corridas e pistas</h2>
+<ul>
+<li><strong>Explore à vontade.</strong> Sem previsão, a corrida é uma exploração e não entra no arquivo.</li>
+<li><strong>Preveja para gravar.</strong> Escreva em &quot;Sua previsão, antes de rodar&quot; e depois rode. A página guarda o texto como estava quando a corrida começou. Uma dúvida é uma previsão válida, se você disser qual leitura decidiria.</li>
+<li><strong>Escolha o exemplo primeiro.</strong> Ele volta os ajustes e os botões aos valores iniciais do exemplo.</li>
+<li><strong>Conclua depois da corrida.</strong> Cada item gravado tem a sua conclusão, que você pode revisar. Uma previsão errada faz parte do trabalho: diga o que você não viu.</li>
+<li><strong>Conclua todos os itens.</strong> Onde a sessão não der uma frase para uma corrida, escreva uma linha: a leitura que decide e se a sua previsão se confirmou.</li>
+<li><strong>Abra as caixas em ordem.</strong> Tente primeiro, depois abra a pista 1 e depois a pista 2. Abra o gabarito só depois de escrever a conclusão.</li>
+<li><strong>Leia a tolerância.</strong> Os seus números vão diferir um pouco do gabarito, porque os seus comandos e ganhos são seus. Compare a tendência e a faixa.</li>
+</ul>
+<p>Os rótulos são S1-A, S1-B, F2-15, F2-60, S3-A a S3-E, S4-A, S4-B, T-A e T-B. A página os sugere nessa ordem; corrija o rótulo se você gravar em outra ordem. Um arquivo comporta 12 corridas e 4 respostas em frequência, e um item pode ser removido.</p>
+<h2 id="o-arquivo-e-a-entrega">O arquivo e a entrega</h2>
+<p>A página não guarda nada quando você sai dela. Use um só arquivo para o módulo inteiro e deixe-o crescer:</p>
+<ol>
+<li>No fim de cada sessão, aperte &quot;Salvar arquivo do M5&quot;. O nome começa com <code>m5-case0-</code> e traz a data e a hora. Só são salvos os itens gravados, a folha de medidas, a transferência e as anotações.</li>
+<li>No começo da sessão seguinte, aperte &quot;Abrir arquivo&quot; e escolha o último. A página refaz cada item e diz se ele dá o mesmo resultado.</li>
+<li>Depois da transferência, confira se a folha de medidas está completa, se cada item gravado tem a sua conclusão e se a decisão cita as suas corridas. Salve de novo.</li>
+</ol>
+<p>Envie o último arquivo pela sala de aula virtual do curso. O professor o abre na mesma página, que confere cada item de novo. &quot;Imprimir&quot; gera uma cópia em papel, se o seu curso pedir.</p>
+<h2 id="fim-da-trilha">Fim da trilha</h2>
+<p>Você sai com dois modelos medidos, uma comparação feita com as mesmas leituras e uma decisão que cita a sua evidência. Guarde a condição que você registrou como não testada: num braço real, ela seria a próxima medida.</p>
+</article>
+<footer class="note-foot"><p class="tags"><span>#lab-guide</span> <span>#trilha</span> <span>#aeropêndulo</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

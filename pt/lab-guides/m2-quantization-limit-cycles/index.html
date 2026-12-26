@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/build_notes.py">
+<title>M2, sessão 3: o preço da resolução · Roteiros de laboratório</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="description" content="Na página &quot;O custo do digital&quot;, a malha do curso a 200 kHz com um ADC de 12 bits e um DPWM de 11 a 14 bits; a referência escrita como código do ADC, a primeira condição de Peterchev e Sanders, o ciclo-limite que ela prevê, o dither que o remove e o caso em que não existe faixa de erro zero.">
+<link rel="alternate" hreflang="pt-BR" href="https://cicerosantos.com/pt/lab-guides/m2-quantization-limit-cycles/">
+<link rel="alternate" hreflang="en" href="https://cicerosantos.com/en/lab-guides/m2-quantization-limit-cycles/">
+<link rel="alternate" hreflang="x-default" href="https://cicerosantos.com/en/lab-guides/m2-quantization-limit-cycles/">
+<link rel="stylesheet" href="/assets/site.css?v=a36d5b69f1">
+<link rel="stylesheet" href="/assets/vendor/katex-0.16.11/katex.min.css?v=717bc9ae78">
+<link rel="stylesheet" href="/assets/notes/notes.css?v=9c4381ae6f">
+<script src="/assets/site.js?v=f297268e26"></script>
+<script src="/assets/lang.js?v=39b75e57a7"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/highlight.min.js?v=837a6fa5b0"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/c.min.js?v=147c335b43"></script>
+<script defer src="/assets/vendor/highlight-11.9.0/languages/python.min.js?v=d49d8b48c9"></script>
+<script type="importmap">
+{"imports": {
+  "/assets/lesson.js": "/assets/lesson.js?v=53616d03aa",
+  "/assets/lua/code-editor.js": "/assets/lua/code-editor.js?v=9c6631a464",
+  "/assets/lua/engine.js": "/assets/lua/engine.js?v=843bf2cd71",
+  "/assets/lua/explain.js": "/assets/lua/explain.js?v=e75733a506",
+  "/assets/lua/knob-code.js": "/assets/lua/knob-code.js?v=f85c306586",
+  "/assets/lua/lab-files.js": "/assets/lua/lab-files.js?v=c83b4d3e55",
+  "/assets/lua/lua-host.js": "/assets/lua/lua-host.js?v=b4f738fb1b",
+  "/assets/lua/lua-language.js": "/assets/lua/lua-language.js?v=e6b3aeb624",
+  "/assets/notes/busca.js": "/assets/notes/busca.js?v=0f84771744",
+  "/assets/notes/notes.js": "/assets/notes/notes.js?v=b5d1b53cb1",
+  "/assets/notes/widgets/asymptote-model.js": "/assets/notes/widgets/asymptote-model.js?v=fb99d66540",
+  "/assets/notes/widgets/asymptote.js": "/assets/notes/widgets/asymptote.js?v=c58328c9a7",
+  "/assets/notes/widgets/bode.js": "/assets/notes/widgets/bode.js?v=b5236bf6af",
+  "/assets/notes/widgets/common.js": "/assets/notes/widgets/common.js?v=235f2bb161",
+  "/assets/notes/widgets/delay.js": "/assets/notes/widgets/delay.js?v=b668b5505d",
+  "/assets/notes/widgets/directz-model.js": "/assets/notes/widgets/directz-model.js?v=ead93dd886",
+  "/assets/notes/widgets/directz.js": "/assets/notes/widgets/directz.js?v=33779cad86",
+  "/assets/notes/widgets/discrete.js": "/assets/notes/widgets/discrete.js?v=c00cc7799c",
+  "/assets/notes/widgets/discretize.js": "/assets/notes/widgets/discretize.js?v=ed91c1cd23",
+  "/assets/notes/widgets/firmware-cases.js": "/assets/notes/widgets/firmware-cases.js?v=2cdad6487e",
+  "/assets/notes/widgets/firmware.js": "/assets/notes/widgets/firmware.js?v=947521a200",
+  "/assets/notes/widgets/locus.js": "/assets/notes/widgets/locus.js?v=509771905d",
+  "/assets/notes/widgets/operating-point.js": "/assets/notes/widgets/operating-point.js?v=592672f8b2",
+  "/assets/notes/widgets/probe-model.js": "/assets/notes/widgets/probe-model.js?v=f2385953ac",
+  "/assets/notes/widgets/probe.js": "/assets/notes/widgets/probe.js?v=ca5773687f",
+  "/assets/notes/widgets/pwmtiming.js": "/assets/notes/widgets/pwmtiming.js?v=ae57b55966",
+  "/assets/notes/widgets/pzmap.js": "/assets/notes/widgets/pzmap.js?v=abd9512553",
+  "/assets/notes/widgets/quantization.js": "/assets/notes/widgets/quantization.js?v=5619191ee1",
+  "/assets/notes/widgets/rootlocus.js": "/assets/notes/widgets/rootlocus.js?v=732d214cb5",
+  "/assets/notes/widgets/step.js": "/assets/notes/widgets/step.js?v=0c5301481a",
+  "/assets/notes/widgets/switched.js": "/assets/notes/widgets/switched.js?v=030988eac7",
+  "/assets/notes/widgets/timeline.js": "/assets/notes/widgets/timeline.js?v=840476feb5",
+  "/assets/notes/widgets/zplane.js": "/assets/notes/widgets/zplane.js?v=cdc7a0a751",
+  "/assets/pcl/buck-load.js": "/assets/pcl/buck-load.js?v=3be1cf10e4",
+  "/assets/pcl/i18n.js": "/assets/pcl/i18n.js?v=82e13c17d9",
+  "/assets/pcl/loop.js": "/assets/pcl/loop.js?v=ef627608fb",
+  "/assets/pcl/phase.js": "/assets/pcl/phase.js?v=ef1ca12dfd",
+  "/assets/pcl/plot.js": "/assets/pcl/plot.js?v=6374f9bf2f",
+  "/assets/pcl/sampled.js": "/assets/pcl/sampled.js?v=b3ac730aa1",
+  "/control-lab/analyzer-core.js": "/control-lab/analyzer-core.js?v=c92aa916c4",
+  "/control-lab/analyzer-delivery.js": "/control-lab/analyzer-delivery.js?v=faa9b778cc",
+  "/control-lab/analyzer-model.js": "/control-lab/analyzer-model.js?v=0e2660e68e",
+  "/control-lab/analyzer-worker.js": "/control-lab/analyzer-worker.js?v=a56e7e55f7",
+  "/control-lab/analyzer.js": "/control-lab/analyzer.js?v=cf1a907545",
+  "/control-lab/case-view.js": "/control-lab/case-view.js?v=b51a3f5dcb",
+  "/control-lab/cases.js": "/control-lab/cases.js?v=dad35dba92",
+  "/control-lab/commands.js": "/control-lab/commands.js?v=3d0ab6c5d0",
+  "/control-lab/control-lab.js": "/control-lab/control-lab.js?v=52b23f21bb",
+  "/control-lab/core/codegen.js": "/control-lab/core/codegen.js?v=509e09605f",
+  "/control-lab/core/discretize.js": "/control-lab/core/discretize.js?v=81dd966f07",
+  "/control-lab/core/expr.js": "/control-lab/core/expr.js?v=45dd3a918e",
+  "/control-lab/core/fit.js": "/control-lab/core/fit.js?v=2a0f5f8111",
+  "/control-lab/core/margins.js": "/control-lab/core/margins.js?v=5745ff37ce",
+  "/control-lab/core/measure.js": "/control-lab/core/measure.js?v=bc27923b10",
+  "/control-lab/core/metrics.js": "/control-lab/core/metrics.js?v=03d69a8034",
+  "/control-lab/core/plant.js": "/control-lab/core/plant.js?v=76dcb36f82",
+  "/control-lab/core/plants/buck.js": "/control-lab/core/plants/buck.js?v=7c3d9372de",
+  "/control-lab/core/poly.js": "/control-lab/core/poly.js?v=dd21c62846",
+  "/control-lab/core/rk4.js": "/control-lab/core/rk4.js?v=55cb665d3e",
+  "/control-lab/core/rng.js": "/control-lab/core/rng.js?v=896afa345d",
+  "/control-lab/core/ss.js": "/control-lab/core/ss.js?v=cae0f56d7b",
+  "/control-lab/core/zdesign.js": "/control-lab/core/zdesign.js?v=2b4f309e14",
+  "/control-lab/core/zpk.js": "/control-lab/core/zpk.js?v=99f3a5f804",
+  "/control-lab/delivery.js": "/control-lab/delivery.js?v=695d6887b1",
+  "/control-lab/design-core.js": "/control-lab/design-core.js?v=420f8ea23c",
+  "/control-lab/design-delivery.js": "/control-lab/design-delivery.js?v=667a5108e0",
+  "/control-lab/design-fit.js": "/control-lab/design-fit.js?v=fad8b0cc90",
+  "/control-lab/design-input.js": "/control-lab/design-input.js?v=9eebb05381",
+  "/control-lab/design-plant.js": "/control-lab/design-plant.js?v=af73e0653b",
+  "/control-lab/design.js": "/control-lab/design.js?v=8607bfe2f1",
+  "/control-lab/draft-lua.js": "/control-lab/draft-lua.js?v=b54448cf4f",
+  "/control-lab/examples.js": "/control-lab/examples.js?v=f96a418767",
+  "/control-lab/explain.js": "/control-lab/explain.js?v=4e88246f8b",
+  "/control-lab/graph-loader.js": "/control-lab/graph-loader.js?v=ce3d5cdfec",
+  "/control-lab/kit-delivery.js": "/control-lab/kit-delivery.js?v=a8c667a182",
+  "/control-lab/kit-multi-controller.js": "/control-lab/kit-multi-controller.js?v=65347f87ed",
+  "/control-lab/kit-page.js": "/control-lab/kit-page.js?v=ba9ca8c532",
+  "/control-lab/kit-worker.js": "/control-lab/kit-worker.js?v=a9f09f4eab",
+  "/control-lab/lua-controller.js": "/control-lab/lua-controller.js?v=2a93ec2c30",
+  "/control-lab/lua-worker.js": "/control-lab/lua-worker.js?v=0f70086014",
+  "/control-lab/m1-case.js": "/control-lab/m1-case.js?v=43187fb80e",
+  "/control-lab/m1-delivery.js": "/control-lab/m1-delivery.js?v=4ee9164e58",
+  "/control-lab/m1-panel.js": "/control-lab/m1-panel.js?v=da00fb6de2",
+  "/control-lab/m1-store.js": "/control-lab/m1-store.js?v=9bcf32b166",
+  "/control-lab/m2-core.js": "/control-lab/m2-core.js?v=cbb00eefab",
+  "/control-lab/m2-delivery.js": "/control-lab/m2-delivery.js?v=6288bf39f4",
+  "/control-lab/m2-sim.js": "/control-lab/m2-sim.js?v=1772914fe6",
+  "/control-lab/m2.js": "/control-lab/m2.js?v=58092e0cc1",
+  "/control-lab/m3-delivery.js": "/control-lab/m3-delivery.js?v=d38e7a83c0",
+  "/control-lab/m3-measure.js": "/control-lab/m3-measure.js?v=bc710b7f60",
+  "/control-lab/m3-plant.js": "/control-lab/m3-plant.js?v=0986619a19",
+  "/control-lab/m3-sim.js": "/control-lab/m3-sim.js?v=e76dc4e6f8",
+  "/control-lab/m3-worker.js": "/control-lab/m3-worker.js?v=5c00d2f91d",
+  "/control-lab/m3.js": "/control-lab/m3.js?v=95f3d555a2",
+  "/control-lab/m4-core.js": "/control-lab/m4-core.js?v=ff877925f7",
+  "/control-lab/m4-delivery.js": "/control-lab/m4-delivery.js?v=11c8e777ba",
+  "/control-lab/m4-sim.js": "/control-lab/m4-sim.js?v=8d9ebe8a29",
+  "/control-lab/m4.js": "/control-lab/m4.js?v=cff920e4a6",
+  "/control-lab/m5-delivery.js": "/control-lab/m5-delivery.js?v=ccb3065cf6",
+  "/control-lab/m5-measure.js": "/control-lab/m5-measure.js?v=5d3743e1a5",
+  "/control-lab/m5-plant.js": "/control-lab/m5-plant.js?v=7224daad85",
+  "/control-lab/m5-sim.js": "/control-lab/m5-sim.js?v=9d24928d1b",
+  "/control-lab/m5.js": "/control-lab/m5.js?v=9fc33d967f",
+  "/control-lab/m6-delivery.js": "/control-lab/m6-delivery.js?v=4ba4264a22",
+  "/control-lab/m6-measure.js": "/control-lab/m6-measure.js?v=00bd799abb",
+  "/control-lab/m6-plant.js": "/control-lab/m6-plant.js?v=cd8e2a95c6",
+  "/control-lab/m6-sim.js": "/control-lab/m6-sim.js?v=40d3527411",
+  "/control-lab/m6.js": "/control-lab/m6.js?v=815d1d0f6f",
+  "/control-lab/m7-delivery.js": "/control-lab/m7-delivery.js?v=d2d9218702",
+  "/control-lab/m7-measure.js": "/control-lab/m7-measure.js?v=8df8d48c25",
+  "/control-lab/m7-plant.js": "/control-lab/m7-plant.js?v=2c8b9f7ab2",
+  "/control-lab/m7-sim.js": "/control-lab/m7-sim.js?v=54a4079d19",
+  "/control-lab/m7.js": "/control-lab/m7.js?v=619dd9a44c",
+  "/control-lab/m8-delivery.js": "/control-lab/m8-delivery.js?v=7993b7972b",
+  "/control-lab/m8-measure.js": "/control-lab/m8-measure.js?v=f81037cd9d",
+  "/control-lab/m8-plant.js": "/control-lab/m8-plant.js?v=fae009e3d3",
+  "/control-lab/m8-sim.js": "/control-lab/m8-sim.js?v=904367632b",
+  "/control-lab/m8.js": "/control-lab/m8.js?v=77c1ec45fa",
+  "/control-lab/m9-c-example.js": "/control-lab/m9-c-example.js?v=317523867c",
+  "/control-lab/m9-charts.js": "/control-lab/m9-charts.js?v=0929fb7bc7",
+  "/control-lab/m9-criteria.js": "/control-lab/m9-criteria.js?v=4f8ae94fc1",
+  "/control-lab/m9-delivery.js": "/control-lab/m9-delivery.js?v=8c26d30f0e",
+  "/control-lab/m9-engine.js": "/control-lab/m9-engine.js?v=1218861e7f",
+  "/control-lab/m9-fields.js": "/control-lab/m9-fields.js?v=17caeef731",
+  "/control-lab/m9-fit.js": "/control-lab/m9-fit.js?v=add3c87573",
+  "/control-lab/m9-log.js": "/control-lab/m9-log.js?v=2ecf202e90",
+  "/control-lab/m9-plant.js": "/control-lab/m9-plant.js?v=5692cb07e5",
+  "/control-lab/m9-session.js": "/control-lab/m9-session.js?v=f1a74d2b65",
+  "/control-lab/m9-sim.js": "/control-lab/m9-sim.js?v=6a97a01b84",
+  "/control-lab/m9-strings.js": "/control-lab/m9-strings.js?v=5c2fac4b40",
+  "/control-lab/m9-ui.js": "/control-lab/m9-ui.js?v=cd000f1f33",
+  "/control-lab/m9-vectors.js": "/control-lab/m9-vectors.js?v=d3cc44cbad",
+  "/control-lab/m9-worker.js": "/control-lab/m9-worker.js?v=accf916e9f",
+  "/control-lab/m9.js": "/control-lab/m9.js?v=d619de9235",
+  "/control-lab/project/project.js": "/control-lab/project/project.js?v=95465f0521",
+  "/control-lab/sim.js": "/control-lab/sim.js?v=7920b6550b",
+  "/control-lab/store.js": "/control-lab/store.js?v=4901145fec",
+  "/filter-lab/delivery.js": "/filter-lab/delivery.js?v=84d58373e9",
+  "/filter-lab/drafts.js": "/filter-lab/drafts.js?v=ff4d102245",
+  "/filter-lab/dsp.js": "/filter-lab/dsp.js?v=5ff83311e6",
+  "/filter-lab/examples.js": "/filter-lab/examples.js?v=aa12c82a27",
+  "/filter-lab/filter-lab.js": "/filter-lab/filter-lab.js?v=4c9998f734",
+  "/filter-lab/knob-view.js": "/filter-lab/knob-view.js?v=f59dc08629",
+  "/filter-lab/knobs.js": "/filter-lab/knobs.js?v=7474653fe5",
+  "/filter-lab/lua-worker.js": "/filter-lab/lua-worker.js?v=d1ef7a2c23",
+  "/filter-lab/measure.js": "/filter-lab/measure.js?v=21d8c4fac0",
+  "/filter-lab/measurer.js": "/filter-lab/measurer.js?v=cf7d31afb3",
+  "/filter-lab/oldnames.js": "/filter-lab/oldnames.js?v=e8dc3b634c",
+  "/filter-lab/refmatch.js": "/filter-lab/refmatch.js?v=29514435fb",
+  "/power-labs/complex.js": "/power-labs/complex.js?v=c3fe510c1e",
+  "/power-labs/converters/boost/converter.js": "/power-labs/converters/boost/converter.js?v=09b3865455",
+  "/power-labs/converters/buck/averaged.js": "/power-labs/converters/buck/averaged.js?v=2009aec211",
+  "/power-labs/converters/buck/converter.js": "/power-labs/converters/buck/converter.js?v=e34d0e244e",
+  "/power-labs/converters/buckboost/converter.js": "/power-labs/converters/buckboost/converter.js?v=9b3afb0604",
+  "/power-labs/gallery.js": "/power-labs/gallery.js?v=72920087a7",
+  "/power-labs/scope.js": "/power-labs/scope.js?v=3b157921e2",
+  "/assets/lua/core.lua": "/assets/lua/core.lua?v=0e8e2b026b",
+  "/control-lab/kit-multi-prelude.lua": "/control-lab/kit-multi-prelude.lua?v=c4bf28f9b6",
+  "/control-lab/prelude.lua": "/control-lab/prelude.lua?v=b1aa8d425f",
+  "/filter-lab/prelude.lua": "/filter-lab/prelude.lua?v=74c8cba554"
+}}
+</script>
+<script type="module" src="/assets/notes/notes.js?v=b5d1b53cb1"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side"></aside>
+  <main class="page note" data-lang="pt" data-slug="m2-quantization-limit-cycles">
+<nav class="crumbs" aria-label="Navegação estrutural"><a href="/pt/">Curso</a> › <a href="/pt/lab-guides/">Roteiros de laboratório</a></nav>
+<nav class="trail-bar" aria-label="Trilha: M2: o custo do digital" data-trail="m2-cost-of-digital" data-trail-title="M2: o custo do digital" data-step="passo 3 de 3 · +1 opcional"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m2-cost-of-digital/">M2: o custo do digital</a></span><span class="trail-step">passo 3 de 3 · +1 opcional</span><span class="trail-nav"><a rel="prev" href="/pt/lab-guides/m2-discretization-comparison/?trail=m2-cost-of-digital" title="M2, sessão 2: o preço da tradução">← anterior<span class="sr-only">: M2, sessão 2: o preço da tradução</span></a><a class="trail-optional" href="/pt/lab-guides/m2-slower-control-loop/?trail=m2-cost-of-digital" title="M2, sessão 4: uma malha de controle mais lenta que o chaveamento">+ opcional<span class="sr-only">: M2, sessão 4: uma malha de controle mais lenta que o chaveamento</span></a><a href="/pt/lab-guides/m2-cost-of-digital/">fim da trilha · voltar à trilha</a></span></nav>
+<h1 id="m2-quantization-limit-cycles">M2, sessão 3: o preço da resolução</h1>
+<p class="summary">Na página &quot;O custo do digital&quot;, a malha do curso a 200 kHz com um ADC de 12 bits e um DPWM de 11 a 14 bits; a referência escrita como código do ADC, a primeira condição de Peterchev e Sanders, o ciclo-limite que ela prevê, o <em>dither</em> que o remove e o caso em que não existe faixa de erro zero.</p>
+<aside class="prereqs"><b>Antes, veja:</b> <a class="note-link" href="/pt/digital-control/adc-quantization/" data-title="Quantização do ADC" data-summary="O ADC lê a saída em degraus de \(q = V_{FS}/(2^N - 1)\): o passo, o ruído de quantização e a referência escrita como código decidem o que o laço consegue regular.">Quantização do ADC</a>, <a class="note-link" href="/pt/digital-control/dpwm-resolution-limit-cycles/" data-title="Resolução do DPWM e ciclos-limite" data-summary="A razão cíclica também anda em degraus: quando o degrau que ela provoca na saída é maior que o passo do ADC, o laço pode ficar sem ponto de equilíbrio e oscilar num ciclo-limite.">Resolução do DPWM e ciclos-limite</a>, <a class="note-link" href="/pt/digital-control/dither/" data-title="*Dither* no DPWM" data-summary="Alternar o CCR entre dois códigos vizinhos dá uma razão cíclica média entre eles; o preço são componentes em múltiplos de \(f_s/M\) na saída, que o LC atenua quando \(f_s/M\) fica bem acima da ressonância. A ordem dos períodos, a escolha de \(M\), a fração acumulada no *firmware* e o que o *dither* não resolve."><em>Dither</em> no DPWM</a>, <a class="note-link" href="/pt/lab-guides/m2-sampling-and-delay/" data-title="M2, sessão 1: o preço do tempo" data-summary="Na página &quot;O custo do digital&quot;, o 2p2z do curso, fixo, a 200 kHz com um atraso de cálculo de 0, 1 ou 2 amostras, a meia amostra do retentor de ordem zero, a fase que cada amostra custa no cruzamento e por que o degrau de referência esconde quase tudo.">M2, sessão 1: o preço do tempo</a></aside>
+<article class="note-body" data-fragments='{"passo-1-prever":"step-1-predict","passo-2-o-adc-sozinho":"step-2-the-adc-alone","passo-3-o-dpwm":"step-3-the-dpwm","passo-4-o-dither":"step-4-the-dither","passo-5-a-referencia-entre-dois-codigos":"step-5-the-reference-between-two-codes","perguntas":"questions","anotar-e-salvar":"record-and-save"}'><p>Em <a href="/control-lab/digital/?lang=pt">O custo do digital</a>, você dá à malha uma resolução finita e a vê deixar de assentar. Leia <a class="note-link" href="/pt/digital-control/adc-quantization/" data-title="Quantização do ADC" data-summary="O ADC lê a saída em degraus de \(q = V_{FS}/(2^N - 1)\): o passo, o ruído de quantização e a referência escrita como código decidem o que o laço consegue regular.">Quantização do ADC</a>, <a class="note-link" href="/pt/digital-control/dpwm-resolution-limit-cycles/" data-title="Resolução do DPWM e ciclos-limite" data-summary="A razão cíclica também anda em degraus: quando o degrau que ela provoca na saída é maior que o passo do ADC, o laço pode ficar sem ponto de equilíbrio e oscilar num ciclo-limite.">Resolução do DPWM e ciclos-limite</a> e <a class="note-link" href="/pt/digital-control/dither/" data-title="*Dither* no DPWM" data-summary="Alternar o CCR entre dois códigos vizinhos dá uma razão cíclica média entre eles; o preço são componentes em múltiplos de \(f_s/M\) na saída, que o LC atenua quando \(f_s/M\) fica bem acima da ressonância. A ordem dos períodos, a escolha de \(M\), a fração acumulada no *firmware* e o que o *dither* não resolve."><em>Dither</em> no DPWM</a> primeiro. Abra o seu último arquivo com &quot;Abrir arquivo M2&quot;. Ponha <code>Taxa de amostragem fs (kHz)</code> em 200, &quot;Atraso de cálculo (amostras)&quot; em 1, &quot;Discretização&quot; em &quot;Casamento (o do curso)&quot; e desligue &quot;Degrau de referência&quot;: um ciclo-limite não precisa de excitação.</p>
+<aside class="callout warning"><p class="callout-title">Os limites desta sessão</p>
+<p>A simulação usa o modelo médio: não há ondulação de chaveamento nem ruído. Os dois movem a leitura de um ADC real, então as amplitudes abaixo são as do modelo, não as de uma placa. A quantização foi conferida contra o modelo de circuito chaveado das notas e a teoria, sem campanha do QSPICE e sem <em>hardware</em>.</p>
+</aside>
+<h2 id="passo-1-prever">Passo 1: prever</h2>
+<p>O DPWM da página tem <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">2^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></span> níveis, e um nível move a saída cerca de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mi mathvariant="normal">/</mi><msup><mn>2</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">V_{in}/2^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">in</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></span>. Com &quot;ADC (bits, fundo de escala 20 V)&quot; em 12, escreva em &quot;Suas previsões e justificativa&quot;:</p>
+<ol>
+<li>o passo do ADC e o passo do DPWM na saída para um DPWM de 13, 12 e 11 bits;</li>
+<li>para cada um, se a malha repousa ou oscila em ciclo, pela condição 1 de <a class="note-link" href="/pt/digital-control/dpwm-resolution-limit-cycles/" data-title="Resolução do DPWM e ciclos-limite" data-summary="A razão cíclica também anda em degraus: quando o degrau que ela provoca na saída é maior que o passo do ADC, o laço pode ficar sem ponto de equilíbrio e oscilar num ciclo-limite.">Resolução do DPWM e ciclos-limite</a>;</li>
+<li>o que um <em>dither</em> de <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span> = 2 faz com cada um.</li>
+</ol>
+<h2 id="passo-2-o-adc-sozinho">Passo 2: o ADC sozinho</h2>
+<p>Ponha &quot;ADC (bits, fundo de escala 20 V)&quot; em 12, &quot;DPWM (bits)&quot; em &quot;desligado&quot; e &quot;<em>Dither</em> M (períodos)&quot; em 1, com &quot;Referência num código do ADC&quot; ligada. Leia o &quot;Diagnóstico&quot;.</p>
+<p><strong>Espere</strong> &quot;Ciclo-limite: não&quot;, um &quot;V(out) pico a pico&quot; de 0 e um &quot;Passo do ADC&quot; de 4.884 mV, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mtext> V</mtext><mi mathvariant="normal">/</mi><mn>4095</mn></mrow><annotation encoding="application/x-tex">20\ \text{V}/4095</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20</span><span class="mspace"> </span><span class="mord text"><span class="mord">V</span></span><span class="mord">/4095</span></span></span></span></span>. A referência, 9 V, vale 1842.75 códigos; a página a arredonda para o código 1843, 9.0012 V (<a class="note-link" href="/pt/digital-control/adc-quantization/#a-referencia-como-codigo" data-title="Quantização do ADC" data-summary="O ADC lê a saída em degraus de \(q = V_{FS}/(2^N - 1)\): o passo, o ruído de quantização e a referência escrita como código decidem o que o laço consegue regular.">Quantização do ADC</a>). Dentro da faixa de erro zero desse código o erro é exatamente zero, e o integrador para.</p>
+<h2 id="passo-3-o-dpwm">Passo 3: o DPWM</h2>
+<p>Ponha &quot;DPWM (bits)&quot; em 13, depois 12, depois 11.</p>
+<p><strong>Espere</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>DPWM</th>
+<th>Passo do DPWM na saída</th>
+<th>Condição 1</th>
+<th>Ciclo-limite</th>
+<th>V(out) pico a pico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13 bits</td>
+<td>2.93 mV</td>
+<td>sim</td>
+<td>não</td>
+<td>0</td>
+</tr>
+<tr>
+<td>12 bits</td>
+<td>5.86 mV</td>
+<td>não</td>
+<td>sim</td>
+<td>6.70 mV</td>
+</tr>
+<tr>
+<td>11 bits</td>
+<td>11.72 mV</td>
+<td>não</td>
+<td>sim</td>
+<td>8.68 mV</td>
+</tr>
+</tbody>
+</table>
+<p>O passo é a linha <code>Passo do DPWM na saída (Vin/2ⁿ)</code>, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mtext> V</mtext><mi mathvariant="normal">/</mi><msup><mn>2</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">24\ \text{V}/2^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">24</span><span class="mspace"> </span><span class="mord text"><span class="mord">V</span></span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></span>. A condição 1, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">W</mi><mi mathvariant="normal">M</mi></mrow></msub><mo>&lt;</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">\Delta V_{\mathrm{DPWM}} &lt; q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">Δ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">DPWM</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span></span>, é a linha &quot;Condição 1, um nível do DPWM&quot;; a nota da página a escreve &quot;q_DPWM &lt; q_ADC&quot;. Com 12 bits, 5.86 mV são só 1.2 passo do ADC, mas a condição 1 falha: a garantia some, e esta simulação entra em ciclo. A &quot;Faixa de códigos do ADC&quot; é 2 com 12 e com 11 bits.</p>
+<p>Ponha o ciclo de 12 bits em &quot;Trecho mostrado&quot;, &quot;Últimos 0.5 ms&quot;: V(out) e a razão cíclica saltam entre poucos níveis, sem entrada nenhuma. A margem de fase continua 39.6°: a análise linear não vê essa oscilação.</p>
+<h2 id="passo-4-o-dither">Passo 4: o <em>dither</em></h2>
+<p>Com &quot;DPWM (bits)&quot; em 12, ponha &quot;<em>Dither</em> M (períodos)&quot; em 2, depois em 4. Depois faça o mesmo com 11 bits.</p>
+<p><strong>Espere</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>DPWM</th>
+<th><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span></th>
+<th>Passo efetivo</th>
+<th>Ciclo-limite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 bits</td>
+<td>2</td>
+<td>2.93 mV</td>
+<td>não</td>
+</tr>
+<tr>
+<td>12 bits</td>
+<td>4</td>
+<td>1.46 mV</td>
+<td>não</td>
+</tr>
+<tr>
+<td>11 bits</td>
+<td>2</td>
+<td>5.86 mV</td>
+<td>sim</td>
+</tr>
+<tr>
+<td>11 bits</td>
+<td>4</td>
+<td>2.93 mV</td>
+<td>não</td>
+</tr>
+</tbody>
+</table>
+<p>O <em>dither</em> divide o passo por <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span>, e a &quot;Condição 1, com o <em>dither</em>&quot; segue o passo efetivo (<a class="note-link" href="/pt/digital-control/dither/" data-title="*Dither* no DPWM" data-summary="Alternar o CCR entre dois códigos vizinhos dá uma razão cíclica média entre eles; o preço são componentes em múltiplos de \(f_s/M\) na saída, que o LC atenua quando \(f_s/M\) fica bem acima da ressonância. A ordem dos períodos, a escolha de \(M\), a fração acumulada no *firmware* e o que o *dither* não resolve."><em>Dither</em> no DPWM</a>). Com 11 bits, <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span> = 2 deixa 5.86 mV, o passo de 12 bits que entrou em ciclo; <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span> = 4 o traz abaixo de 4.884 mV.</p>
+<h2 id="passo-5-a-referencia-entre-dois-codigos">Passo 5: a referência entre dois códigos</h2>
+<p>Ponha &quot;<em>Dither</em> M (períodos)&quot; em 1 e &quot;DPWM (bits)&quot; em &quot;desligado&quot;. Desligue &quot;Referência num código do ADC&quot;: a referência fica em 9 V, 1842.75 códigos. A malha roda só com o ADC, com uma razão cíclica ideal.</p>
+<p><strong>Espere</strong> &quot;Ciclo-limite: sim&quot;, cerca de 1.47 mV pico a pico, e &quot;Faixa de erro zero&quot;: não. O ADC lê 1842 ou 1843 e o erro nunca é zero, então o integrador nunca para. Ponha &quot;DPWM (bits)&quot; em 14, um passo de 1.46 mV: &quot;Condição 1, um nível do DPWM&quot; diz sim, e a malha continua em ciclo. A condição 1 supõe uma faixa de erro zero; aqui não há nenhuma (<a class="note-link" href="/pt/digital-control/dpwm-resolution-limit-cycles/" data-title="Resolução do DPWM e ciclos-limite" data-summary="A razão cíclica também anda em degraus: quando o degrau que ela provoca na saída é maior que o passo do ADC, o laço pode ficar sem ponto de equilíbrio e oscilar num ciclo-limite.">Resolução do DPWM e ciclos-limite</a>).</p>
+<h2 id="perguntas">Perguntas</h2>
+<aside class="callout exercise"><p class="callout-title">Exercício 1</p>
+<p>O passo do DPWM de 12 bits, 5.86 mV, passa do passo do ADC por só 1 mV. O que a condição 1 garante, e o que um passo logo acima dele diz a você?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>A faixa em que o erro é zero tem um passo de ADC de largura, 4.884 mV. Com níveis mais próximos que isso, pelo menos um deles põe a saída dentro da faixa, onde quer que esteja o ponto de operação. Com níveis separados por 5.86 mV, isso depende de onde eles caem, e a garantia some, quer o passo passe por 1 mV, quer por 7 mV. A condição não diz que a malha vai entrar em ciclo; a simulação diz. A nota abaixo do diagnóstico fala disso: uma simulação pode repousar sem a condição, e entrar em ciclo com ela.</p>
+</details>
+<aside class="callout exercise"><p class="callout-title">Exercício 2</p>
+<p>Com &quot;Referência num código do ADC&quot; desligada e um DPWM de 14 bits, a condição 1 vale e a malha entra em ciclo. Isso contradiz <a class="note-link" href="/pt/digital-control/dpwm-resolution-limit-cycles/" data-title="Resolução do DPWM e ciclos-limite" data-summary="A razão cíclica também anda em degraus: quando o degrau que ela provoca na saída é maior que o passo do ADC, o laço pode ficar sem ponto de equilíbrio e oscilar num ciclo-limite.">Resolução do DPWM e ciclos-limite</a>?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p>Não. A condição 1 sozinha não é suficiente: ela supõe uma faixa de erro zero. Com a referência em 1842.75 códigos, nenhuma saída dá erro zero: um código lê +3.66 mV de erro, o outro −1.22 mV. A correção está no <em>firmware</em>, não no DPWM: escreva a referência como código.</p>
+</details>
+<aside class="callout exercise"><p class="callout-title">Exercício 3</p>
+<p>Com 11 bits, que <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span> de <em>dither</em> cumpre a condição 1? O que ele custa na saída, segundo <a class="note-link" href="/pt/digital-control/dither/" data-title="*Dither* no DPWM" data-summary="Alternar o CCR entre dois códigos vizinhos dá uma razão cíclica média entre eles; o preço são componentes em múltiplos de \(f_s/M\) na saída, que o LC atenua quando \(f_s/M\) fica bem acima da ressonância. A ordem dos períodos, a escolha de \(M\), a fração acumulada no *firmware* e o que o *dither* não resolve."><em>Dither</em> no DPWM</a>?</p>
+</aside>
+<details class="callout answer"><summary>Resposta</summary>
+<p><span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.72</mn><mi mathvariant="normal">/</mi><mi>M</mi><mo>&lt;</mo><mn>4.884</mn></mrow><annotation encoding="application/x-tex">11.72/M &lt; 4.884</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">11.72/</span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.884</span></span></span></span></span> dá <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>&gt;</mo><mn>2.4</mn></mrow><annotation encoding="application/x-tex">M &gt; 2.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.4</span></span></span></span></span>: <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span> = 4, como na página. O preço é uma componente em <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>s</mi></msub><mi mathvariant="normal">/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">f_s/M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span> = 50 kHz ou <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>s</mi></msub><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">f_s/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/2</span></span></span></span></span> = 100 kHz, que o filtro LC atenua. Na página ela é o pequeno pico a pico que sobra em V(out) em repouso: 0.08 mV com 11 bits e <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></span> = 4, contra 8.68 mV do ciclo sem <em>dither</em>.</p>
+</details>
+<h2 id="anotar-e-salvar">Anotar e salvar</h2>
+<p>Escreva as suas respostas e o que diferiu da previsão. Deixe a página em ADC e DPWM de 12 bits, &quot;<em>Dither</em> M (períodos)&quot; 2 e &quot;Referência num código do ADC&quot; ligada. Aperte &quot;Salvar o arquivo de entrega do M2&quot;.</p>
+</article>
+<nav class="trail-bar trail-bar-end" aria-label="Trilha: M2: o custo do digital (fim da nota)" data-trail="m2-cost-of-digital"><span class="trail-title"><a class="trail-name" href="/pt/lab-guides/m2-cost-of-digital/">M2: o custo do digital</a></span><span class="trail-step">passo 3 de 3 · +1 opcional</span><span class="trail-nav"><a href="/pt/lab-guides/m2-discretization-comparison/?trail=m2-cost-of-digital" title="M2, sessão 2: o preço da tradução">← anterior<span class="sr-only">: M2, sessão 2: o preço da tradução</span></a><a class="trail-optional" href="/pt/lab-guides/m2-slower-control-loop/?trail=m2-cost-of-digital" title="M2, sessão 4: uma malha de controle mais lenta que o chaveamento">opcional: M2, sessão 4: uma malha de controle mais lenta que o chaveamento</a><span class="trail-end">fim da trilha</span><a href="/pt/lab-guides/m2-cost-of-digital/">voltar à trilha</a></span></nav>
+<footer class="note-foot"><section class="see-also"><h2>Veja também</h2><p><a class="note-link" href="/pt/digital-control/fixed-point-q15/" data-title="Ponto fixo Q15" data-summary="Escala dos coeficientes do 2p2z do *buck* em ponto fixo: formatos Q\(m\).\(n\), multiplicação Q15 com arredondamento e saturação, e os coeficientes em contagens por código no Q3.12.">Ponto fixo Q15</a> · <a class="note-link" href="/pt/equations/eq-limit-cycle-condition/" data-title="Condição contra ciclos-limite" data-summary="As condições de Peterchev e Sanders para um laço quantizado ter ponto fixo sem ciclo-limite, o DPWM mais fino que o ADC e um integrador de ganho limitado.">Condição contra ciclos-limite</a></p></section><section class="backlinks"><h2>Nas trilhas</h2><p><a class="note-link" href="/pt/lab-guides/m2-cost-of-digital/" data-title="M2: o custo do digital" data-summary="O módulo M2 do laboratório virtual de controle, em três sessões e uma quarta opcional, sobre o caso 0, o *buck* do curso: um controlador contínuo, mantido fixo, rodado com atraso de cálculo, discretizado por cinco métodos em quatro taxas de amostragem e quantizado pelo ADC e pelo DPWM. Cada sessão pede uma previsão escrita antes da medida.">M2: o custo do digital</a></p></section><p class="tags"><span>#lab-guide</span> <span>#quantização</span> <span>#ciclo-limite</span></p></footer>
+  </main>
+</div>
+</body>
+</html>

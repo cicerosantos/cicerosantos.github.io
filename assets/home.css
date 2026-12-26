@@ -1,0 +1,78 @@
+/* The personal page shares the site header, language and colour tokens. */
+html[data-lang="pt"] .personal-home [lang="en"],
+html:not([data-lang="pt"]) .personal-home [lang="pt-BR"] { display: none; }
+.home { background: var(--panel); }
+.personal-home { width: min(1120px, 90%); margin: auto; padding: 48px 0 32px; font-size: 16px; line-height: 1.5; }
+.personal-home a { color: inherit; text-decoration: none; }
+.personal-home a:hover { color: var(--selected-text); text-decoration: underline; text-underline-offset: 4px; }
+.columns { display: grid; grid-template-columns: 39% 1fr; gap: 7%; }
+.portrait img { display: block; width: 118px; height: auto; border-radius: 50%; margin-bottom: 24px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: normal clamp(45px, 4.65vw, 68px)/1.04 Georgia, "Times New Roman", serif; letter-spacing: -.045em; text-wrap: balance; }
+.role { margin-top: 16px; color: var(--il); font-weight: 590; line-height: 1.45; text-wrap: balance; }
+.blurb { font-size: 18px; max-width: 33ch; margin: 21px 0 16px; text-wrap: pretty; }
+.personal-home .about, .personal-home .portal-action { font-size: 15px; font-weight: 570; color: var(--selected-text);
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.about::after, .portal-action::after { content: "→" / ""; }
+h2 { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--il); font-weight: 680;
+  border-bottom: 1px solid var(--field-border); padding-bottom: 15px; }
+.record { --indent: 72px; border-bottom: 1px solid var(--line); padding: 25px 0; position: relative; }
+.mark { color: var(--il); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px;
+  background: color-mix(in srgb, var(--il) 8%, var(--panel)); position: absolute; pointer-events: none; }
+.mark svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-width: 1.55;
+  stroke-linecap: round; stroke-linejoin: round; }
+.mainlink { display: block; position: relative; padding: 0 44px 0 var(--indent); }
+.mainlink::after { content: "→" / ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 24px; }
+h3 { font-size: 24px; letter-spacing: -.035em; font-weight: 620; line-height: 1.24; }
+.desc { display: block; color: var(--muted); margin-top: 6px; text-wrap: balance; }
+.unit { white-space: nowrap; }
+.personal-home .mainlink:hover { text-decoration: none; }
+.mainlink:hover h3 { text-decoration: underline; text-underline-offset: 5px; }
+.mainlink:hover::after { color: inherit; }
+.portal-action { margin: 4px 0 -12px var(--indent); }
+.topics { margin-top: 36px; }
+.subject-links { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-top: 12px; }
+.subject-links a { display: flex; align-items: center; min-height: 44px; gap: 9px; font-weight: 510; }
+.subject-links a::before { content: ""; border: 1.8px solid var(--il); border-radius: 50%; width: 6px; height: 6px; }
+@media (max-width: 1000px) {
+  .columns { grid-template-columns: 37% 1fr; gap: 5%; }
+  .subject-links { justify-content: flex-start; column-gap: 30px; }
+}
+@media (max-width: 850px) {
+  .personal-home { padding-top: 36px; }
+  .columns { display: block; }
+  .portrait { display: flex; gap: 18px; align-items: center; }
+  .portrait img { width: 90px; margin: 0; }
+  h1 { font-size: 42px; }
+  .role { margin-top: 7px; }
+  .blurb { max-width: 55ch; margin: 18px 0 26px; }
+  .personal-home .about { display: none; }
+  h2 { padding-bottom: 10px; font-size: 13px; }
+  .record { padding: 17px 0; }
+  .topics { margin-top: 34px; }
+}
+@media (max-width: 600px) {
+  .personal-home { padding-top: 27px; }
+  .portrait { gap: 14px; }
+  .portrait img { width: 64px; }
+  h1 { font-size: clamp(27px, 7.6vw, 36px); line-height: 1.08; }
+  .role { font-size: 14px; margin-top: 6px; }
+  .blurb { font-size: 16px; }
+  .record { --indent: 50px; }
+  .mainlink { padding-right: 32px; }
+  .mark { width: 38px; height: 38px; border-radius: 9px; }
+  .mark svg { width: 23px; height: 23px; }
+  h3 { font-size: 19px; }
+  .desc { font-size: 14px; line-height: 1.4; margin-top: 4px; }
+  .personal-home .portal-action { margin: 2px 0 -9px var(--indent); font-size: 14px; }
+  .subject-links { display: block; padding-top: 0; }
+  .subject-links a { padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+}
+@media (max-width: 350px) {
+  h1 { font-size: 25px; }
+  .portrait { gap: 11px; }
+  .portrait img { width: 56px; }
+  .role { font-size: 13px; }
+  .record { --indent: 48px; }
+}
