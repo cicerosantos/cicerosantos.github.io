@@ -480,6 +480,73 @@ function sampleTools(c, data, view, fields, cursor, opts, remember) {
     samples, summary.childElementCount ? statistics : null);
 }
 
+// The 3D replays of the open screen (kit-3d-player.js). m9.js closes them before it draws another one.
+const players = new Set();
+export function closeReplays() {
+  players.forEach(player => player.destroy());
+  players.clear();
+}
+
+// The shaft of a record as the player reads it. The page gets the log columns only, so the angle and the speed
+// come from the encoder's counts (the speed is the one of the speed plot), not from the model's state.
+const motion = source => ({
+  t: Float64Array.from(source.log.t_us, v => v * 1e-6),
+  theta: Float64Array.from(source.count, v => v * COUNT),
+  omega: source.speed,
+});
+
+// The runs the charts draw, each with the twin they compare it with. The twin is replayed, with the kit's record
+// see-through over it; without a twin on the charts, the record alone.
+function replayRuns(data, opts) {
+  if (!data.kits.length) return data.twins.map(twin => ({ id: twin.id, run: twin, ghost: null }));
+  const t = transfer(data.role);
+  return data.kits.flatMap((kit, i) => {
+    if (kit.run.role === "correction" && kit.run.at !== opts.correction) return [];
+    const twin = t && !opts.twins ? null : data.models[i][t ? "final" : opts.which];
+    return [{ id: kit.id, run: twin ?? kit, ghost: twin ? kit : null }];
+  });
+}
+
+// One replay under the charts; show() follows what the charts show.
+function replayBox(c, data, opts) {
+  const { el, tr } = c, root = el("div"), info = el("p", { class: "m9-note" });
+  const select = el("select", { onchange: () => update() });
+  const choice = el("label", {}, tr("Run to replay", "Corrida a reproduzir") + " ", select);
+  const node = el("div", { class: "m9-stack" }, choice, info, root);
+  let player = null, runs = [], shown = null;
+  function update() {
+    shown = runs.find(x => x.id === select.value) ?? runs[0];
+    if (!shown) return;
+    const name = s => s.id + " " + s.name;
+    info.textContent = [
+      tr("Replay. Solid: ", "Reprodução. Em cor sólida: ") + name(shown.run) + ".",
+      shown.ghost && tr("Translucent: ", "Translúcida: ") + name(shown.ghost) + ".",
+      tr("θ and ω are estimated from the simulated encoder counts, ω with the window of the speed plot.",
+        "θ e ω são estimados das contagens do encoder simulado, ω com a janela do gráfico de velocidade."),
+    ].filter(Boolean).join(" ");
+    try {
+      player?.setRun(motion(shown.run), shown.ghost && motion(shown.ghost));
+    } catch (e) { console.warn("m9: the 3D replay", e); }
+  }
+  function show() {
+    runs = replayRuns(data, opts);
+    const kept = select.value;
+    select.replaceChildren(...runs.map(x => el("option", { value: x.id, text: x.id + " " + (x.ghost ?? x.run).name })));
+    if (runs.some(x => x.id === kept)) select.value = kept;
+    choice.hidden = runs.length < 2;
+    node.hidden = !runs.length;
+    update();
+  }
+  // Loaded apart: without it the charts are the same
+  import("./kit-3d-player.js").then(({ mountPlayer }) => {
+    if (!c.isCurrent()) return;
+    player = mountPlayer(root, { pt: c.lang === "pt", module: "M9" });
+    players.add(player);
+    update();
+  }).catch(e => console.warn("m9: the 3D replay", e));
+  return { node, show };
+}
+
 function interactive(c, data) {
   const { el, tr } = c, views = windows(c, data), area = el("div", { class: "m9-stack" });
   const key = "charts-" + (data.preview ? "preview-" : "") + recordId(data);
@@ -489,7 +556,7 @@ function interactive(c, data) {
     which: saved.which === refit && data.models.some(m => m[refit]) ? refit : "s1",
     correction: (corrections.find(x => x.run.at === saved.correction) ?? corrections.at(-1))?.run.at };
   const remember = () => c.put(key, { ...opts });
-  const controls = el("div", { class: "m9-actions" });
+  const controls = el("div", { class: "m9-actions" }), replay = replayBox(c, data, opts);
   const buttons = views.map(v => c.button(v.name, () => {
     Object.assign(opts, { view: v.id, a: null, b: null });
     remember(); render();
@@ -501,6 +568,7 @@ function interactive(c, data) {
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(views[i] === view)));
     area.replaceChildren(charts(c, data, view, panels, cursor),
       sampleTools(c, data, view, columns(c, data, panels), cursor, opts, remember));
+    replay.show();
   }
   const toggle = (name, label) => {
     controls.append(el("label", {}, el("input", { type: "checkbox", checked: opts[name],
@@ -523,7 +591,7 @@ function interactive(c, data) {
     const selected = data.role === "ladder" ? views.slice(0, 1) : views;
     print.replaceChildren(...selected.map(v => charts(c, data, v, panelList(c, data, v, paper))));
   });
-  return el("div", {}, el("div", { class: "m9-chart-tools m9-stack" }, controls, area), print);
+  return el("div", {}, el("div", { class: "m9-chart-tools m9-stack" }, controls, area, replay.node), print);
 }
 
 // Comparison tables. Every test reading and every limit is the worker's

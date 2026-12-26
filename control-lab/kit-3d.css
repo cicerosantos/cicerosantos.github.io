@@ -1,0 +1,53 @@
+/* The bench view (kit-3d-view.js): the stage with the 3D scene or the 2D drawing, and the camera's buttons. Only site CSS variables; the stage
+   keeps its size in 2D and in 3D. */
+.b3d-bench { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.b3d-bench [hidden] { display: none; }
+/* a soft light from above and a faint technical grid, behind the transparent canvases. clip, not hidden: focusing the tip out of sight scrolls nothing.
+   A finger's vertical movement scrolls the page; the sideways one turns the view */
+.b3d-stage {
+  position: relative; height: clamp(340px, 34vw, 400px); overflow: clip; border: 1px solid var(--line); border-radius: 12px; touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none; user-select: none;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--panel) 90%, transparent), transparent 75%),
+    linear-gradient(color-mix(in srgb, var(--grid) 70%, transparent) 1px, transparent 1px) center / 32px 32px,
+    linear-gradient(90deg, color-mix(in srgb, var(--grid) 70%, transparent) 1px, transparent 1px) center / 32px 32px,
+    linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 88%, var(--muted)));
+}
+.b3d-stage[data-view="3d"] { cursor: grab; }
+.b3d-stage[data-view="3d"]:active { cursor: grabbing; }
+.b3d-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* what is seen (left) and how to turn it (right), in the top corners the models leave nearly empty: out of the layout and of the pointer's way */
+.b3d-badge { position: absolute; top: 4px; padding: 0 6px; border-radius: 6px; font-size: 11px; line-height: 16px; white-space: nowrap; pointer-events: none; background: color-mix(in srgb, var(--panel) 78%, transparent); }
+.b3d-badge:empty { display: none; }
+.b3d-seen { left: 6px; font-weight: 600; color: var(--text); }
+.b3d-drag { right: 6px; color: var(--muted); }
+/* the tip of M5's arm: the button is the finger's size, and only its ring is drawn */
+.b3d-bench .b3d-tip { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; min-height: 0; border: 0; border-radius: 50%; background: none; touch-action: none; cursor: grab; }
+.b3d-tip::before { content: ""; position: absolute; inset: 8px; border: 2px dashed var(--accent); border-radius: 50%; opacity: .75; }
+.b3d-tip:hover::before, .b3d-tip:focus-visible::before, .b3d-tip.b3d-held::before { border-style: solid; opacity: 1; }
+.b3d-tip.b3d-held { cursor: grabbing; }
+
+.b3d-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; min-width: 0; }
+.b3d-group { display: flex; gap: 4px; }
+.b3d-bench .b3d-button { min-width: 40px; min-height: 40px; padding: 4px 10px; font-size: 13px; }
+.b3d-bench .b3d-button[aria-pressed="true"] { background: var(--selected-bg); color: var(--selected-text); border-color: var(--accent); }
+.b3d-bench .b3d-button:disabled, .b3d-bench .b3d-button[aria-disabled="true"] { opacity: .45; cursor: default; border-color: var(--line); }
+.b3d-hint, .b3d-note { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.b3d-note { color: var(--text); }
+.b3d-note:empty { display: none; }
+/* the camera's and the keyboard's shortcuts, closed until asked for */
+.b3d-help { min-width: 0; text-align: center; }
+.b3d-bench .b3d-help > summary { width: fit-content; max-width: 100%; margin: 0 auto; min-height: 24px; padding: 4px 8px; font-size: 12px; line-height: 16px; color: var(--muted); cursor: pointer; }
+.b3d-help > .b3d-hint { padding: 2px 8px; }
+
+/* narrow: the buttons in two rows of equal columns, instead of wrapping where they happen to */
+@media (max-width: 640px) {
+  .b3d-stage { height: 255px; }
+  .b3d-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .b3d-group { display: contents; }
+  .b3d-bench .b3d-button { padding-inline: 3px; white-space: normal; overflow-wrap: normal; }
+  .b3d-group:last-child > .b3d-button { grid-column: span 2; }
+}
+@media (pointer: coarse) { .b3d-bench .b3d-button { min-width: 44px; min-height: 44px; } .b3d-bench .b3d-help > summary { min-height: 44px; padding: 14px 8px; } }
+/* on paper the kit prints its charts and record, not the bench */
+@media print { .b3d-bench { display: none; } }

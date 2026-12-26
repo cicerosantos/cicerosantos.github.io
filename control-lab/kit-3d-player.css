@@ -1,0 +1,25 @@
+/* The player of a recorded run (kit-3d-player.js): a <details> with the bench view (kit-3d.css), the clock's controls and the readings. Only site CSS
+   variables. */
+.b3p { min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.b3p[hidden], .b3p [hidden] { display: none; }
+.b3p > summary { min-height: 44px; padding: 11px 12px; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.b3p-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0 12px 12px; }
+.b3p-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.b3p-controls button { min-width: 44px; min-height: 40px; padding: 4px 12px; font-size: 13px; }
+.b3p-controls .b3p-play { min-width: 7.5em; }
+.b3p-controls button[aria-disabled="true"] { opacity: .45; cursor: default; border-color: var(--line); }
+.b3p-speed { display: flex; align-items: center; gap: 6px; margin-left: 6px; font-size: 13px; color: var(--muted); }
+.b3p .b3p-speed select { width: auto; min-height: 40px; padding: 4px 8px; font: inherit; border: 1px solid var(--field-border); border-radius: 7px; background: var(--bg); color: var(--text); }
+.b3p .b3p-scrub { width: 100%; min-width: 0; min-height: 36px; margin: 0; accent-color: var(--accent); }
+.b3p-clock { margin: 0; font-size: 12.5px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.b3p-readings { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.b3p-readings > div { display: flex; flex-wrap: wrap; gap: 0 6px; min-width: 0; }
+.b3p-readings dt { color: var(--muted); }
+.b3p-readings dd { margin: 0; overflow-wrap: anywhere; }
+.b3p-note, .b3p-limit { margin: 0; font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+.b3p-note { padding-left: 8px; border-left: 3px solid var(--margin); }
+.b3p-limit { color: var(--muted); }
+
+@media (pointer: coarse) { .b3p-controls button, .b3p .b3p-speed select { min-height: 44px; } .b3p .b3p-scrub { min-height: 44px; } }
+/* on paper the page prints its charts and record, not the replay */
+@media print { .b3p { display: none; } }

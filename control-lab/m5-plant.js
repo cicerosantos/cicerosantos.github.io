@@ -31,7 +31,7 @@
 //   equilibrium(theta0, { params, switches }) → { thrust, rotor, u }        the command that holds θ0 at rest
 //   linearize(theta0, { params, switches }) → { A, B, C, D, wn, zeta, K }   input δu, state [δθ, δω, δw], output δθ
 //   sampledPlant(theta0, { params, switches, delay }) → core/ss.js's discrete plant; sampledResponse(f, { theta0, params, switches, delay }) → { re, im }
-//   advanceArm([θ, ω, w], wss, h, constants, steps) → { x, touched };  aeropendulum(options) → { reset, sample, advance, state, u0, ... }
+//   advanceArm([θ, ω, w], wss, h, constants, steps) → { x, touched };  aeropendulum(options) → { reset, sample, advance, kick, hold, state, u0, ... }
 import { rk4Step } from "./core/rk4.js";
 import { rng } from "./core/rng.js";
 import { zohExact, discreteTf, evalSs } from "./core/ss.js";
@@ -197,6 +197,10 @@ export function advanceArm(x, wss, h, c, steps = STEPS) {
 //   reset({ seed }) back to the start
 //   sample() → { a0, a1, theta, omega, rotor }   the sensors at this sample (once per period, before advance)
 //   advance(u) → { ua, touched }                 one period with the command u held (ua: after the limits)
+// A hand on the arm (m5-live.js; a run that calls neither is the plant alone). Both act at the instant of the call, between two periods:
+//   hold(θ)     the hand puts the arm at θ, from stop to stop, and keeps it there at rest until hold(null). Only the rotor moves meanwhile, by its lag; the
+//               sensors go on reading. Let go, the arm starts from rest at that angle. An arm held at a stop's angle touches it
+//   kick(Δω)    an impulse: the arm's speed changes by Δω, rad/s, at once. An arm in the hand does not take it
 export function aeropendulum({ params, switches, estimatorN = 1, seed = 1, theta0 = 0, steps = STEPS } = {}) {
   const p = paramsOf(params), sw = switchesOf(switches), d = derived(p), N = estimatorN, Ts = 1 / FS;
   if (!(Number.isInteger(N) && N >= 1 && N <= MAX_ESTIMATOR)) throw new Error(`m5-plant: estimatorN is a whole number from 1 to ${MAX_ESTIMATOR}`);
@@ -205,14 +209,14 @@ export function aeropendulum({ params, switches, estimatorN = 1, seed = 1, theta
   if (theta0 > p.thetaMax) throw new Error("m5-plant: theta0 is beyond the upper stop");
   if (sw.saturation && start.u > 1) throw new Error("m5-plant: the thrust at u = 1 does not hold theta0");
   const constants = { ...d, tau: p.tau, thetaMin: p.thetaMin, thetaMax: p.thetaMax };
-  let x, noise, history;
+  let x, noise, history, held;
   const measure = theta => {
     const v = theta + (sw.noise ? noise.gauss(p.noiseSigma) : 0);
     return sw.quantizer ? Math.round(v / d.quantum) * d.quantum + 0 : v;    // + 0: no −0
   };
   const plant = {
     params: p, derived: d, switches: Object.freeze({ ...sw }), N, Ts, u0: start.u,
-    reset({ seed: s = seed } = {}) { x = [theta0, 0, start.rotor]; noise = rng(s); history = null; },
+    reset({ seed: s = seed } = {}) { x = [theta0, 0, start.rotor]; noise = rng(s); history = null; held = false; },
     sample() {
       const a0 = measure(x[0]);
       if (history === null) history = new Array(N + 1).fill(a0); else { history.shift(); history.push(a0); }
@@ -221,9 +225,23 @@ export function aeropendulum({ params, switches, estimatorN = 1, seed = 1, theta
     advance(u) {
       if (typeof u !== "number") throw new TypeError("m5-plant: the command is a number");
       const ua = sw.saturation ? Math.min(1, Math.max(0, u)) : u;
-      const r = advanceArm(x, targetSpeed(ua, p.ud, sw.deadzone), Ts, constants, steps);
+      const wss = targetSpeed(ua, p.ud, sw.deadzone);
+      if (held) {
+        x = [x[0], 0, wss + (x[2] - wss) * Math.exp(-Ts / p.tau)];
+        return { ua, touched: x[0] === p.thetaMin || x[0] === p.thetaMax };
+      }
+      const r = advanceArm(x, wss, Ts, constants, steps);
       x = r.x;
       return { ua, touched: r.touched };
+    },
+    hold(theta) {
+      if (theta === null) { held = false; return; }
+      if (!(isNum(theta) && theta >= p.thetaMin && theta <= p.thetaMax)) throw new Error("m5-plant: the arm is held at an angle from stop to stop (in rad), or null");
+      held = true; x = [theta, 0, x[2]];
+    },
+    kick(dw) {
+      if (!isNum(dw)) throw new Error("m5-plant: a kick is a finite change of speed (rad/s)");
+      if (!held && dw !== 0) x = [x[0], x[1] + dw, x[2]];
     },
     state: () => ({ theta: x[0], omega: x[1], rotor: x[2] }),
   };

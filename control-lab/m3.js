@@ -48,6 +48,22 @@ async function ensureWorker() {
   }
 }
 
+// ---- the 3D replay of the simulated run (kit-3d-player.js) ----
+
+// Loaded apart and with the first result: without it the page is the same
+let player = null, playerAsked = false, replayed = null;
+function replay(series) {
+  replayed = series;
+  try {
+    if (player) player.setRun(replayed);
+  } catch (e) { console.warn("m3: the 3D replay", e); }
+  if (player || playerAsked || !series) return;
+  playerAsked = true;
+  import("./kit-3d-player.js")
+    .then(({ mountPlayer }) => { player = mountPlayer($("sim-replay"), { pt: LANG === "pt", module: "M3" }); player.setRun(replayed); })
+    .catch(e => console.warn("m3: the 3D replay", e));
+}
+
 // ---- page state ----
 
 let knobList = [];
@@ -258,6 +274,7 @@ function clearSimResult() {
   simTime = []; simOutTrue = []; simOutEst = []; simRef = []; simOmega = []; simA1 = []; simProbe = []; simU = []; simUa = [];
   simCharts = null;
   simChartKey = "";
+  replay(null);
   $("sim-charts").replaceChildren();
   $("sim-metrics").replaceChildren();
   $("sim-results").hidden = true;
@@ -353,6 +370,7 @@ function renderSimResult(reply, unpacked) {
   buildSimCharts(mode, reply.probeName, hasProbe);
   $("sim-results").hidden = false;
   simCharts.render();
+  replay(unpacked);
 
   const tag = $("mode-tag");
   tag.textContent = t("m3.mode." + mode);

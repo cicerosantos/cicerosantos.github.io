@@ -38,6 +38,16 @@
 //
 // A number of a file stays that number while its field is not edited: the field shows it in the page's unit, and a run made again takes the number, not the text.
 //
+// What is outside the page: startKit returns { slot, shownRun, getLua, revision }, for what a module adds apart from it (m5.js's live bench). slot: an empty box at the
+// start of the result. shownRun(): [series, ghost], the run on screen and the one drawn over it (or null), as sim.unpack gives them, in the files' units; null with no run.
+// getLua(): { src, knobs: { names, values }, expected: [{ name, value }] }, what a run of the code and knobs on the page would take; it reads and changes nothing, and
+// throws an Error with words for the student where a run could not be made of them as they are. revision(): a number that grows when that may have changed.
+// A page whose #kit has data-replay has the 3D replay of the run on screen (kit-3d-player.js) in that box. It is loaded apart: without it the page is the same.
+//
+// The code: textarea#code is the page's copy of the text, read by ui.code.value everywhere. In a browser the labs' editor (assets/lua/code-editor.js, styled by
+// code-editor.css) is loaded apart and takes its place in #code-editor, the textarea hidden. What the student writes there is in #code.value at once, with its input
+// event, and its change event when the editor loses the focus. Without the editor (not loaded, or a DOM with no ranges) the textarea is what the student writes in.
+//
 // config: {
 //   module ("M5"), sim, measure, delivery (the modules), paths { sim, measure, delivery } (as the import map has them), example (the first id),
 //   notes: { example id: i18n key } what the page says beside an example while its code is on the page (optional),
@@ -292,7 +302,12 @@ export function startKit(cfg) {
   let overlayRev = 0, overlayDue = null, overlaying = false;   // the choices made in its list; the record chosen whose curve is not made yet; whether one is being made
   const touched = new Map();                   // the values the student set, by name: only these go to a declaration, so a new default in the code counts for the others
   let moves = 0;                               // how many times one was moved
+  let typings = 0;                             // how many times a knob's field was written in
+  let readCode = null;                         // the code whose knobs on the page are those of its declaration, or null while there is none
+  let player = null, replayed = [null, null];  // the 3D replay, when it is there, and the run and the overlay it was last given
   const unused = new Set();                    // of those, the names of the ones that no run has used. In a browser a click elsewhere enters a text first
+  let editor = null, codeTyped = false;        // the code editor, once loaded; codeTyped: the student wrote in it since its last change event
+  let editorError = null;                      // the error of the simulator there is, which the editor shows too
 
   // ---- the worker ----
 
@@ -376,6 +391,7 @@ export function startKit(cfg) {
   function setStatus(name, state, words) {
     ui[name + "State"].dataset.state = state;
     ui[name + "Status"].textContent = words;
+    if (name === "sim") editor?.setStatus(state, words);        // the full-screen bar's
   }
   const errorBox = name => (ui[name + "Error"] = el("div", { class: "kit-error", id: name + "-error", role: "alert", tabindex: "-1", hidden: true }));
   // A field is described by a message only while the message is that field's
@@ -390,22 +406,102 @@ export function startKit(cfg) {
     for (const input of inputs) { input.removeAttribute("aria-invalid"); describe(input, box.id, input === of); }
     box.hidden = !error;
     box.replaceChildren();
-    if (!error) return;
+    const inEditor = () => { if (name === "sim") { editorError = error; paintEditor(); } };      // the code is the simulator's
+    if (!error) return inEditor();
     box.append(el("p", { text: error.message }));
-    if (error.line) box.append(ui.goto = button(t("kit.lua.goto", error.line), () => gotoLine(error.line)));
+    if (error.line) box.append(button(t("kit.lua.goto", error.line), () => gotoLine(error.line)));
     if (error.input) error.input.setAttribute("aria-invalid", "true");
     if (!error.quiet) (error.input ?? box).focus();
+    inEditor();                                // after the focus: the page stays where that left it
   }
   // The simulator's message, with its status: "it did not finish: see the message" goes away with the message
   function simError(error) { showError("sim", simInputs(), error); paintOrphan(); }
   function paintOrphan() { if (busy !== "sim" && ui.simError.hidden && knobRefused === null && ["error", "timeout"].includes(ui.simState.dataset.state)) paintState(); }
-  // Another code on the page: the line an error points at is not of this one
-  function codeChanged() { codeRev++; if (ui.goto) ui.goto.hidden = true; }
+  // An error in the previous code no longer describes the editor. Keep other fields' errors.
+  function codeChanged() {
+    codeRev++;
+    if (!editorError?.lua && editorError?.input !== ui.code) return;
+    ui.simError.hidden = true;
+    describe(ui.code, ui.simError.id, false);
+    ui.code.removeAttribute("aria-invalid");
+    editorError = null;
+    paintEditor();
+  }
   function gotoLine(n) {
+    if (editor) {
+      const { doc } = editor.view.state, line = doc.line(Math.min(Math.max(n, 1), doc.lines));
+      editor.focus();
+      editor.view.dispatch({ selection: { anchor: line.from, head: line.to }, scrollIntoView: true });
+      return;
+    }
     const lines = ui.code.value.split("\n"), at = lines.slice(0, n - 1).reduce((a, l) => a + l.length + 1, 0);
     ui.code.focus();
     ui.code.setSelectionRange(at, at + (lines[n - 1] ?? "").length);
     ui.code.scrollTop = Math.max(0, (n - 4) * 19);   // the line's height in kit.css
+  }
+
+  // ---- the code editor (see the top) ----
+
+  // What #code and the simulator's message say, in the editor too
+  function paintEditor() {
+    if (!editor) return;
+    const content = editor.view.contentDOM;
+    for (const name of ["aria-describedby", "aria-invalid"]) {
+      const value = ui.code.getAttribute(name);
+      if (value === null) content.removeAttribute(name); else content.setAttribute(name, value);
+    }
+    if (!editorError) editor.clearError();
+    else if (!editorError.line) editor.setMessage(editorError.message);
+    else {
+      // markError brings the line into sight by scrolling the page too, which would take it from the message that has the focus: the page goes back
+      const left = window.scrollX, top = window.scrollY;
+      editor.markError(editorError.line, editorError.message);
+      requestAnimationFrame(() => window.scrollTo({ left, top, behavior: "instant" }));
+    }
+  }
+  function putEditor(createCodeEditor) {
+    const box = el("div", { class: "kit-editor", id: "code-editor" }), focused = document.activeElement === ui.code, { value, selectionStart, selectionEnd, scrollTop } = ui.code;
+    ui.code.after(box);
+    const ports = sim.io ? ["A0", "A1", "A2", "A3", "A4", "A5", "PWM1", "PWM2"] : ["A0", "A1"];
+    let made;
+    try {
+      made = createCodeEditor(box, {
+        doc: value, label: t("kit.code"), describedBy: "code-hint", phrases: t("editor.phrases"),
+        names: ["control", "knob", "Ts", "fs", "f32", "to_q15", "from_q15", "sat16", "asr", "analogRead", "pwmWrite", "reference", "probe", ...ports],
+        fullscreen: { enter: t("filter.fullscreen"), exit: t("filter.fullscreen.exit"), run: t("kit.run") },
+        onRun: () => simulate(),
+        onChange(text, { user }) {
+          if (!user) return;                     // showCode: #code has the text already
+          codeTyped = true;
+          ui.code.value = text;
+          ui.code.dispatchEvent(new Event("input", { bubbles: true }));
+        },
+      });
+    } catch (e) { box.remove(); throw e; }
+    editor = made;
+    made.view.contentDOM.addEventListener("blur", () => {
+      if (!codeTyped) return;
+      codeTyped = false;
+      ui.code.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    if (focused) { made.view.dispatch({ selection: { anchor: selectionStart, head: selectionEnd } }); made.focus(); }      // the student was already writing
+    made.scrollTop = scrollTop;
+    ui.code.hidden = true;
+    ui.code.focus = () => { made.focus(); made.view.dom.scrollIntoView({ block: "nearest" }); };
+    ui.code.parentNode.querySelector("label").addEventListener("click", () => made.focus());
+    ui.codeHint.textContent = t("filter.hint.full");
+    made.setStatus(ui.simState.dataset.state, ui.simStatus.textContent);
+    paintEditor();
+  }
+  function mountEditor() {
+    if (typeof document.createRange !== "function") return;      // CodeMirror needs a real document
+    import("/assets/lua/code-editor.js").then(({ createCodeEditor }) => putEditor(createCodeEditor)).catch(e => console.warn("kit: the code editor", e));
+  }
+  // A code that the page puts there: another history, as in a textarea
+  function showCode(code) {
+    ui.code.value = code;
+    codeTyped = false;
+    if (editor && editor.getValue() !== ui.code.value) editor.setValue(ui.code.value, { keepUndo: false });
   }
 
   // ---- the fields of a group (the simulator's, the measurement's): built, read into the file's units, written back ----
@@ -506,14 +602,14 @@ export function startKit(cfg) {
   // A code from an example, a file or the record, with its own knobs and settings: the three always go in together, so what the page shows is what a run takes.
   // The knobs on the page are the declarations of one code (knobsCode): of another one they go away now, and its own come when the engine has read them.
   function install(code, knobs, settings, from = null) {
-    ui.code.value = code; cleanCode = code; codeChanged();
+    showCode(code); cleanCode = code; codeChanged();
     showExample(exampleOf(code), from);
     touched.clear(); unused.clear();
     for (const [k, v] of Object.entries(knobs)) touched.set(k, v);
     simFields.write(settings);
     moved.run = false;
     for (const row of knobRows) paintKnob(row, true);
-    if (code !== knobsCode || knobRows.some(row => row.gone)) renderKnobs("", code);
+    if (code !== knobsCode || knobRows.some(row => row.gone)) { renderKnobs("", code); readCode = null; }
     knobsDue = true;
     simEdited();
   }
@@ -612,7 +708,7 @@ export function startKit(cfg) {
       row.range.value = at;                    // where the student has it: the place of the rounded value may be the one before, and an arrow key would not leave it
     }) });
     const enter = () => { setKnob(row, knobClamp(row.k, parseNumber(row.input.value))); paintKnob(row, true); };
-    row.input = textInput(id, { oninput: there(() => { row.editing = true; checkKnob(row); }), onfocus: () => { if (!row.error.hidden) inView(row); },
+    row.input = textInput(id, { oninput: there(() => { row.editing = true; typings++; checkKnob(row); }), onfocus: () => { if (!row.error.hidden) inView(row); },
       onblur: there(() => {
         // Retyping the original text has no change event. Keep that choice when the new declaration is still due.
         if (row.editing && knobsCode !== ui.code.value && !isBad(row)) enter();
@@ -720,17 +816,18 @@ export function startKit(cfg) {
   function knobsRead(reply, src, sent) {        // of the code on the page
     knobsDue = portsMoved();                       // the ports changed while a run was asked for: the code is read with them after it
     renderKnobs(reply.knobs, src, sent);
+    readCode = src;
     if (unread) simError(null);
     unread = false;
     paintMatch();
   }
   const luaWords = (lua, src, settings) => luaError(lua, { channels: cfg.channels, fs: FS, src, io: sim.io?.(settings) ?? null, ports: cfg.ports });
-  function errorOf(reply, src, settings) {      // { message, line } of a reply to a declaration or a run
+  function errorOf(reply, src, settings) {      // Lua errors can lack a line, for example when control is missing
     if (reply.refused !== undefined) return { message: reply.refused };
     if (reply.whole !== undefined) return { message: t("kit.err.knobwhole", reply.whole, text(MAX_WHOLE)) };
     if (reply.lua === undefined) return { message: failure(reply, SIM_MS) };
     const lua = luaWords(reply.lua, src, settings);
-    return { message: lua.text, line: lua.line };
+    return { message: lua.text, line: lua.line, lua: true };
   }
 
   function loadExample(id) {
@@ -806,7 +903,7 @@ export function startKit(cfg) {
         const why = errorOf(reply, job.code, job.settings), old = ui.code.value !== job.code;
         if (!old) knobsDue = portsMoved();                     // told here, but for ports that changed meanwhile
         unread = false;                                        // the message is of the run, and a reading of the code does not take it away
-        simError({ message: (old ? t("kit.lua.old") + "\n" : "") + why.message, line: old ? null : why.line, quiet: old || quiet || away() });
+        simError({ ...why, message: (old ? t("kit.lua.old") + "\n" : "") + why.message, line: old ? null : why.line, quiet: old || quiet || away() });
         setStatus("sim", reply.timeout ? "timeout" : "error", t("kit.state.error"));
         return false;
       }
@@ -831,6 +928,38 @@ export function startKit(cfg) {
     } finally { release(); }
   }
 
+  // ---- for what is outside the page (see the top) ----
+
+  // The values are the numbers in the knobs' fields, each in its knob's range, as takeTyped would enter them
+  function getLua() {
+    const src = ui.code.value, bad = badKnob();
+    if (src.length > LIMITS.code) throw new Error(t("kit.err.code", LIMITS.code));
+    if (bad) throw new Error(t("kit.err.range", bad.name, text(bad.k.min), text(bad.k.max)));
+    if (readCode !== src || knobsDue) throw new Error(LANG === "pt"
+      ? "Os knobs do código da aula ainda não foram lidos. Saia do campo do código ou rode o simulador da aula, corrija o erro que ele mostrar e tente de novo."
+      : "The knobs of the lesson's code have not been read yet. Leave the code field or run the lesson's simulator, fix any error it shows and try again.");
+    const expected = knobRows.map(row => ({ name: row.k.name, value: knobClamp(row.k, parseNumber(row.input.value)) }));
+    const reserved = expected.find(k => reservedKnob(k.name));
+    if (reserved) throw new Error(t("kit.err.knobname", reserved.name));
+    return { src, knobs: hostKnobs(expected.map(k => [k.name, k.value])), expected };
+  }
+  const revision = () => codeRev + moves + typings;
+
+  const shownRun = () => (current ? [current.view.raw, overlay?.view.raw ?? null] : null);
+  // The replay is told only of another run or overlay: a redraw for any other reason leaves it where the student has it
+  function replay() {
+    if (!player) return;
+    const [series, ghost] = shownRun() ?? [null, null];
+    if (series === replayed[0] && ghost === replayed[1]) return;
+    replayed = [series, ghost];
+    try { player.setRun(series, ghost); } catch (e) { console.warn("kit: the 3D replay", e); }
+  }
+  function mountReplay(root) {
+    import("./kit-3d-player.js")
+      .then(({ mountPlayer }) => { player = mountPlayer(root, { pt: LANG === "pt", module: MODULE }); replay(); })
+      .catch(e => console.warn("kit: the 3D replay", e));
+  }
+
   // The record in the page's units, by the signal's name
   function viewOf(reply) {
     const raw = sim.unpack(reply.samples, reply.n);
@@ -839,7 +968,7 @@ export function startKit(cfg) {
     const drawn = Object.fromEntries(Object.entries(data).map(([name, ys]) => [name, ys.map(v => (Math.abs(v) <= DRAWN ? v : NaN))]));
     const beyond = new Set(Object.keys(data).filter(name => data[name].some(v => Math.abs(v) > DRAWN)));
     // instants by a division, which gives the number nearest to them: 57 samples are 1.14 s, and 57·0.02 is 1.1400000000000001
-    return { t: Array.from(raw.t), data, drawn, beyond, n: reply.n, end: reply.n / FS, last: (reply.n - 1) / FS, step: reply.kStep !== null && reply.kStep < reply.n ? reply.kStep / FS : null, probeName: reply.probeName, probeNames: reply.probeNames ?? [], seen: new Set(Object.keys(data).filter(name => data[name].some(Number.isFinite))) };
+    return { raw, t: Array.from(raw.t), data, drawn, beyond, n: reply.n, end: reply.n / FS, last: (reply.n - 1) / FS, step: reply.kStep !== null && reply.kStep < reply.n ? reply.kStep / FS : null, probeName: reply.probeName, probeNames: reply.probeNames ?? [], seen: new Set(Object.keys(data).filter(name => data[name].some(Number.isFinite))) };
   }
   // A signal with no value in the run is in no chart, reading or list of peaks: the probe of any module and, with io, every signal, which may be another stage's
   const absent = (name, view) => (!!sim.io || name === "probe") && !view.seen.has(name);
@@ -934,6 +1063,7 @@ export function startKit(cfg) {
       charts.label(i, [...(each ? [title + ".", ...mine.map(s => told(view, s.name, traceLabel(s.name, view)))] : [main ? told(view, main, title) : only.length ? title + "." : title]), ...only].join(" "));
     });
     charts.render();
+    replay();
   }
 
   // Why a run has no readings of a step, or null: there is no step in it, or it stopped (or was asked to) too soon after it. counts: the run's own { n, kStep }, of a module with io;
@@ -1300,6 +1430,7 @@ export function startKit(cfg) {
     if (busy) { say("", t("kit.busy")); return; }
     if (rec.kind === "run") {
       if (ask && !mayReplace(codeEdited() ? [t("kit.log.replace", rec.label)] : [], rec.label)) return;
+      if (ask) expand("sim-box");
       install(rec.code, rec.knobs, rec.settings, rec.verdict ? t("kit.example.file") : t("kit.example.item", rec.label));   // a verdict: it came with a file
       // to the result, unless the student began something else meanwhile: the focus is somewhere else, or something changed, or a knob has a text of theirs
       const at = document.activeElement;
@@ -1307,6 +1438,7 @@ export function startKit(cfg) {
       return;
     }
     if (!rec.shown) { say("bad", t("kit.log.notmade")); return; }
+    if (ask) expand("f2-box");
     installTrial(rec);
     f2Edited();
     ui.model.checked = false;
@@ -1426,6 +1558,7 @@ export function startKit(cfg) {
       items.run = []; items.f2 = []; overlay = null; current = null; trial = null;
       for (const name of ["runList", "f2List"]) ui[name].replaceChildren();
       ui.simResults.hidden = ui.f2Results.hidden = true;
+      replay();
       for (const input of [ui.prediction, ui.f2Prediction, ui.runRecord.label, ui.f2Record.label]) input.value = "";
       showError("file", allInputs(), null); showError("sim", simInputs(), null); showError("f2", f2Inputs(), null);
       const from = (kind, x) => ({ kind, reply: null, shown: null, view: null, cited: data.transfer.cites.includes(x.label), verdict: { state: "pending" }, ...x });
@@ -1488,6 +1621,8 @@ export function startKit(cfg) {
   }
   let theme;                                                  // the screen's, while the paper is made (undefined: not printing)
   function beforePrint() {
+    // The plots need their width when common.js redraws them, even before print styles take effect.
+    document.getElementById("sim-box").classList.add("kit-print");
     fillSheet();
     ui.paperRun.textContent = t("kit.sheet.screen", current?.record?.label ?? t("kit.sheet.unrecorded"));
     ui.paperNotices?.replaceChildren(...(current && !current.record?.shown ? noticeLines(current.summary) : []));      // a recorded one has them in the record
@@ -1496,6 +1631,7 @@ export function startKit(cfg) {
     root.setAttribute("data-theme", "light");
   }
   function afterPrint() {
+    document.getElementById("sim-box").classList.remove("kit-print");
     if (theme === undefined) return;
     if (theme === null) document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", theme);
     theme = undefined;
@@ -1514,7 +1650,22 @@ export function startKit(cfg) {
 
   const simFields = fieldGroup("sim", cfg.fields, cfg.switches, sim, settingEdited);
   const f2Fields = fieldGroup("f2", cfg.f2.fields, cfg.f2.switches, measure, f2SettingEdited);
-  const section = (id, title, ...body) => el("section", { class: "kit-box", id, "aria-labelledby": id + "-h" }, el("h2", { id: id + "-h", text: title }), ...body);
+  // Keep the controls and plots mounted. Each heading independently toggles its own body.
+  const toggles = new Map();
+  function section(id, title, ...body) {
+    const toggle = button(title, () => toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true")), {
+      class: "kit-toggle", "aria-expanded": String(id === "sim-box"), "aria-controls": id + "-body",
+    });
+    toggles.set(id, toggle);
+    return el("section", { class: "kit-box kit-section", id, "aria-labelledby": id + "-h" },
+      el("h2", { id: id + "-h" }, toggle), el("div", { class: "kit-body", id: id + "-body" }, ...body));
+  }
+  function expand(id) { toggles.get(id).setAttribute("aria-expanded", "true"); }
+  function revealFragment() {
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    const box = target && target.closest(".kit-section");
+    if (box) { expand(box.id); target.scrollIntoView(); }
+  }
   const predictionField = (id, key) => field(id, t("kit.pred"), (ui[key] = area(id, 3, LIMITS.prediction, { "aria-describedby": id + "-hint" })), hint(id + "-hint", t("kit.pred.hint")));
 
   ui.example = el("select", { id: "example", onchange: () => chooseExample(ui.example.value) });
@@ -1544,7 +1695,7 @@ export function startKit(cfg) {
   ui.simReadouts = el("dl", { class: "kit-dl", id: "sim-readouts" });
   ui.simPrediction = el("p", { class: "kit-text", id: "sim-prediction-shown" });
   ui.simResults = el("div", { class: "kit-results", id: "sim-results", tabindex: "-1", role: "group", "aria-label": t("kit.h.results"), hidden: true },
-    (ui.simStale = el("p", { class: "kit-stale", text: t("kit.stale") })), el("p", { class: "kit-sub", text: t("kit.pred.fixed") }), ui.simPrediction,
+    (ui.simStale = el("p", { class: "kit-stale", text: t("kit.stale") })), (ui.slot = el("div")), el("p", { class: "kit-sub", text: t("kit.pred.fixed") }), ui.simPrediction,
     ...(sim.io ? [ui.simNotices = noticeBox()] : []),
     field("overlay", t("kit.overlay"), ui.overlay), (ui.paperRun = el("p", { class: "kit-paper" })), ...(sim.io ? [ui.paperNotices = el("div", { class: "kit-paper" })] : []), ui.charts,
     el("h3", { text: t("kit.h.readouts") }), ...(cfg.readoutsNote ? [hint("readouts-note", t(cfg.readoutsNote))] : []), ui.simReadouts,
@@ -1592,7 +1743,7 @@ export function startKit(cfg) {
   document.getElementById("kit").append(
     section("sim-box", t("kit.h.sim"),
       el("div", { class: "kit-row" }, field("example", t("kit.example"), ui.example), ui.restore), ui.exampleNote,
-      field("code", t("kit.code"), ui.code, hint("code-hint", t("kit.code.hint"))), ui.knobsBox, simFields.el, simFields.switches,
+      field("code", t("kit.code"), ui.code, (ui.codeHint = hint("code-hint", t("kit.code.hint")))), ui.knobsBox, simFields.el, simFields.switches,
       predictionField("prediction", "prediction"), el("div", { class: "runbar" }, ui.run, statusBox("sim")), errorBox("sim"), ui.simResults),
     section("f2-box", t("kit.h.f2"),
       el("p", { class: "kit-help", text: t(cfg.f2.note) }), f2Fields.el, cfg.f2.switches.length ? f2Fields.switches : null,
@@ -1615,4 +1766,18 @@ export function startKit(cfg) {
   renderChoices();
   paintRecord("run"); paintRecord("f2");
   loadExample(cfg.example);
+  mountEditor();
+  if (document.getElementById("kit").getAttribute("data-replay") !== null) {
+    const root = el("div");
+    ui.slot.append(root);
+    mountReplay(root);
+  }
+  revealFragment();
+  addEventListener("hashchange", revealFragment);
+  // Following the bench's link a second time does not change the fragment.
+  addEventListener("click", e => {
+    if (!location.hash || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest?.('a[href^="#"]')?.hash === location.hash) revealFragment();
+  });
+  return Object.freeze({ slot: ui.slot, shownRun, getLua, revision });
 }

@@ -1,0 +1,50 @@
+/* The scope of M5's live bench (m5-scope.js). Only site CSS variables; the colours of the traces are traces.css's. The classes are m5b-sc*: m5b-scope is the
+   bench's place for it and m5b-legend the bench's own legend (m5-bench.css). */
+.m5b-sc { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; color: var(--text); container-type: inline-size; }
+.m5b-sc [hidden] { display: none !important; }
+.m5b-sc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; font-size: 13px; }
+.m5b-sc-head label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; }
+.m5b-sc-head select { width: auto; min-height: 36px; }
+.m5b-sc-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.m5b-sc-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 14px; }
+.m5b-sc-chart { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m5b-sc-chart h3 { margin: 0; font-size: 12.5px; line-height: 16px; }
+.m5b-sc-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+.m5b-sc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.m5b-sc-legend i { flex: none; width: 20px; }
+.m5b-sc-line { border-top: 2px solid; }
+.m5b-sc-error, .m5b-sc-held { height: 10px; position: relative; }
+.m5b-sc-error::before, .m5b-sc-held::before { content: ""; position: absolute; inset: 0; background: var(--vout); opacity: .25; }
+.m5b-sc-held::before { background: var(--muted); opacity: .35; }
+/* margin-top: side by side, the two time axes stay level when one legend takes more lines */
+.m5b-sc-canvas { display: block; flex: none; width: 100%; min-width: 0; margin-top: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; }
+.m5b-sc-angle { height: 220px; }
+.m5b-sc-command { height: 170px; }
+
+.m5b-sc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.m5b-sc-stats div { padding: 4px 8px 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.m5b-sc-stats dt { font-size: 11.5px; line-height: 15px; color: var(--muted); overflow-wrap: anywhere; }
+.m5b-sc-stats dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.m5b-sc-note { margin: 0; max-width: 90ch; font-size: 12.5px; line-height: 17px; color: var(--muted); }
+
+.m5b-sc-more summary, .m5b-sc-changes summary { min-height: 36px; display: inline-flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--accent); }
+/* every change stays in the list, which scrolls */
+.m5b-sc-changes ol { max-height: 9.5em; overflow-y: auto; margin: 0; padding: 4px 8px; list-style: none; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; line-height: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.m5b-sc-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.m5b-sc-table th, .m5b-sc-table td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.m5b-sc-table th:first-child { width: 46%; text-align: left; }
+.m5b-sc-table thead th { color: var(--muted); font-weight: 600; }
+
+/* by the width of the scope, not of the window: the page decides how much of the panel it takes */
+@container (min-width: 900px) {
+  .m5b-sc-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m5b-sc-angle, .m5b-sc-command { height: 220px; }
+  .m5b-sc-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .m5b-sc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m5b-sc-angle { height: 200px; }
+  .m5b-sc-command { height: 160px; }
+}
+@media (pointer: coarse) { .m5b-sc-head select, .m5b-sc-more summary, .m5b-sc-changes summary { min-height: 44px; } }

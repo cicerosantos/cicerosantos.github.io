@@ -7,6 +7,7 @@ import { caseOf } from "./m9-sim.js";
 import { obsoleteGains, renewGains } from "./m9-engine.js";
 import { words } from "./m9-strings.js";
 import { partName, renderReport, renderStep } from "./m9-ui.js";
+import { closeReplays } from "./m9-charts.js";
 
 const lang = document.documentElement.lang.startsWith("pt") ? "pt" : "en";
 const tr = (en, pt) => lang === "pt" ? pt : en;
@@ -431,6 +432,7 @@ function landing() {
   const description = el("section", { class: "m9-map" }, el("h2", { text: tr("From a record to a prediction", "Do registro à previsão") }),
     path, p(tr("All runs use a simulated kit. Your work stays in this browser unless you download it.",
       "Todas as corridas usam um kit simulado. Seu trabalho fica neste navegador e você pode baixar uma cópia."), "m9-note"));
+  closeReplays();
   app.replaceChildren(el("div", { class: "m9-landing" }, el("div", { class: "m9-card" }, form), description));
   const list = casesList();
   if (list) app.append(list);
@@ -790,6 +792,7 @@ addEventListener("afterprint", () => $("m9-print").replaceChildren());
 
 function render(focus, navigate = false) {
   generation++;
+  closeReplays();
   const s = work, id = current, key = group(id), session = groups.indexOf(key), steps = stepsOf(s);
   const oldDetails = navigate ? [] : [...app.querySelectorAll("details[open][id]")].map(node => node.id);
   masthead(true);

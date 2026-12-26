@@ -1,0 +1,385 @@
+/* The panel of M5's live bench (m5-bench.js), inside a .kit-box of kit.css. Uses only site CSS variables. The transport is under the title; wide: the scene
+   and its numbers on the left, the operation column on the right and the charts across; narrow: one column, in the DOM's order (transport, scene, numbers,
+   controls, charts). On a PC, 1160 px and up, the last part of this sheet makes three columns. */
+.m5b { gap: 10px; }
+.m5b-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.m5b.kit-box .m5b-head h2 { font-size: 19px; }
+.m5b-head .mode-tag { white-space: normal; }
+.m5b-head .m5b-link { margin-left: auto; }
+.m5b-link { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
+
+.m5b-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "ops" "charts"; gap: 12px 16px; align-items: start; }
+.m5b-main { grid-area: main; }
+.m5b-ops { grid-area: ops; }
+.m5b-charts { grid-area: charts; }
+.m5b-main, .m5b-ops, .m5b-charts { min-width: 0; }
+.m5b-main, .m5b-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (min-width: 62.5em) {
+  .m5b-grid { grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); grid-template-areas: "main ops" "charts charts"; }
+}
+
+.m5b-runs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 12.5px; }
+.m5b-runs .m5b-check { margin-left: auto; }
+.m5b-a::before, .m5b-b::before { content: ""; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 3px solid var(--text); }
+.m5b-b::before { border-top: 3px dashed var(--margin); }
+.m5b-arrows { min-width: 0; }
+.m5b-arrows[open] { flex-basis: 100%; }
+.m5b .m5b-arrows summary { display: flex; align-items: center; gap: 4px; min-height: 40px; font-size: 12.5px; color: var(--accent); list-style: none; }
+.m5b-arrows summary::-webkit-details-marker { display: none; }
+.m5b-arrows summary::before { content: "▸"; }
+.m5b-arrows[open] summary::before { content: "▾"; }
+.m5b-arrows ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 4px 16px; margin: 0; padding: 0; list-style: none; line-height: 17px; color: var(--muted); }
+/* each key in the colour of what the scene draws */
+.m5b-arrows li { padding-left: 8px; border-left: 3px solid var(--line); }
+.m5b-arrows .m5b-k-thrust { border-color: var(--lg); }
+.m5b-arrows .m5b-k-weight { border-color: var(--muted); }
+.m5b-arrows .m5b-k-torque { border-color: var(--margin); }
+.m5b-arrows .m5b-k-speed { border-color: var(--il); }
+
+.m5b-btn { min-height: 40px; min-width: 0; padding: 4px 12px; font-size: 13.5px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.m5b-btn[aria-disabled="true"] { opacity: .45; cursor: default; border-color: var(--line); }
+.m5b-primary { min-height: 44px; min-width: 7.5em; font-size: 15px; font-weight: 650; background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.m5b-btn[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--accent); color: var(--selected-text); font-weight: 650; }
+
+/* the transport: the keys, the record's time line and clock, and what the bench is doing. scroll-margin: the site's header stays on top */
+.m5b-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; padding: 8px 10px 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; scroll-margin-top: 80px; }
+.m5b-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.m5b-timeline { display: flex; flex: 1 1 20rem; align-items: center; gap: 8px; min-width: 0; }
+.m5b-timeline input[type="range"] { flex: 1 1 60px; min-width: 0; min-height: 40px; margin: 0; accent-color: var(--accent); }
+.m5b-clock { flex: none; min-width: 9.5em; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); text-align: right; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.m5b-timeline select { flex: none; width: 5.5em; min-height: 40px; }
+.m5b-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.m5b-status { flex-basis: 100%; margin: 0; min-height: 18px; font-size: 12.5px; line-height: 18px; color: var(--muted); }
+
+/* the sample on screen, one strip of an instrument */
+.m5b-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 1px; margin: 0; overflow: hidden; background: var(--line); border: 1px solid var(--line); border-radius: 8px; }
+.m5b-num { min-width: 0; padding: 4px 8px; background: var(--bg); }
+.m5b-num dt { font-size: 11.5px; line-height: 15px; color: var(--muted); overflow-wrap: anywhere; }
+.m5b-num dd { margin: 0; font-size: 16px; font-weight: 650; line-height: 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.m5b-wide dd { font-size: 12.5px; line-height: 16px; padding-top: 3px; }
+.m5b-num dd.m5b-alert { color: var(--bad); }
+
+.m5b-box { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 8px 12px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+/* a fieldset and a details do not take flex everywhere: they stack by margins */
+fieldset.m5b-box, details.m5b-box { display: block; }
+fieldset.m5b-box > :not(legend), details.m5b-box > :not(summary) { margin-top: 8px; }
+.m5b-box legend, .m5b-modes legend { padding: 0 4px; font-size: 12.5px; color: var(--muted); }
+.m5b summary { min-height: 40px; cursor: pointer; font-size: 13.5px; }
+.m5b-box > summary { padding: 4px 0; }
+.m5b-box > summary b { font-weight: 650; }
+.m5b-now { display: block; padding-left: 14px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* the three modes, one segmented control over radios */
+.m5b-modes { display: flex; flex-wrap: wrap; margin: 0; padding: 0; border: 0; min-width: 0; }
+.m5b-modes legend { padding: 0 0 4px; }
+.m5b-modes label { position: relative; flex: 1 1 5.5rem; display: flex; }
+.m5b-modes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.m5b-modes span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 8px; border: 1px solid var(--field-border); font-size: 13.5px; text-align: center; cursor: pointer; }
+.m5b-modes label:first-of-type span { border-radius: 8px 0 0 8px; }
+.m5b-modes label:last-of-type span { border-radius: 0 8px 8px 0; }
+.m5b-modes input:checked + span { background: var(--selected-bg); color: var(--selected-text); border-color: var(--accent); font-weight: 700; }
+.m5b-modes input:disabled + span { cursor: default; }
+.m5b-modes input:disabled:not(:checked) + span { opacity: .45; }
+.m5b-modes input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.m5b-slider { display: flex; flex-direction: column; min-width: 0; }
+.m5b-slider-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+.m5b-slider-top label { font-size: 12.5px; color: var(--muted); }
+.m5b-slider-top output { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.m5b-slider input { width: 100%; min-height: 36px; margin: 0; accent-color: var(--accent); }
+.m5b-quick .m5b-btn { flex: 1 1 4rem; }
+.m5b-pair { display: flex; flex-wrap: wrap; gap: 6px; }
+.m5b-pair .m5b-btn { flex: 1 1 6.5rem; }
+.m5b-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 8px 12px; }
+.m5b input[type="number"] { font: inherit; font-size: 14px; width: 100%; min-width: 0; min-height: 40px; padding: 4px 10px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--panel); color: var(--text); }
+.m5b .kit-note { font-size: 12.5px; }
+
+.m5b-challenges > p { margin: 0; }
+.m5b-challenge { min-width: 0; padding: 0 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.m5b-challenge > summary { padding: 10px 0; font-weight: 600; }
+.m5b-challenge[open] { padding-bottom: 10px; }
+.m5b-challenge > p, .m5b-hint p { margin: 0 0 8px; max-width: 80ch; font-size: 13.5px; }
+.m5b-challenge .kit-field textarea { max-width: 40rem; }
+.m5b-hint > summary { padding: 10px 0; color: var(--accent); }
+
+/* narrow: the keys in three columns over the time line; the arm's state on a line of its own under the four numbers */
+@media (max-width: 640px) {
+  .m5b-transport { padding: 6px 6px 4px; }
+  .m5b-keys { display: grid; flex: 1 1 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .m5b-keys .m5b-btn { padding: 4px 4px; }
+  .m5b-keys .m5b-primary { min-width: 0; }
+  .m5b-timeline { flex-basis: 100%; }
+  .m5b-clock { min-width: 8.5em; padding: 4px 6px; font-size: 13px; }
+  .m5b-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .m5b-num { padding: 3px 6px; }
+  .m5b-num dd { font-size: 15px; }
+  .m5b-wide { display: flex; grid-column: 1 / -1; align-items: baseline; gap: 8px; }
+  .m5b-wide dd { padding-top: 0; }
+}
+@media (max-width: 359px) {
+  .m5b-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m5b-keys .m5b-btn { padding: 4px 2px; font-size: 12.5px; }
+  .m5b-clock { min-width: 0; }
+}
+@media (pointer: coarse) { .m5b-btn, .m5b .m5b-arrows summary, .m5b summary, .m5b .sw, .m5b-timeline input[type="range"], .m5b-timeline select, .m5b-slider input { min-height: 44px; } }
+@media print { .m5b.kit-box { display: none; } }
+
+/* ==== PC, 1160 px and up ====
+   Columns: plant | two charts stacked | controls; the transport across, above them. Goal: what is operated and watched fits in 640 px from #live-bench, with no
+   zoom or scale. Every selector here carries #live-bench, which only M5's page has: the id also wins over m5-scope.css and kit-3d.css without counting on the
+   order of the sheets. A canvas height only changes along with the column's width, since m5-scope.js redraws on a change of width, not of height alone. */
+
+/* #live-bench also before the bench is mounted: an address that ends in it stays put, and on narrow screens the room is already taken */
+@media screen { :root:has(#live-bench:target) { overflow-anchor: none; } }
+@media screen and (max-width: 1159px) {
+  /* Keep the return link just above the bench clear of the sticky header. */
+  #live-bench { scroll-margin-top: 20px; }
+  #live-bench:empty { min-height: 640px; }
+}
+
+@media screen and (min-width: 1160px) {
+  /* ---- if it gets too tall, lower these three first ---- */
+  #live-bench.m5b { --m5p-stage: 350px; --m5p-angle: 204px; --m5p-command: 164px; }
+
+  /* ---- page: the site's header leaves with the scroll, and the bench takes the window (1900 px at most; 16 px a side covers the scrollbar) ---- */
+  :root:has(#live-bench), :root:has(#live-bench):has(.side .resume) { scroll-padding-top: 0; }
+  :root:has(#live-bench.m5b) .side { position: relative; }
+  #live-bench { margin-top: 14px; min-height: 640px; }
+  #live-bench.m5b { margin-inline: max(calc(50% - 50vw + 16px), calc(50% - 950px)); gap: 8px; padding: 8px 10px 12px; scroll-margin-top: 0; }
+
+  #live-bench .m5b-head { gap: 4px 12px; }
+  #live-bench .m5b-head h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; letter-spacing: -.01em; }
+  #live-bench .m5b-head h2::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--il); }
+  #live-bench .m5b-head .mode-tag { min-height: 24px; font-size: 11.5px; }
+  #live-bench .m5b-head .m5b-link { min-height: 28px; }
+
+  /* ---- transport: keys on the left, the time line over what the bench is doing on the right ---- */
+  #live-bench .m5b-transport { display: grid; grid-template-columns: auto minmax(280px, 1fr); grid-template-areas: "keys time" "keys status";
+    align-content: center; align-items: center; gap: 0 18px; padding: 4px 8px; background: var(--bg); border-radius: 10px; scroll-margin-top: 8px; }
+  #live-bench .m5b-keys { grid-area: keys; gap: 4px; }
+  #live-bench .m5b-timeline { grid-area: time; }
+  #live-bench .m5b-status { grid-area: status; min-height: 16px; font-size: 11.5px; line-height: 16px; }
+  #live-bench .m5b-timeline input[type="range"] { min-height: 28px; }
+  #live-bench .m5b-timeline select { min-height: 28px; height: 28px; padding-block: 0; }
+  #live-bench .m5b-clock { padding: 2px 8px; font-size: 13px; line-height: 20px; }
+
+  /* ---- buttons: secondary on the panel's colour, one primary; the states are said again, this part being more specific than theirs ---- */
+  #live-bench .m5b-btn { min-height: 34px; padding: 3px 10px; font-size: 12.5px; line-height: 16px; border-radius: 7px; background: var(--panel); }
+  #live-bench .m5b-btn:hover { border-color: var(--accent); }
+  #live-bench .m5b-btn[aria-disabled="true"] { border-color: var(--line); }
+  #live-bench .m5b-btn[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--accent); color: var(--selected-text); box-shadow: inset 0 0 0 1px var(--accent); }
+  #live-bench .m5b-btn.m5b-primary { min-width: 7em; min-height: 40px; font-size: 14px; background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  #live-bench .m5b-btn.m5b-primary[aria-disabled="true"] { border-color: var(--line); }
+  #live-bench .m5b-keys .m5b-btn { white-space: nowrap; }
+
+  /* ---- the three columns. The DOM's order stays: plant, controls, charts ---- */
+  #live-bench .m5b-grid { grid-template-columns: minmax(350px, .8fr) minmax(0, 1fr) clamp(315px, 25vw, 370px); grid-template-areas: "main charts ops"; gap: 10px; }
+
+  /* plant: readings, scene, camera, legend */
+  #live-bench .m5b-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #live-bench .b3d-bench { gap: 4px; }
+  #live-bench .b3d-stage { height: var(--m5p-stage); border-radius: 10px; }
+  #live-bench .b3d-bar { gap: 4px 8px; }
+  #live-bench .b3d-group { gap: 2px; }
+  #live-bench .b3d-button { min-width: 30px; min-height: 30px; padding: 2px 5px; font-size: 12px; font-weight: 550; background: var(--bg); border-color: var(--line); }
+  #live-bench .b3d-button:hover { border-color: var(--accent); color: var(--selected-text); }
+  #live-bench .b3d-button[aria-pressed="true"] { background: var(--selected-bg); border-color: var(--accent); }
+  #live-bench .m5b-runs { gap: 0 14px; font-size: 12px; }
+  #live-bench .m5b-runs .m5b-check, #live-bench .m5b-arrows summary { min-height: 28px; font-size: 12px; }
+  #live-bench .m5b-numbers { grid-row: 1; grid-template-columns: 1fr 1fr .95fr 1.15fr 1.3fr; background: var(--line); border-radius: 8px; }
+  #live-bench .m5b-num { padding: 3px 6px; background: var(--bg); }
+  #live-bench .m5b-num dt { font-size: 11px; line-height: 14px; }
+  #live-bench .m5b-num dd { font-size: 15px; line-height: 20px; }
+  #live-bench .m5b-num.m5b-wide dd { font-size: 11.5px; line-height: 14px; }
+  #live-bench #m5b-n-theta { color: var(--vout); }
+  #live-bench #m5b-n-u { color: var(--lg); }
+
+  /* charts: stacked, each name on the line of its legend. #m5b-scope keeps its box and its width */
+  #live-bench #m5b-scope { gap: 6px; }
+  #live-bench .m5b-sc-head { min-height: 28px; font-size: 12px; }
+  #live-bench .m5b-sc-head select { min-height: 28px; height: 28px; padding-block: 0; font-size: 12px; }
+  #live-bench .m5b-sc-time { font-size: 15px; font-weight: 700; }
+  #live-bench .m5b-sc-charts { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  #live-bench .m5b-sc-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "title legend" "plot plot"; align-items: end; gap: 3px 10px; }
+  #live-bench .m5b-sc-chart h3 { grid-area: title; margin: 0; padding-left: 7px; border-left: 3px solid var(--vout); font-size: 12.5px; font-weight: 700; line-height: 16px; }
+  #live-bench .m5b-sc-chart:has(.m5b-sc-command) h3 { border-left-color: var(--lg); }
+  #live-bench .m5b-sc-legend { grid-area: legend; justify-content: flex-end; gap: 0 10px; font-size: 11.5px; }
+  #live-bench .m5b-sc-canvas { grid-area: plot; }
+  #live-bench .m5b-sc-angle { height: var(--m5p-angle); }
+  #live-bench .m5b-sc-command { height: var(--m5p-command); }
+  #live-bench .m5b-sc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 4px; }
+
+  /* ---- the control panel ---- */
+  #live-bench #m5b-controls { gap: 5px; }
+  #live-bench .m5b-box { gap: 4px; padding: 5px 9px 7px; border-radius: 8px; }
+  #live-bench fieldset.m5b-box > :not(legend), #live-bench details.m5b-box > :not(summary) { margin-top: 4px; }
+  #live-bench .m5b-box legend, #live-bench .m5b-modes legend { font-size: 10.5px; font-weight: 700; line-height: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  #live-bench .m5b-modes legend { padding: 0 0 2px; }
+  #live-bench .m5b-modes span { min-height: 32px; font-size: 12.5px; background: var(--panel); }
+  #live-bench .m5b-modes input:checked + span { background: var(--selected-bg); box-shadow: inset 0 -3px var(--accent); }
+  #live-bench #m5b-controls .kit-hint { font-size: 11px; line-height: 14px; }
+
+  #live-bench .m5b-slider-top label { font-size: 11.5px; line-height: 15px; }
+  #live-bench .m5b-slider-top output { font-size: 13px; line-height: 15px; }
+  #live-bench .m5b-box .m5b-slider-top output { font-variant-numeric: tabular-nums; color: var(--selected-text); }
+  #live-bench .m5b-slider-top:has(label[for="m5b-push"]) { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  #live-bench .m5b-slider input { min-height: 28px; }
+  #live-bench .m5b-slider input:focus-visible { outline-offset: 0; }
+  /* the cursor says which sliders move. :has(#m5b-repeat), always there, only raises the first rule; :enabled keeps it off a locked slider */
+  #live-bench #m5b-controls:has(#m5b-repeat) .m5b-slider input:enabled { cursor: pointer; }
+  #live-bench #m5b-controls .m5b-slider input:disabled { cursor: default; }
+  /* one line: name, track, value */
+  #live-bench .m5b-slider:has(#m5b-ref, #m5b-command, #m5b-angle, #m5b-kp, #m5b-ki, #m5b-kd) { display: grid; grid-template-columns: 84px minmax(0, 1fr) 42px; align-items: center; column-gap: 8px; }
+  #live-bench .m5b-slider:has(#m5b-ref, #m5b-command, #m5b-angle, #m5b-kp, #m5b-ki, #m5b-kd) > .m5b-slider-top { display: contents; }
+  #live-bench .m5b-slider:has(#m5b-ref, #m5b-command, #m5b-angle, #m5b-kp, #m5b-ki, #m5b-kd) label { grid-column: 1; grid-row: 1; }
+  #live-bench .m5b-slider:has(#m5b-ref, #m5b-command, #m5b-angle, #m5b-kp, #m5b-ki, #m5b-kd) input { grid-column: 2; grid-row: 1; min-width: 0; }
+  #live-bench .m5b-slider:has(#m5b-ref, #m5b-command, #m5b-angle, #m5b-kp, #m5b-ki, #m5b-kd) output { grid-column: 3; grid-row: 1; text-align: right; }
+
+  #live-bench .m5b-quick { gap: 4px; }
+  #live-bench .m5b-quick .m5b-btn { min-height: 28px; }
+  #live-bench #m5b-controls .m5b-pair { display: grid; grid-template-columns: 1fr 1fr 1.38fr; gap: 4px; }
+  #live-bench .m5b-pair .m5b-btn { padding-inline: 4px; }
+  #live-bench #m5b-hold { font-weight: 650; border-width: 2px; }
+  #live-bench .m5b-check { min-height: 26px; font-size: 12px; }
+
+  #live-bench .m5b-box > summary { min-height: 30px; padding: 0; line-height: 17px; font-size: 12.5px; }
+  #live-bench .m5b-box > summary b { font-weight: 700; }
+  #live-bench .m5b-now { padding-left: 0; font-size: 11px; line-height: 14px; }
+  #live-bench #m5b-gains { border-left: 3px solid var(--accent); }
+  #live-bench #m5b-gains[open] summary { min-height: 20px; }
+  #live-bench #m5b-gains[open] .m5b-now { display: none; }
+  #live-bench #m5b-gains .m5b-slider-top label { color: var(--text); font-size: 12px; }
+}
+
+/* wider: more instrument, less empty room. By width only, for the canvases (see the top) */
+@media screen and (min-width: 1400px) {
+  #live-bench.m5b { --m5p-stage: 390px; --m5p-angle: 230px; --m5p-command: 185px; }
+}
+@media screen and (min-width: 1700px) {
+  #live-bench.m5b { --m5p-stage: 470px; --m5p-angle: 270px; --m5p-command: 225px; }
+}
+
+/* a finger on a wide screen: the targets go back to 44 px, and the 640 px goal is given up */
+@media screen and (min-width: 1160px) and (pointer: coarse) {
+  #live-bench #m5b-gains[open] summary, #live-bench .m5b-head .m5b-link,
+  #live-bench .m5b-btn, #live-bench .m5b-btn.m5b-primary, #live-bench .b3d-button, #live-bench .m5b-runs .m5b-check, #live-bench .m5b-arrows summary,
+  #live-bench .m5b-box > summary, #live-bench .m5b-check, #live-bench .m5b-timeline input[type="range"], #live-bench .m5b-slider input,
+  #live-bench .m5b-modes span, #live-bench .m5b-quick .m5b-btn { min-height: 44px; }
+  #live-bench .m5b-timeline select, #live-bench .m5b-sc-head select { min-height: 44px; height: 44px; }
+  #live-bench .b3d-button { min-width: 44px; }
+}
+
+/* a mouse: the transport's keys and the ready targets answer to it. The heights stay; the keys grow by about 20 px */
+@media screen and (min-width: 1160px) and (hover: hover) and (pointer: fine) {
+  #live-bench .m5b-keys .m5b-btn { position: relative; padding-inline: 9px; }
+  #live-bench .m5b-keys .m5b-btn:hover:not([aria-disabled="true"], .m5b-primary) { z-index: 1; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+  #live-bench .m5b-keys .m5b-btn:active:not([aria-disabled="true"], .m5b-primary) { background: var(--selected-bg); box-shadow: inset 0 1px 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  /* the one primary: words only, since they change from Start to Pause to Continue */
+  #live-bench .m5b-keys .m5b-primary { margin-right: 6px; font-weight: 700; }
+  #live-bench .m5b-keys .m5b-primary:not([aria-disabled="true"]) { box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 35%, transparent); }
+  #live-bench .m5b-keys .m5b-primary:hover:not([aria-disabled="true"]) { filter: brightness(1.12); }
+  #live-bench .m5b-keys .m5b-primary:active:not([aria-disabled="true"]) { filter: brightness(.88); box-shadow: none; }
+
+  /* one sample back and forward: a single control in two halves (the margin takes the 4 px gap and one border) */
+  #live-bench #m5b-back { border-radius: 7px 0 0 7px; }
+  #live-bench #m5b-step { margin-left: -5px; border-radius: 0 7px 7px 0; }
+
+  /* reset clears the record: away from the navigation and from B, between two rules */
+  #live-bench #m5b-reset { margin-inline: 9px; }
+  #live-bench #m5b-reset::before, #live-bench #m5b-reset::after { content: ""; position: absolute; top: 6px; bottom: 6px; left: -8px; border-left: 1px solid var(--field-border); }
+  #live-bench #m5b-reset::after { left: auto; right: -8px; }
+
+  /* Keep as B: a bookmark drawn here, in the text's colour */
+  #live-bench #m5b-keep::before { content: ""; display: inline-block; width: 8px; height: 11px; margin-right: 6px; vertical-align: -1px; background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
+  /* Discard B: quiet, an ordinary action, no warning colour */
+  #live-bench #m5b-drop { background: transparent; border-color: transparent; color: var(--muted); }
+  #live-bench #m5b-drop:hover { border-color: var(--line); color: var(--text); }
+  #live-bench #m5b-drop:active { background: var(--selected-bg); }
+
+  /* ready targets: three quiet chips */
+  #live-bench .m5b-quick { gap: 6px; }
+  #live-bench .m5b-quick .m5b-btn { border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #live-bench .m5b-quick .m5b-btn:hover:not([aria-disabled="true"]) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
+  #live-bench .m5b-quick .m5b-btn:active:not([aria-disabled="true"]) { background: var(--selected-bg); color: var(--selected-text); }
+
+  #live-bench :is(.m5b-keys, .m5b-quick) .m5b-btn:focus-visible { z-index: 2; outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+/* a fine pointer: tighter targets, a stage that follows the window's height, and the colour of each control's signal */
+@media screen and (min-width: 1160px) and (pointer: fine) {
+  #live-bench.m5b { --m5p-stage: clamp(280px, calc(100dvh - 319px), 510px); }
+
+  #live-bench .m5b-keys .m5b-btn:not(.m5b-primary) { border-color: color-mix(in srgb, var(--field-border) 52%, var(--panel)); font-weight: 550; }
+  #live-bench .m5b-keys .m5b-btn:not([aria-disabled="true"]):hover { border-color: var(--accent); }
+  #live-bench .m5b-keys:has(#m5b-live:not([hidden])) .m5b-btn { padding-inline: 5px; }
+  #live-bench .m5b-btn[aria-disabled="true"] { opacity: .61; }
+  #live-bench #m5b-keep:not([aria-disabled="true"]) { color: var(--selected-text); background: var(--selected-bg); border-color: transparent; }
+
+  #live-bench .b3d-bar { gap: 4px; }
+  #live-bench .b3d-button { min-width: 28px; padding-inline: 4px; font-weight: 500; }
+  #live-bench #m5b-view .b3d-stage { background-color: var(--bg); }
+  #live-bench .m5b-arrows summary, #live-bench .m5b-runs .m5b-check { min-height: 26px; }
+  #live-bench .m5b-numbers { grid-template-columns: .9fr 1fr .95fr 1.26fr 1.3fr; }
+  #live-bench .m5b-sc-time { font-size: 13px; font-weight: 550; color: var(--muted); }
+
+  #live-bench .m5b-modes input:disabled:not(:checked) + span { opacity: .67; }
+  #live-bench .m5b-quick .m5b-btn { border-color: color-mix(in srgb, var(--field-border) 40%, var(--panel)); background: var(--panel); }
+  #live-bench .m5b-pair .m5b-btn { border-color: color-mix(in srgb, var(--field-border) 75%, var(--panel)); font-weight: 600; }
+  #live-bench .m5b-pair .m5b-btn:hover:not([aria-disabled="true"]) { color: var(--selected-text); border-color: var(--accent); background: var(--selected-bg); }
+  #live-bench #m5b-hold { border-width: 1px; }
+  #live-bench #m5b-hold[aria-pressed="true"] { color: var(--il); border-color: var(--il); box-shadow: inset 0 0 0 1px var(--il); }
+  #live-bench .m5b-check:has(#m5b-repeat) { font-size: 11.5px; line-height: 15px; }
+
+  #live-bench #m5b-gains { background: color-mix(in srgb, var(--selected-bg) 32%, var(--panel)); }
+  #live-bench #m5b-gains .m5b-slider, #live-bench .m5b-slider:has(#m5b-ref) { grid-template-columns: 98px minmax(0, 1fr) 44px; }
+  #live-bench #m5b-gains .m5b-slider-top output { background: var(--selected-bg); border-radius: 4px; padding-block: 3px; text-align: center; }
+  #live-bench .m5b-slider-top label { font-weight: 550; }
+  #live-bench .m5b-slider:has(#m5b-push) .m5b-slider-top label { text-wrap: balance; }
+  #live-bench .m5b-slider input { accent-color: var(--vout); }
+  #live-bench #m5b-command, #live-bench #m5b-anti { accent-color: var(--lg); }
+  #live-bench #m5b-push, #live-bench #m5b-angle { accent-color: var(--il); }
+}
+
+/* a low window */
+@media screen and (min-width: 1160px) and (max-height: 690px) and (pointer: fine) {
+  #live-bench #m5b-controls .m5b-box { padding-block: 3px 4px; }
+  #live-bench .m5b-box:has(#m5b-push) > :not(legend) { margin-top: 2px; }
+  #live-bench .m5b-slider input { min-height: 25px; }
+  #live-bench #m5b-controls .m5b-pair button { padding: 2px; font-size: 12px; }
+  #live-bench .m5b-sc-stats { margin-top: 0; }
+}
+
+/* room to spare both ways */
+@media screen and (min-width: 1380px) and (min-height: 760px) and (pointer: fine) {
+  #live-bench.m5b { --m5p-stage: clamp(370px, calc(100dvh - 360px), 520px); padding: 12px 16px; }
+  #live-bench .m5b-grid { grid-template-columns: minmax(400px, .84fr) minmax(0, 1fr) clamp(350px, 25vw, 415px); gap: 16px; }
+  #live-bench .m5b-head h2 { font-size: 19px; }
+  #live-bench .m5b-main, #live-bench #m5b-controls { gap: 8px; }
+  #live-bench .m5b-box { padding: 8px 12px; }
+  #live-bench .m5b-num { padding: 6px 8px; }
+  #live-bench .m5b-num dd { font-size: 17px; }
+  #live-bench .m5b-btn, #live-bench .m5b-modes span { min-height: 36px; font-size: 13px; }
+  #live-bench .m5b-modes span { font-weight: 600; }
+  #live-bench .b3d-button { min-width: 34px; min-height: 34px; padding-inline: 7px; }
+  #live-bench .m5b-sc-chart h3, #live-bench .m5b-slider-top label, #live-bench .m5b-box > summary { font-size: 13px; }
+  #live-bench .m5b-slider-top output { font-size: 14px; }
+  #live-bench #m5b-controls .kit-hint, #live-bench .m5b-num dt, #live-bench .m5b-sc-legend, #live-bench .m5b-status { font-size: 12px; line-height: 16px; }
+}
+
+/* the narrowest of the three columns */
+@media screen and (min-width: 1160px) and (max-width: 1240px) and (pointer: fine) {
+  #live-bench .m5b-transport { grid-template-columns: auto minmax(254px, 1fr); column-gap: 9px; }
+  #live-bench .m5b-keys:has(#m5b-live:not([hidden])) .m5b-btn { padding-inline: 4px; font-size: 12px; }
+  #live-bench .m5b-keys .m5b-primary { min-width: 6.5em; }
+  #live-bench .m5b-num { padding-inline: 4px; }
+  #live-bench #m5b-controls { gap: 4px; }
+  #live-bench .m5b-check:has(#m5b-repeat) { font-size: 11px; }
+}
+
+/* a wide and low window: the columns change along with the heights, so the charts are drawn again */
+@media screen and (min-width: 1700px) and (max-height: 710px) {
+  #live-bench.m5b { --m5p-angle: 215px; --m5p-command: 170px; }
+  #live-bench .m5b-grid { grid-template-columns: minmax(350px, .84fr) minmax(0, 1fr) 370px; }
+}

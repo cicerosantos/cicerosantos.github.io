@@ -13,6 +13,18 @@
 .kit-box h2, .kit-box h3, .kit-box h4 { margin: 0; }
 .kit-box h3 { font-size: 15px; margin-top: 6px; }
 .kit-box h4 { font-size: 14px; }
+.kit-section { gap: 0; padding: 0; }
+.kit-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px;
+  padding: 10px 18px 10px 14px; border: 0; border-radius: 11px; background: none; font: inherit; text-align: left; }
+.kit-toggle::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  color: var(--selected-text); transform: rotate(-45deg); }
+.kit-toggle[aria-expanded="true"]::after { transform: translateY(-2px) rotate(45deg); }
+.kit-toggle:hover, .kit-toggle:focus-visible { background: var(--selected-bg); color: var(--selected-text); }
+.kit-toggle:focus-visible { outline-offset: -2px; }
+.kit-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+@media screen {
+  .kit-section:not(.kit-print):has(> h2 > .kit-toggle[aria-expanded="false"]) > .kit-body { display: none; }
+}
 .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px 12px; align-items: end; }
 .kit-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .kit-field label { color: var(--muted); font-size: 12.5px; line-height: 16px; }
@@ -22,6 +34,10 @@
 .kit-box [aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
 /* the line's 19 px is the one kit-page.js scrolls by to reach a line */
 .kit-field textarea.kit-code { font: 13px/19px ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; white-space: pre; overflow-x: auto; }
+/* the labs' editor (assets/lua/code-editor.css), in the textarea's place once it is loaded: the invalid mark goes around the whole box */
+.kit-editor { height: 420px; min-height: 200px; resize: vertical; overflow: hidden; border: 1px solid var(--field-border); border-radius: 8px; }
+.kit-editor:has([aria-invalid="true"]) { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.kit-box .kit-editor [aria-invalid="true"] { box-shadow: none; }
 .kit-hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
 .kit-help { margin: 0; max-width: 90ch; font-size: 13px; line-height: 18px; color: var(--muted); }
 .kit-note { margin: 0; max-width: 90ch; padding-left: 8px; border-left: 3px solid var(--margin); font-size: 13px; line-height: 18px; }
@@ -121,10 +137,10 @@
 
 /* On paper: the title, the charts that are on the screen and the record as text (.kit-sheet) */
 @media print {
-  .side, .page > header > :not(h1), #f2-box, #delivery-box, #sim-box > :not(#sim-results), #sim-results > :not(.kit-paper):not(.kit-charts), .w-ymode { display: none !important; }
+  .side, .page > header > :not(h1), #f2-box, #delivery-box, #sim-box > h2, #sim-box-body > :not(#sim-results), #sim-results > :not(.kit-paper):not(.kit-charts), .w-ymode { display: none !important; }
   .layout { display: block; }
   .kit-page { max-width: none; margin: 0; padding: 0; }
-  .kit-box, .kit-results { border: 0; padding: 0; background: none; }
+  .kit-box, .kit-body, .kit-results { border: 0; padding: 0; background: none; }
   .kit-paper { display: block; margin: 0; font-size: 13px; }
   .kit-results.outdated > .kit-charts { opacity: 1; }
   .kit-chart { break-inside: avoid; }

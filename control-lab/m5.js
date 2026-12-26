@@ -1,16 +1,19 @@
-// The page of M5, "the aeropendulum" (/control-lab/aeropendulum/): its configuration of kit-page.js, which is the page. The fields' limits are in the units of
-// the files (rad); the page shows degrees. Nothing here is a number of the plant: they are read from m5-plant.js.
+// The page of M5, "the aeropendulum" (/control-lab/aeropendulum/): its configuration of kit-page.js, which is the page, and the mounting of the live bench
+// (m5-bench.js) above it. The fields' limits are in the units of the files (rad); the page shows degrees. Nothing here is a number of the plant: they are read
+// from m5-plant.js.
 import * as sim from "./m5-sim.js";
 import * as measure from "./m5-measure.js";
 import * as delivery from "./m5-delivery.js";
 import { PARAMS, MAX_ESTIMATOR, RAD } from "./m5-plant.js";
 import { startKit } from "./kit-page.js";
+import { LANG } from "/assets/pcl/i18n.js";
+import { el } from "/assets/notes/widgets/common.js";
 
 const ANY_SEED = sim.LIMITS.seed;
 const SWITCHES = [["deadzone", "m5.sw.deadzone"], ["saturation", "m5.sw.saturation"], ["quantizer", "m5.sw.quantizer"], ["noise", "m5.sw.noise"]];
 const SHEET = ["u0", "k_local", "asym", "half_ratio", "period", "f90", "g90", "ki_lim"];
 
-startKit({
+const kit = startKit({
   module: sim.MODULE, sim, measure, delivery, example: "open-loop", channels: "m5.channels",
   paths: { sim: "/control-lab/m5-sim.js", measure: "/control-lab/m5-measure.js", delivery: "/control-lab/m5-delivery.js" },
   params: { list: PARAMS, text: "m5.p." }, notes: { scheduled: "m5.ex.scheduled" }, titles: { "open-loop": "m5.ex.openLoop" },
@@ -66,4 +69,23 @@ startKit({
     columns: [{ key: "amp", label: "m5.f2.col.amp", unit: "deg" }, { key: "swing", label: "m5.f2.col.swing", unit: "deg" }, { key: "counts", label: "m5.f2.col.counts", unit: "none" }, { key: "uAmp", label: "kit.f2.col.uAmp", unit: "u" }],
   },
   worksheet: [15, 60].map(angle => ({ title: `m5.ws.at${angle}`, fields: SHEET.map(id => ({ id: `${id}_${angle}`, label: `m5.ws.${id}` })) })),
+});
+
+// The live bench, loaded apart from the page: if it does not load, the simulator, the record and the file work as before, and the bench's place says so.
+// The button that shows the lesson's run on the bench is in the result only once the bench is there.
+const pt = LANG === "pt", place = document.getElementById("live-bench"), summary = document.getElementById("m5b-static-summary");
+if (summary) summary.textContent = pt ? "Diagrama estático" : "Static diagram";
+if (place) import("./m5-bench.js").then(({ mountBench }) => {
+  const bench = mountBench(place, { pt, getLua: kit.getLua, revision: kit.revision });
+  kit.slot.append(el("button", { type: "button", class: "quiet", id: "m5b-view-run", text: pt ? "Ver na bancada" : "View on the bench", onclick: () => {
+    const run = kit.shownRun();
+    if (!run) return;
+    bench.showRun(...run);
+    place.scrollIntoView({ block: "start" });
+    place.focus({ preventScroll: true });
+  } }));
+}).catch(e => {
+  console.warn("m5: the live bench", e);
+  place.append(el("p", { class: "kit-note", role: "status", text: pt ? "A bancada ao vivo não carregou. O simulador abaixo funciona normalmente."
+    : "The live bench did not load. The simulator below works as usual." }));
 });

@@ -77,6 +77,315 @@
   if (title && !personalHome) document.title = (about ? text("About", "Sobre") : title.textContent) + " · Cicero A. dos Santos";
 
   if (lookup("portal-labs")) {
+    // Decorative drawings, 320 × 180, with no text or values. The classes are colours and weights in portal.css.
+    const art = svg => `<svg class="portal-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">${svg}</svg>`;
+    // The bench deck that M5 and M6 stand on.
+    const deck = `<path class="soft" d="M40 150H280L296 162H24Z"/><path class="mid" d="M24 162H296V170H24Z"/>
+      <path class="b bold" d="M36 166h26"/><path class="g bold" d="M68 166h10"/>`;
+    // Both views of the converter have their own paint servers, so a hidden card never supplies the other's fills.
+    const finishes = id => `<defs>
+      <linearGradient id="pwr-${id}-mask" x2="0" y2="1">
+        <stop stop-color="var(--pwr-mask)"/><stop offset="1" stop-color="var(--pwr-deep)"/>
+      </linearGradient>
+      <linearGradient id="pwr-${id}-metal" x2="1" y2=".6">
+        <stop stop-color="var(--pwr-steel)"/><stop offset=".36" stop-color="var(--pwr-lit)"/><stop offset="1" stop-color="var(--pwr-steel)"/>
+      </linearGradient>
+      <linearGradient id="pwr-${id}-can">
+        <stop stop-color="var(--pwr-ink)"/><stop offset=".26" stop-color="var(--field-border)"/>
+        <stop offset=".56" stop-color="var(--pwr-ink)"/><stop offset=".9" stop-color="var(--pwr-ink)"/><stop offset="1" stop-color="var(--field-border)"/>
+      </linearGradient>
+      <linearGradient id="pwr-${id}-wire" x2="0" y2="1">
+        <stop stop-color="var(--pwr-gold)"/><stop offset=".36" stop-color="var(--pwr-copper)"/>
+        <stop offset=".63" stop-color="var(--pwr-gold)"/><stop offset=".79" stop-color="var(--pwr-copper)"/>
+        <stop offset="1" stop-color="var(--pwr-bronze)"/>
+      </linearGradient>
+    </defs>`;
+    const can = (id, x, y, scale = 1) => `<g transform="translate(${x} ${y})scale(${scale})">
+      <ellipse cx="3" cy="27" rx="15" ry="6" fill="var(--pwr-ink)" opacity=".42" stroke="none"/>
+      <path fill="url(#pwr-${id}-can)" d="M-13 0v25a13 6 0 0 0 26 0V0Z"/>
+      <path stroke="var(--pwr-steel)" stroke-width="2.5" d="M8 5v22"/><path stroke="var(--pwr-ink)" d="M7 14l2-1M7 22l2-1"/>
+      <ellipse rx="13" ry="6" fill="var(--pwr-ink)"/><ellipse rx="11" ry="4.6" fill="url(#pwr-${id}-metal)" stroke="none"/>
+      <path stroke="var(--field-border)" d="M-6-2 6 2M-6 2 6-2"/>
+    </g>`;
+    // Both boards show the same copper winding, with a second stroke along its lit edge.
+    const toroid = id => {
+      const turns = "M-1-3Q-1-12 2-16M3-3Q5-14 11-15M7-2Q13-13 19-13M11-1Q21-13 26-10M14 1Q30-11 31-4" +
+          "M15 3Q36-6 34 3M14 5Q36 1 32 13M11 7Q33 7 28 19M8 8Q25 11 20 23M4 9Q13 13 10 25" +
+          "M0 9Q3 16-1 25M-4 9Q-9 12-12 24M-8 8Q-21 10-22 22M-11 7Q-29 5-30 17M-14 5Q-35-1-33 10" +
+          "M-15 3Q-35-7-33 0M-14 1Q-28-10-29-7M-11-1Q-20-13-23-11M-8-2Q-11-13-16-14M-5-3Q-5-11-7-16";
+      return `<ellipse cx="3" cy="12" rx="36" ry="17" fill="var(--pwr-ink)" opacity=".44" stroke="none"/>
+        <path fill="var(--pwr-ink)" d="M-33 0V8a33 17 0 0 0 66 0V0Z"/>
+        <ellipse rx="33" ry="16" fill="var(--pwr-bronze)"/>
+        <ellipse cy="2" rx="15" ry="8" fill="var(--pwr-ink)"/><ellipse cy="5" rx="11" ry="3" fill="var(--pwr-deep)" stroke="none"/>
+        <path stroke="url(#pwr-${id}-wire)" stroke-width="4.4" d="${turns}"/>
+        <path stroke="var(--pwr-lit)" opacity=".54" stroke-width="1.2" transform="translate(-.85 -.6)" d="${turns}"/>`;
+    };
+    const powerStage = `<g class="pwr-parts">
+      ${finishes("main")}
+      <path fill="var(--pwr-ink)" opacity=".17" stroke="none" d="M34 157H289L307 169Q309 173 299 173H24Q14 173 19 169Z"/>
+      <path fill="var(--pwr-deep)" d="M17 156v5q0 5 6 5h274q6 0 6-5v-5Z"/>
+      <path stroke="var(--pwr-route)" d="M24 161h272"/>
+      <path fill="url(#pwr-main-mask)" stroke="var(--pwr-deep)" d="M48 103h224q6 0 8 5l22 45q3 6-5 6H23q-8 0-5-6l22-45q2-5 8-5Z"/>
+      <path stroke="var(--pwr-route)" d="M42 110l-20 43M47 105h225M65 114h46l7-6h49M72 120h34l10-7h25M75 143h21l7 6h28l11-8h11M181 148h34l10-7h27M181 153h35l9-7h48l7 7"/>
+      <path stroke="var(--pwr-mask)" stroke-width="4" d="M65 136h91M196 131h75M46 153h94l9-7h12"/>
+      <path stroke="var(--pwr-lit)" opacity=".85" d="M81 128v-6h55v6M81 141v5h55v-5M209 128v9h6M274 144v6h-8M218 114v6m-3-3h6"/>
+      <g fill="var(--pwr-ink)" stroke="var(--pwr-gold)" stroke-width="2">
+        <ellipse cx="48" cy="109" rx="4" ry="2.4"/><ellipse cx="271" cy="109" rx="4" ry="2.4"/>
+        <ellipse cx="33" cy="152" rx="5" ry="3"/><ellipse cx="287" cy="152" rx="5" ry="3"/>
+      </g>
+      <path stroke="var(--pwr-gold)" stroke-width="2.6" stroke-dasharray=".1 5" d="M51 152h21M112 108h14M230 153h28"/>
+      <g transform="translate(43 114)">
+        <path fill="var(--pwr-ink)" opacity=".4" d="M-1 24h41l4 9H1Z"/>
+        <path fill="var(--vout)" d="M1 0h32l-3 14v16H-4V14Z"/>
+        <path fill="var(--pwr-ink)" opacity=".28" d="M-4 14h34v16H-4Z"/>
+        <path fill="var(--selected-text)" d="M33 0v16l-3 14V14Z"/>
+        <path stroke="var(--pwr-lit)" opacity=".6" d="M-3 14h32M17 1l-4 13v15"/>
+        <g fill="url(#pwr-main-metal)"><ellipse cx="7" cy="7" rx="5.4" ry="3.8"/><ellipse cx="23" cy="7" rx="5.4" ry="3.8"/></g>
+        <path d="M3 8l8-2M20 5l6 4"/>
+        <path fill="var(--pwr-ink)" d="M0 19h8v8H0ZM17 19h8v8h-8Z"/><path stroke="var(--pwr-gold)" d="M2 25h4M19 25h4"/>
+      </g>
+      ${[85, 112].map(x => `<g transform="translate(${x} 125)">
+        <path stroke="var(--pwr-steel)" stroke-width="3" d="M3 0v-5M10 0v-5M17 0v-5M3 13v5M10 13v5M17 13v5"/>
+        <rect width="20" height="14" rx="2" fill="var(--pwr-ink)"/>
+        <path stroke="var(--field-border)" d="M1 11V2h17"/><circle fill="var(--pwr-steel)" stroke="none" cx="5" cy="5.5" r="1.3"/>
+      </g>`).join("")}
+      <path stroke="var(--pwr-steel)" stroke-width="4" d="M140 112h10M136 151h10M203 151h10"/>
+      <path stroke="var(--pwr-bronze)" stroke-width="4" d="M143 112h4M139 151h4M206 151h4"/>
+      <g transform="translate(175 123)">${toroid("main")}</g>
+      ${can("main", 230, 109)}${can("main", 259, 115)}
+    </g>`;
+    const benchArt = [
+      // Power converters: an oscilloscope over a converter board.
+      `<rect class="face" x="24" y="12" width="272" height="80" rx="9"/><rect class="screen" x="32" y="20" width="214" height="64" rx="4"/>
+      <path class="hair" d="M59 20v64M86 20v64M112 20v64M139 20v64M166 20v64M192 20v64M219 20v64M32 36h214M32 52h214M32 68h214"/>
+      <path class="g" d="M36 42V28h24v14h26V28h24v14h26V28h24v14h26V28h24v14h28"/>
+      <path class="t bold" d="M36 62l24-15 26 15 24-15 26 15 24-15 26 15 24-15 28 15"/>
+      <path class="b bold" d="M36 76q12-4 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0"/>
+      <path class="hair" d="M251 19v66"/><path class="m thin" d="M254 34h3M261 21l2 3M271 18v3M282 21l-2 3M285 34h3M254 65h3M288 65h-3"/>
+      ${[34, 65].map(y => `<g transform="translate(271 ${y})"><circle class="mid" cy="1" r="11"/><circle class="face" cy="-1" r="9"/></g>`).join("")}
+      <path class="bold" d="M271 33l5-5M271 64l-6-3"/><path class="g bold" d="M260 83h6"/><path class="b bold" d="M274 83h6"/>
+      ${powerStage}
+      <circle class="hard" cx="46" cy="89" r="4"/><path class="b bold" d="M46 89c1 16 13 5 35 17"/>
+      <path class="wash-b" d="M79 108l3-5 14 8-3 5Z"/><path class="b heavy" d="M82 106l12 7"/>
+      <path class="bold" d="M92 117l5-8"/><path class="thin" d="M95 114l7 6"/>`,
+      // Control: the code, the step response and the loop between them.
+      `<rect class="shade" x="20" y="18" width="136" height="94" rx="8"/><rect class="shade" x="168" y="18" width="136" height="94" rx="8"/>
+      <rect class="face" x="18" y="14" width="136" height="94" rx="8"/><path class="hair" d="M18 30h136"/>
+      <circle class="fm" cx="28" cy="22" r="2.5"/><circle class="fm" cx="37" cy="22" r="2.5"/><circle class="fm" cx="46" cy="22" r="2.5"/>
+      <g class="heavy"><path class="m" d="M30 44h20M42 80h40M76 56h30"/><path class="b" d="M58 44h30M102 68h30M30 94h18"/><path class="t" d="M42 56h26M42 68h18"/><path class="g" d="M68 68h26M90 80h18"/></g>
+      <rect class="face" x="166" y="14" width="136" height="94" rx="8"/><path class="hair" d="M178 44h112M178 60h112M178 76h112M206 24v72M234 24v72M262 24v72"/>
+      <path class="m" d="M178 24v72h112"/><path class="m dash" d="M178 78h24V48h88"/>
+      <path class="b bold" d="M178 78h24c10 0 11-44 24-44s13 22 24 20 13-8 21-7 9 1 19 1"/>
+      <circle class="face" cx="52" cy="140" r="11"/><path class="thin" d="M45 133l14 14M59 133l-14 14"/>
+      <path d="M18 140h23M63 140h19M138 140h32M236 140h64M270 140v28H52v-17"/>
+      <path class="fx" d="M41 140l-8-4v8ZM84 140l-8-4v8ZM172 140l-8-4v8ZM302 140l-8-4v8ZM52 151l-4 8h8Z"/><circle class="fx" cx="270" cy="140" r="3"/>
+      <g class="pwr-parts">
+        <rect x="84" y="124" width="54" height="32" rx="4" fill="var(--pwr-deep)"/>
+        <rect x="84" y="123" width="54" height="30" rx="4" fill="var(--pwr-mask)"/>
+        <path stroke="var(--pwr-route)" d="M85 140h12m28 0h12M90 123v8l4 4h3m28 10h3l4 4v4"/>
+        <path stroke="var(--pwr-gold)" stroke-width="2.4" d="M97 135h28M97 140h28M97 145h28"/>
+        <rect x="101" y="130" width="20" height="19" rx="2" fill="var(--pwr-ink)"/>
+        <circle fill="var(--pwr-lit)" stroke="none" cx="105" cy="134" r="1.3"/>
+        <g fill="var(--pwr-ink)" stroke="var(--pwr-gold)"><circle cx="90" cy="148" r="2"/><circle cx="132" cy="128" r="2"/></g>
+      </g>
+      <rect class="wash-t" x="172" y="124" width="64" height="32" rx="5"/><path class="t bold" d="M182 140h7a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0h7"/>`,
+      // Digital filters: a noisy signal, the filter, a clean one and the measured response.
+      `<path class="m" d="M16 52l5-13 4 5 4-16 5 9 4-7 5 15 4-3 4 19 5-4 4 17 5-9 4 8 5-17 4 5 4-15 5 2 4-9 4 12"/>
+      <path d="M96 52h18"/><path class="fx" d="M122 52l-9-4v8Z"/>
+      <g class="pwr-parts">
+        <defs>
+          <linearGradient id="filter-ic" x2="0.5" y2="1"><stop stop-color="var(--muted)"/><stop offset="1" stop-color="var(--pwr-ink)"/></linearGradient>
+          <path id="filter-pins" d="M138 24v-9M152 24v-9M166 24v-9M180 24v-9M138 80v9M152 80v9M166 80v9M180 80v9"/>
+        </defs>
+        <use href="#filter-pins" stroke-width="6"/><use href="#filter-pins" stroke="var(--pwr-steel)" stroke-width="3.5"/>
+        <rect x="124" y="25" width="70" height="56" rx="6" fill="var(--pwr-ink)"/>
+        <rect x="124" y="22" width="70" height="56" rx="6" fill="url(#filter-ic)"/>
+        <circle cx="130" cy="28" r="2" fill="var(--pwr-gold)" stroke="none"/>
+        <g stroke="var(--pwr-lit)" stroke-width="1.6">
+          <path d="M140 40h40M140 46v9l14 7M160 46v12M180 46v9l-14 7"/>
+          <path fill="var(--pwr-ink)" d="M134 34h12v12h-12ZM154 34h12v12h-12ZM174 34h12v12h-12Z"/>
+          <circle cx="160" cy="65" r="7"/><path d="M156 65h8M160 61v8"/>
+        </g>
+      </g>
+      <path d="M194 52h14"/><path class="fx" d="M215 52l-9-4v8Z"/>
+      <path class="b bold" d="M220 52c7-30 20-30 27 0s20 30 27 0c5-20 14-27 28-18"/>
+      <rect class="face" x="18" y="98" width="284" height="70" rx="8"/><path class="hair" d="M30 116h260M30 134h260M30 152h260M82 106v54M134 106v54M186 106v54M238 106v54"/>
+      <path class="t dash" d="M30 118c56 2 100 8 140 24s74 16 120 17"/>
+      <path class="g bold" d="M30 114c30-4 56 4 86 0s48 4 66 18 24 28 40 28 18-20 32-18 18 12 36 14"/>
+      <g class="face g"><circle cx="48" cy="112.5" r="3"/><circle cx="82" cy="115" r="3"/><circle cx="116" cy="114" r="3"/><circle cx="152" cy="116" r="3"/><circle cx="182" cy="132" r="3"/><circle cx="222" cy="160" r="3"/><circle cx="254" cy="142" r="3"/></g>`,
+    ];
+    // The roller highlight runs along the shaft. Keep the paint servers local to each card.
+    const steel = (id, upright = false) => `<defs><linearGradient id="${id}" x2="${upright ? 1 : 0}" y2="${upright ? 0 : 1}">
+      <stop stop-color="var(--field-border)"/><stop offset=".23" stop-color="light-dark(var(--panel),var(--text))"/>
+      <stop offset=".52" stop-color="light-dark(var(--line),var(--muted))"/><stop offset=".88" stop-color="var(--field-border)"/>
+      <stop offset="1" stop-color="light-dark(var(--muted),var(--panel))"/></linearGradient></defs>`;
+    const moduleArt = [
+      // M1: the analyzer measures the board and the fitted model becomes the controller.
+      `<path class="mid" d="M20 32l8-10h180v110l-8 10"/><rect class="soft" x="20" y="32" width="180" height="110" rx="7"/><path class="bold" d="M38 142v7M182 142v7"/>
+      <rect class="screen" x="30" y="42" width="120" height="90" rx="4"/><path class="hair" d="M60 42v90M90 42v90M120 42v90M30 64h120M30 108h120"/><path class="m thin" d="M30 87h120"/>
+      <path class="b bold" d="M36 60c24 0 34 2 46-12s18 20 34 26 16 8 28 9"/><path class="t bold" d="M36 98c24 0 36 0 48 12s30 12 60 10"/>
+      <g class="face"><circle cx="42" cy="60" r="2.6"/><circle cx="62" cy="58" r="2.6"/><circle cx="84" cy="47" r="2.6"/><circle cx="104" cy="63" r="2.6"/><circle cx="130" cy="79" r="2.6"/><circle cx="62" cy="100" r="2.6"/><circle cx="90" cy="115" r="2.6"/><circle cx="124" cy="122" r="2.6"/></g>
+      <circle class="face" cx="175" cy="58" r="12"/><circle class="face" cx="175" cy="88" r="12"/><path d="M175 58l7-7M175 88l-9-4"/><circle class="hard" cx="165" cy="118" r="5"/><circle class="hard" cx="187" cy="118" r="5"/>
+      <path class="thin" d="M248 34v-8M260 34v-8M272 34v-8M248 74v8M260 74v8M272 74v8M240 42h-8M240 54h-8M240 66h-8M280 42h8M280 54h8M280 66h8"/>
+      <rect fill="#243342" x="240" y="34" width="40" height="40" rx="5"/><circle fill="#eac375" stroke="none" cx="246" cy="40" r="2"/>
+      <path stroke="#f8fcff" d="M248 62V48h8v14h8V48h8v14"/>
+      <path class="m dash" d="M208 54h20M260 88v22"/><path class="fm" d="M232 54l-9-4v8ZM260 116l-4-9h8Z"/>
+      <g class="pwr-parts">
+        ${finishes("buck")}
+        <path fill="var(--pwr-deep)" d="M214 157h94v5q0 3-4 3h-86q-4 0-4-3Z"/>
+        <path fill="url(#pwr-buck-mask)" d="M225 118h72l11 39q0 2-4 2h-86q-4 0-4-2Z"/>
+        <path stroke="var(--pwr-route)" d="M226 130h18l7-7h35M221 148h14l5 5h32l7-8h20M244 137h47"/>
+        <path stroke="var(--pwr-lit)" d="M235 127v-4h16v4M236 140v4h15v-4M281 150v4h13"/>
+        <path stroke="var(--pwr-steel)" stroke-width="2" d="M239 126v14M243 126v14M247 126v14"/>
+        <rect x="236" y="128" width="14" height="10" rx="1" fill="var(--pwr-ink)"/>
+        <g transform="translate(267 133)scale(.4 .5)">${toroid("buck")}</g>
+        ${can("buck", 290, 126, .53)}
+        <g fill="var(--pwr-ink)" stroke="var(--pwr-gold)" stroke-width="1.5">
+          <ellipse cx="228" cy="132" rx="3.2" ry="2.5"/><ellipse cx="238" cy="145" rx="3.2" ry="2.5"/>
+          <ellipse cx="222" cy="154" rx="3" ry="1.8"/><ellipse cx="300" cy="154" rx="3" ry="1.8"/>
+        </g>
+        <path stroke="var(--pwr-gold)" stroke-width="2.5" stroke-dasharray=".1 5" d="M245 149h21"/>
+      </g>
+      <path class="b bold" d="M165 123c0 36 40 40 73 22"/><path class="t bold" d="M187 123c2 26 20 16 41 9"/>`,
+      // M2: sampling, the hold, the quantization levels and the delay.
+      `<rect class="shade" x="20" y="16" width="284" height="156" rx="9"/>
+      <rect class="face" x="18" y="12" width="284" height="156" rx="9"/><path class="hair" d="M30 48h260M30 68h260M30 88h260M30 108h260M30 128h260M30 148h260"/>
+      <path class="m" d="M34 88c18-25 36-50 62-50s44 24 63 50 37 50 63 50 44-25 62-50"/>
+      <path class="thin m" d="M34 158V88M62 158V56M90 158V39M118 158V45M146 158V72M174 158v-52M202 158v-26M230 158v-21M258 158v-40M286 158V85"/>
+      <path class="b bold" d="M34 88h28V48h84v20h28v40h28v20h84V88h8"/><path class="t dash" d="M62 88h28V48h84v20h28v40h28v20h64"/>
+      <g class="fx"><circle cx="34" cy="88" r="3"/><circle cx="62" cy="56" r="3"/><circle cx="90" cy="39" r="3"/><circle cx="118" cy="45" r="3"/><circle cx="146" cy="72" r="3"/><circle cx="174" cy="106" r="3"/><circle cx="202" cy="132" r="3"/><circle cx="230" cy="137" r="3"/><circle cx="258" cy="118" r="3"/><circle cx="286" cy="85" r="3"/></g>
+      <path class="t" d="M62 26h28M62 20v12M90 20v12M68 22l-5 4 5 4M84 22l5 4-5 4"/>`,
+      // M3: the current loop inside the speed loop, and the motor.
+      `<path d="M14 26h15M45 26h17M98 26h17M131 26h17M184 26h24M248 26h54"/><circle class="face" cx="37" cy="26" r="8"/><circle class="face" cx="123" cy="26" r="8"/>
+      <path class="fx" d="M29 26l-7-4v8ZM62 26l-7-4v8ZM115 26l-7-4v8ZM148 26l-7-4v8ZM208 26l-7-4v8ZM37 34l-4 7h8ZM123 34l-4 7h8Z"/>
+      <rect class="wash-b" x="62" y="15" width="36" height="22" rx="4"/><rect class="wash-t" x="148" y="15" width="36" height="22" rx="4"/><rect class="soft" x="208" y="15" width="40" height="22" rx="4"/>
+      <path class="t" d="M264 26v26H123V34"/><path class="b" d="M284 26v40H37V34"/><circle class="ft" cx="264" cy="26" r="3"/><circle class="fb" cx="284" cy="26" r="3"/>
+      ${steel("m3-case")}<ellipse class="shade" cx="166" cy="170" rx="112" ry="6"/><path class="mid" d="M112 148l-10 20h118l-10-20Z"/>
+      <path class="thin" d="M106 164h110M117 161h6M197 161h6"/>
+      <path class="t bold" d="M82 114C54 112 58 146 20 146"/><path class="m bold" d="M82 136c-18 0-18 26-58 26"/>
+      <g fill="url(#m3-case)"><rect x="88" y="92" width="104" height="66" rx="7"/><rect x="192" y="97" width="30" height="56" rx="4"/>
+      <rect x="222" y="120" width="38" height="10"/><rect x="222" y="114" width="9" height="22" rx="2"/></g>
+      <ellipse class="soft" cx="92" cy="125" rx="9" ry="32"/><path class="heavy" d="M90 114h-8M90 136h-8"/>
+      <path class="b heavy" d="M172 95v60"/><path stroke="light-dark(var(--muted),var(--panel))" stroke-width="3" d="M113 108h40M113 116h40M113 134h40M113 142h40"/>
+      <path stroke="var(--field-border)" d="M105 95q10 30 0 60M182 95v60"/><g stroke="light-dark(var(--text),var(--panel))" stroke-width="1.2">
+      <circle cx="207" cy="108" r="3.5"/><circle cx="207" cy="142" r="3.5"/><path d="M205 110l4-4M205 144l4-4"/></g>
+      <ellipse fill="url(#m3-case)" cx="258" cy="125" rx="13" ry="37"/><ellipse class="wash-b" cx="265" cy="125" rx="13" ry="37"/>
+      <ellipse class="b thin" cx="265" cy="125" rx="9" ry="31"/><path class="b bold" d="M265 125V94"/><ellipse fill="url(#m3-case)" cx="265" cy="125" rx="4" ry="8"/>
+      <path class="t bold" d="M283 98c13 14 13 40 0 54"/><path class="ft" d="M279 157l2-12 8 8Z"/>`,
+      // M4: poles, zeros and a damping contour in the z plane, and the sampled response.
+      `<path class="wash-b" d="M174 90c-4-22-20-30-39-32s-25 1-31 4-11 9-13 15 0 9 2 13c-2 4-4 7-2 13s7 12 13 15 12 6 31 4 35-10 39-32Z"/>
+      <path class="m" d="M22 90h168M104 10v160"/><circle cx="104" cy="90" r="70"/>
+      <path class="b bold" d="M174 90h-20c0-17-9-23-21-22M154 90c0 17-9 23-21 22M154 90h-48"/>
+      <path class="b bold" d="M128 63l10 10M138 63l-10 10M128 107l10 10M138 107l-10 10M169 85l10 10M179 85l-10 10"/>
+      <circle class="face t bold" cx="106" cy="90" r="5.5"/><circle class="face t bold" cx="62" cy="90" r="5.5"/>
+      <rect class="shade" x="204" y="36" width="104" height="116" rx="8"/>
+      <rect class="face" x="202" y="32" width="104" height="116" rx="8"/><path class="m" d="M212 44v92h86"/><path class="m dash" d="M212 74h86"/>
+      <path class="g" d="M222 136v-24M232 136V84M242 136V64M252 136V60M262 136V68M272 136V76M282 136V77M292 136V74"/>
+      <g class="fg"><circle cx="222" cy="112" r="3.5"/><circle cx="232" cy="84" r="3.5"/><circle cx="242" cy="64" r="3.5"/><circle cx="252" cy="60" r="3.5"/><circle cx="262" cy="68" r="3.5"/><circle cx="272" cy="76" r="3.5"/><circle cx="282" cy="77" r="3.5"/><circle cx="292" cy="74" r="3.5"/></g>`,
+      // M5: the hanging arm, held up by the propeller at its tip.
+      `${steel("m5-post", true)}${deck}<path class="m bold" d="M96 102L62 150"/><rect fill="url(#m5-post)" x="93" y="24" width="12" height="126"/><rect class="mid" x="82" y="144" width="34" height="8" rx="2"/>
+      <path class="wash-b heavy" d="M97.4 96A66 66 0 0 0 183.8 16.9"/><path class="thin" d="M120 95v10M136 93l3 10M150 87l5 9M163 77l7 7M173 64l9 5M179 50l10 2M181 34h10"/>
+      <path class="m dash" d="M120 46v96"/><path class="t" d="M120 76a42 42 0 0 0 24-8"/><rect class="mid" x="100" y="27" width="22" height="14" rx="2"/>
+      <path class="m" d="M236 142c-34 18-92 6-131-6"/><rect class="wash-b" x="234" y="126" width="40" height="24" rx="3"/><circle class="fg" cx="264" cy="134" r="3.5"/><path class="thin" d="M241 134h12M241 141h26"/>
+      <g transform="translate(120 34)rotate(-35)"><rect fill="url(#m5-post)" x="-4" y="0" width="8" height="96" rx="2"/><path class="b" d="M4 6c7 26-5 56 3 88"/>
+      <rect class="hard" x="-15" y="93" width="30" height="24" rx="4"/><rect fill="url(#m5-post)" x="-9" y="93" width="19" height="24" rx="2"/>
+      <path stroke="var(--field-border)" d="M-5 98h10M-5 102h10M-5 112h10"/><path class="bold" d="M15 105h8"/>
+      <ellipse class="t thin dash" cx="26" cy="105" rx="7" ry="36"/><path class="wash-t" d="M26 105c-9-11-6-27 0-33 6 8 7 23 0 33-6 9-7 25 0 33 8-7 9-22 0-33Z"/>
+      <path class="t" d="M26 105q-3-15 0-30M26 105q3 15 0 30"/><circle fill="url(#m5-post)" cx="26" cy="105" r="4.5"/>
+      <path class="g bold" d="M39 105h33M64 98l9 7-9 7"/></g><circle fill="url(#m5-post)" cx="120" cy="34" r="9"/><circle class="fx" cx="120" cy="34" r="3"/>`,
+      // M6: the ball on the beam, its distance sensor and the servo that tilts it.
+      `${steel("m6-rail")}<defs><radialGradient id="m6-ball" cx=".32" cy=".24" r=".79">
+      <stop stop-color="light-dark(var(--panel),var(--text))"/><stop offset=".58" stop-color="var(--il)"/>
+      <stop offset=".86" stop-color="light-dark(var(--text),var(--panel))"/><stop offset="1" stop-color="var(--il)"/></radialGradient></defs>
+      ${deck}<path class="soft" d="M150 150l5-58h10l5 58Z"/><rect class="mid" x="140" y="144" width="40" height="8" rx="2"/>
+      <rect class="wash-b" x="42" y="126" width="40" height="24" rx="3"/><circle class="fg" cx="72" cy="134" r="3.5"/><path class="thin" d="M49 134h12M49 141h26"/>
+      <path class="m" d="M82 142c26 14 60-6 86-2"/><rect class="hard" x="168" y="124" width="40" height="26" rx="3"/><path class="pale" d="M172 143h32"/>
+      <path class="g heavy" d="M188 134h30"/><path class="m heavy" d="M218 134v-27"/><circle class="face" cx="188" cy="134" r="5"/><circle class="face" cx="218" cy="134" r="4"/>
+      <g transform="translate(160 92)rotate(9)"><rect class="face" x="-122" y="6" width="244" height="11"/><path class="thin" d="M-100 6v6M-75 6v4M-50 6v6M-25 6v4M0 6v9M25 6v4M50 6v6M75 6v4M100 6v6"/>
+      <rect fill="url(#m6-rail)" x="-122" y="-4" width="244" height="10" rx="2"/><rect class="wash-b" x="-134" y="-30" width="14" height="36" rx="2"/><circle class="hard" cx="-127" cy="-23" r="3"/><circle class="hard" cx="-127" cy="-13" r="3"/>
+      <rect class="hard" x="122" y="-22" width="7" height="28" rx="2"/><path class="b dash" d="M-116-20H22"/><path class="fb" d="M-30 19l-6 10h12Z"/>
+      <ellipse class="shade" cx="47" cy="-5" rx="14" ry="2"/><circle fill="url(#m6-ball)" cx="44" cy="-21" r="17"/>
+      <path stroke="light-dark(var(--panel),var(--text))" stroke-width="3" d="M35-29q2-3 6-3"/></g>
+      <circle fill="url(#m6-rail)" cx="160" cy="92" r="6"/><circle class="fx" cx="160" cy="92" r="2"/>`,
+      // M7: the robot on two wheels, seen from the side, leaning against the vertical.
+      `<path class="m bold" d="M20 162h280"/><path class="m thin" d="M40 162v7M70 162v7M100 162v7M130 162v7M160 162v11M190 162v7M220 162v7M250 162v7M280 162v7"/>
+      <path class="m dash" d="M160 8v130"/><path class="t" d="M160 17a113 113 0 0 1 20 2"/>
+      <path class="m bold" d="M262 162v-54"/><path class="wash-b" d="M262 108l26 9-26 9Z"/>
+      ${steel("m7-metal")}<g transform="rotate(10 160 130)"><path class="m heavy" d="M140 38v92M180 38v92"/><rect class="soft" x="145" y="104" width="30" height="28" rx="4"/>
+      <rect class="wash-b" x="142" y="80" width="36" height="18" rx="3"/><path class="b" d="M150 89h8M164 89h8M168 85v8"/>
+      <rect fill="color-mix(in srgb,var(--il) 55%,light-dark(var(--lg),var(--bg)))" x="136" y="57" width="48" height="9" rx="1"/>
+      <rect fill="light-dark(var(--text),var(--panel))" x="148" y="48" width="20" height="10" rx="2"/><path class="thin" d="M172 58v-7M177 58v-7"/>
+      <path stroke="url(#m7-metal)" stroke-width="3" d="M150 59v4M155 59v4M160 59v4M165 59v4"/><path class="thin" d="M140 61h5M171 61h8"/>
+      <rect fill="url(#m7-metal)" x="130" y="98" width="60" height="7" rx="2"/><rect fill="url(#m7-metal)" x="130" y="66" width="60" height="7" rx="2"/><rect class="hard" x="130" y="34" width="60" height="8" rx="3"/></g>
+      <circle class="face" cx="160" cy="130" r="30"/><circle class="tyre" cx="160" cy="130" r="27"/><path class="m bold" d="M160 130v-22M160 130l21-7M160 130l13 18M160 130l-13 18M160 130l-21-7"/><circle fill="url(#m7-metal)" cx="160" cy="130" r="8"/><circle class="fb" cx="160" cy="130" r="3.5"/>
+      <path class="t bold" d="M122 108a44 44 0 0 0-2 40"/><path class="ft" d="M125 155l-11-5 10-7Z"/><path class="g bold" d="M197 148h34"/><path class="fg" d="M238 148l-10-6v12Z"/>`,
+      // M8: the drone free in the vertical plane, one thrust at each end.
+      `<path class="m bold" d="M20 162h280"/><path class="m thin" d="M36 162l-8 8M76 162l-8 8M116 162l-8 8M156 162l-8 8M196 162l-8 8M236 162l-8 8M276 162l-8 8M28 20v142M28 36h7M28 68h7M28 99h7M28 131h7"/>
+      <ellipse class="shade" cx="154" cy="160" rx="62" ry="6"/><path class="m dash" d="M50 154c10-58 50-66 102-66s88-16 118-52"/>
+      <circle class="face b" cx="270" cy="36" r="9"/><path class="b" d="M270 20v12M270 40v12M254 36h12M274 36h12"/>
+      ${steel("m8-metal")}<g transform="translate(152 90)rotate(12)"><path class="m bold" d="M-14 10l-9 18h-7M14 10l9 18h7"/><rect fill="url(#m8-metal)" x="-68" y="-5" width="136" height="10" rx="3"/>
+      <rect fill="color-mix(in srgb,var(--il) 55%,light-dark(var(--lg),var(--bg)))" x="-22" y="-14" width="44" height="26" rx="4"/>
+      <path stroke="light-dark(var(--panel),var(--text))" d="M-7-10v18M-2-10v18M3-10v18M8-10v18M-16-8v4h6M-16 5h6M10 3h7"/>
+      <rect fill="light-dark(var(--text),var(--panel))" x="-10" y="-8" width="20" height="14" rx="2"/><circle class="face" cx="15" cy="-6" r="2.5"/>
+      <ellipse class="wash-t t" cx="-66" cy="-25" rx="35" ry="6"/><ellipse class="wash-g g" cx="66" cy="-25" rx="35" ry="6"/>
+      ${[-66, 66].map(x => `<g transform="translate(${x} -25)"><rect class="hard" x="-7" y="7" width="14" height="24" rx="3"/>
+      <rect fill="url(#m8-metal)" x="-7" y="12" width="14" height="11"/><path class="bold" d="M0 7V0"/>
+      <path class="hard" d="M0 0q-16-6-29-2Q-22 2 0 0q16 6 29 2Q22-2 0 0Z"/><circle fill="url(#m8-metal)" r="4"/></g>`).join("")}
+      <path class="t bold" d="M-66-33v-30M-73-55l7-9 7 9"/><path class="g bold" d="M66-33v-24M59-49l7-9 7 9"/></g>`,
+      // M9: development board, drive and simulated motor, with the digital twin above.
+      `<defs>
+        <linearGradient id="kit9-mask" x2="95%" y2="100%"><stop stop-color="#118768"/><stop offset="1" stop-color="#034337"/></linearGradient>
+        <linearGradient id="kit9-metal" x2="80%" y2="100%"><stop stop-color="#f8fcff"/><stop offset=".42" stop-color="#b6c8d4"/><stop offset=".7" stop-color="#e7edf3"/><stop offset="1" stop-color="#879bad"/></linearGradient>
+        <linearGradient id="kit9-can" x2="0" y2="100%"><stop stop-color="#99b1c2"/><stop offset=".22" stop-color="#f7fcff"/><stop offset=".47" stop-color="#c1d0da"/><stop offset=".86" stop-color="#73889d"/><stop offset="1" stop-color="#445667"/></linearGradient>
+      </defs>
+      <path class="m dash" d="M88 58q19-22 52-14"/>
+      <rect class="screen" x="140" y="12" width="164" height="80" rx="8"/><path class="hair" d="M140 32h164M140 52h164M140 72h164M173 12v80M206 12v80M239 12v80M272 12v80"/>
+      <g class="b dash"><path d="M170 30h68v44h-68c-14 0-14-44 0-44ZM247 48h37v8h-37M182 42h40M182 52h40M182 62h40"/><ellipse cx="238" cy="52" rx="9" ry="22"/><ellipse cx="284" cy="52" rx="7" ry="22"/></g>
+      <path class="t bold" d="M220 96v12M215 101l5-5 5 5M215 103l5 5 5-5"/>
+      <ellipse class="shade" cx="237" cy="164" rx="65" ry="5"/>
+      <rect class="shade" x="20" y="23" width="74" height="140" rx="6"/><rect class="shade" x="112" y="110" width="53" height="54" rx="5"/>
+      <g stroke-width="2.6"><path class="b" d="M85 103c15 0 11 19 29 19"/><path class="g" d="M85 128c14 0 12 17 29 17"/>
+        <path class="t" d="M156 125q12 0 16 4t15 3"/><path class="m" d="M156 144q14 0 17 3t14 1"/></g>
+      <g stroke="#172c3c" stroke-width="1.25">
+        <rect x="16" y="21" width="74" height="139" rx="6" fill="#062f32"/><rect x="16" y="18" width="74" height="139" rx="6" fill="url(#kit9-mask)"/>
+        <path d="M19 48V25q0-4 4-4h60q4 0 4 4v23" stroke="#52b697"/>
+        <path stroke="#59b594" d="M26 96h9l9 9v8M26 105h7l8 8v5M80 114H68l-6-6v-8M51 121v9l-5 5v8M56 121v10l5 5v6M81 134h-6l-7-7H60"/>
+        <path stroke="#d7f0dd" stroke-width="1" d="M29 40v51h48V40M31 143h6m32 0h6M31 147h6m32 0h6"/>
+        ${[20, 78].map(x => `<g transform="translate(${x} 0)"><rect x="0" y="33" width="8" height="111" rx="2" fill="#13252c"/>
+          <path stroke="#eac375" stroke-width="5" stroke-dasharray="0 8" d="M4 37v105"/><path stroke="#372826" stroke-width="2" stroke-dasharray="0 8" d="M4 37v105"/>
+          <circle cx="4" cy="26" r="3" stroke="#dfc286" fill="#122636"/><circle cx="4" cy="150" r="3" stroke="#dfc286" fill="#122636"/></g>`).join("")}
+        <rect x="32" y="22" width="42" height="65" rx="2" fill="#183338"/>
+        <path stroke="#ffd28b" stroke-width="2" d="M36 40V26h6v9h6v-9h6v9h6v-9h9v12"/>
+        <path stroke="#e4b367" stroke-width="2" stroke-dasharray="1 4" d="M31 48v36M75 48v36M35 88h38"/>
+        <rect x="34" y="43" width="38" height="42" rx="3" fill="url(#kit9-metal)"/>
+        <path stroke="#f8fcff" d="M36 78V46h31M41 83h26"/><path stroke="#778c9c" d="M70 50v30M39 80h8"/>
+        <circle cx="41" cy="50" r="1.8" fill="#768793" stroke="none"/>
+        <path stroke="#d7e7e6" stroke-width="2" stroke-dasharray="1 3" d="M47 106h12M47 124h12M44 109v12M62 109v12"/>
+        <rect x="45" y="107" width="16" height="16" rx="2" fill="#162636"/><circle cx="49" cy="111" r="1.5" stroke="none" fill="#8da7b7"/>
+        <path stroke="#d7e7e6" stroke-width="4" d="M34 97h6m4 0h6m15 23h6"/><path stroke="#b48145" stroke-width="4" d="M36 97h2m8 0h2m19 23h2"/>
+        <circle cx="61" cy="97" r="3" fill="#acff69"/><circle cx="70" cy="97" r="3" fill="#65d6ff"/>
+        ${[36, 70].map(x => `<g transform="translate(${x} 133)"><rect x="-5" y="-6" width="10" height="12" rx="1" fill="url(#kit9-metal)"/><circle r="3" fill="#243342"/></g>`).join("")}
+        <rect x="41" y="140" width="24" height="23" rx="3" fill="url(#kit9-metal)"/>
+        <path stroke="#728694" d="M45 145v5M61 145v5"/><rect x="42" y="156" width="22" height="7" rx="3" fill="#182634"/><path stroke="#c6d6de" d="M47 159h12"/>
+        <rect x="108" y="106" width="54" height="54" rx="4" fill="url(#kit9-mask)"/>
+        <path stroke="#83cbaa" d="M114 122h8l6 6M114 145h14M139 135h13"/>
+        <path stroke="#eec37a" stroke-width="4" stroke-dasharray="0 7" d="M113 115v31M119 154h23"/>
+        <rect x="119" y="115" width="24" height="30" rx="2" fill="#152735"/>
+        <path stroke="#62778c" stroke-width="3" d="M122 117v24M128 117v24M134 117v24M140 117v24"/>
+        <path stroke="#c6d7e1" d="M121 117v22M127 117v22M133 117v22M139 117v22"/>
+        <rect x="147" y="115" width="16" height="37" rx="2" fill="#2770b4"/><path d="M147 133h16"/>
+        <g fill="url(#kit9-metal)"><circle cx="155" cy="124" r="5"/><circle cx="155" cy="143" r="5"/></g><path d="M152 127l6-6M152 140l6 6"/>
+        <path stroke="#b57b41" stroke-width="4" d="M184 131h11M184 148h11"/>
+        <path fill="#26394a" d="M198 116h8v42h-8c-17 0-17-42 0-42Z"/>
+        <path fill="url(#kit9-can)" d="M203 113h50v48h-50c-14 0-14-48 0-48Z"/>
+        <path stroke="#53677a" d="M206 113c-13 0-13 48 0 48M248 113c-13 0-13 48 0 48"/>
+        <path stroke="#304758" stroke-width="3" d="M208 126h14M206 136h14M208 146h14"/>
+        <ellipse cx="253" cy="137" rx="10" ry="24" fill="url(#kit9-metal)"/><ellipse cx="255" cy="137" rx="6" ry="15" fill="#768b9b"/>
+        <path fill="url(#kit9-can)" d="M256 133h36v8h-36c-3 0-3-8 0-8Z"/>
+        <ellipse cx="290" cy="137" rx="9" ry="23" fill="url(#kit9-metal)"/><ellipse class="wash-t" cx="294" cy="137" rx="9" ry="23" stroke="var(--il)"/>
+        <path class="t bold" d="M294 137v-18"/><ellipse cx="294" cy="137" rx="3" ry="5" fill="#334554"/>
+      </g>`,
+    ];
     const modules = [
       ["", "m1-buck-test-to-controller", text("Buck converter", "Conversor buck")],
       ["digital", "m2-cost-of-digital", text("Sampling, delay and quantization", "Amostragem, atraso e quantização")],
@@ -91,23 +400,23 @@
     const guide = text("Session guide", "Roteiro"), open = text("Open lab", "Abrir laboratório");
     const catalog = modules.map(([path, slug, name], i) => {
       const id = "M" + (i + 1);
-      return `<li><span class="portal-label">${id}</span><strong>${name}</strong>
+      return `<li>${art(moduleArt[i])}<span class="portal-label">${id}</span><strong>${name}</strong>
         <a href="${course}lab-guides/${slug}/" aria-label="${guide} · ${id}">${guide}</a>
         <a href="${lab("/control-lab/" + (path ? path + "/" : ""))}" aria-label="${open} · ${id}">${open} <span aria-hidden="true">→</span></a></li>`;
     }).join("");
     const labs = [
-      ["/power-labs/", "M1 21h9V7h13v14h13V7h13", text("Power converters", "Conversores de potência"),
+      ["/power-labs/", benchArt[0], text("Power converters", "Conversores de potência"),
        text("Compare recorded QSPICE simulations of the buck, boost and buck-boost. Measure voltages and currents with the cursors.", "Compare simulações do buck, boost e buck-boost gravadas no QSPICE. Meça tensões e correntes com os cursores."),
        text("Open the gallery", "Abrir a galeria")],
-      ["/control-lab/", "M1 26h6V7h7c5 0 6 14 12 14s6-8 12-8 7 4 11 4", text("Control", "Controle"),
+      ["/control-lab/", benchArt[1], text("Control", "Controle"),
        text("Program the buck controller in Lua. Change the load or reference and examine the simulated response.", "Programe o controlador do buck em Lua. Mude a carga ou a referência e examine a resposta simulada."),
        text("Run a controller", "Testar um controlador")],
-      ["/filter-lab/", "M1 7h17c8 0 9 1 14 6l16 15", text("Digital filters", "Filtros digitais"),
+      ["/filter-lab/", benchArt[2], text("Digital filters", "Filtros digitais"),
        text("Write a filter in Lua and measure its magnitude and phase. Compare the curves with the theoretical response.", "Escreva um filtro em Lua e meça o módulo e a fase. Compare as curvas com a resposta teórica."),
        text("Measure a filter", "Medir um filtro")],
     ];
-    lookup("portal-labs").innerHTML = '<div class="portal-benches">' + labs.map(([path, mark, name, desc, action]) =>
-      `<a href="${lab(path)}"><svg viewBox="0 0 50 34" aria-hidden="true"><path d="${mark}"/></svg>
+    lookup("portal-labs").innerHTML = '<div class="portal-benches">' + labs.map(([path, drawing, name, desc, action]) =>
+      `<a href="${lab(path)}">${art(drawing)}
       <h2>${name}</h2><p>${desc}</p><strong>${action} →</strong></a>`).join("") + "</div>" +
       `<h2 id="control">${text("Control labs", "Laboratórios de controle")}</h2><ol class="portal-modules">${catalog}</ol>` +
       `<h2>${text("Explore the buck", "Explorar o buck")}</h2>` + rows([questions[0],
